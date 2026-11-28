@@ -1,0 +1,107 @@
+# Database design
+
+## Status and principles
+
+The broad product schema below remains a backend-neutral candidate model, not a complete implemented schema. Missions 06–08 add a narrow versioned SQLite schema for local organisation and branch profiles, content/media, staff identities, access controls, and audit events. Local development requires no database server. PostgreSQL and Supabase are deferred, optional future backend decisions. Local records are temporary development data, not production data. No hosted services or production credentials are configured.
+
+## Implemented local management slice
+
+- SQLite uses Node.js built-in `node:sqlite`; no package or database service is installed.
+- Schema migrations live at `src/data/sqlite/migrations/` and are recorded in `schema_migrations`.
+- `organizations` contains one provisional local organisation with display name, address, email, phone, and update time.
+- `branches` contains four generic development placeholders with independent display name, address, contact fields, administrative status, optional weekly operating hours, and update time.
+- `audit_events` stores changed fields' before/after values, a local actor label, target, action, and timestamp. SQLite triggers reject update and delete.
+
+## Internal content and media local slice (migration 002)
+
+- `internal_categories`, `internal_content_records`, `internal_content_tags`, and `internal_content_revisions` store internal drafts and revision snapshots. Organization/branch associations are constrained in schema; draft content has no publication state or customer route.
+- `media_assets` stores metadata, safe generated storage key, verified MIME/dimensions/byte size, provenance, rights/source notes, internal review state, optional original-source relationship, and archive restoration state. `media_revisions` is append-only. Audit events are written in the same SQLite transactions as successful metadata/content mutations.
+- Image bytes are written under ignored `.local/media/` using UUID filenames, a temporary write plus atomic rename, and restrictive local file mode. A failed database insert removes the newly written image. Images are JPEG, PNG or WebP, max 10 MiB, 12,000 px per edge, 40 MP total; filename/extension are not trusted as a signature. There are no user-controlled file paths and no public storage URL.
+- Internal review labels distinguish original photos, edited photos, AI-generated illustrations, client-supplied concepts and unknown source. The app does not generate images. The source file is preserved; edits are separate records referencing the original. An internal approval is not publication/commercial permission.
+- API and image-file routes exist only when `NODE_ENV=development`; Mission 08 additionally requires local identity and media-read permission for protected records and file retrieval. This local boundary is not a production authorization model, and the local database must not contain real personal, client-confidential, regulated, or production media.
+- Schema migration 002 is forward-only. Existing local records are preserved; uploaded media survives app restarts because only database metadata is reseeded (no media seed files are fabricated).
+- `.local/nguni-kush-development.sqlite` is the default ignored file. `npm run db:seed` is repeatable and insert-only, preserving edits across restarts and reseeding. `NGUNI_KUSH_DB_PATH` selects another local path.
+- Only active branch display names and IDs feed the customer branch selector. Address, contacts, hours, and audit data remain management-only.
+- `/api/dev/management/**` mutation routes reject non-development runtimes, validate values server-side, and now require local identity, permission, and branch-scope checks. The development adapter does not supply production identity or authorization.
+- Adapter tests use temporary SQLite files and in-memory databases. This local slice does not establish the future canonical PostgreSQL/Supabase schema or production retention policy.
+
+## Local identity and access slice (migration 003)
+
+- Migration `003_local_identity_and_access.sql` additively creates staff records, local identities, configurable role and permission definitions, role grants, branch memberships, hashed local sessions, and access audit events. It preserves organization, branch, content, media, and audit data from earlier migrations.
+- Initial records in the role/permission tables are provisional local development configuration: system administrator, head-office administrator, head-office reviewer, branch manager, branch operator, and read-only auditor. They are not approved employment policies.
+- Staff records hold only development-entered display name, internal identifier, optional contact details/job title, administrative status, account status, branch assignments, and role assignments. Never enter real employee data in this local slice.
+- Passwords are protected with per-account salts and Node's built-in scrypt implementation. Sessions store only a digest of the random bearer token and CSRF secret; raw values are sent only in cookies/headers. Local session expiration, sign-out, account disable, and archive revoke access as implemented. Credentials and tokens are excluded from access audit details.
+- Access audit events record staff/account/role/membership changes and relevant authentication outcomes. SQLite triggers prevent ordinary update/delete of access audit rows. Retention and privileged access remain undecided for production.
+- Server-side guards require identity, permission and branch scope for protected management routes and media bytes. Head-office access requires a role that confers explicit cross-branch scope. These checks are application-level local controls; no production identity provider, PostgreSQL grants, or RLS policies exist.
+- Bootstrap is one-time per local database, only in development mode, and requires a developer-supplied username, display name, and strong initial password; there are no seeded credentials. E2E uses generated ephemeral credentials and an ignored local browser state file.
+- Local authentication is a replaceable development adapter, not production-ready security. Provider choice, MFA, recovery, shared environment/bootstrap governance, privacy, approved employee fields, role policy, retention and operational controls remain open.
+- Forward migration 004 adds the local identity display-name field without rewriting migration 003. The one-time bootstrap display name is retained for the head-office administrator; staff identities fall back to their associated staff display name. Earlier local identity rows retain an empty value and safely use that fallback.
+
+- Treat the organisation and its four branches as the initial domain scope, subject to client confirmation of legal/accounting structure.
+- Store branch scope explicitly on branch-owned domain records and validate it through server-side application logic.
+- Keep identifiers opaque at application boundaries; do not use an identifier as proof of authorization.
+- Enforce relationships, uniqueness, allowed states, and valid ranges in domain/application rules now; add persistence constraints if a database is selected.
+- If a future PostgreSQL backend is selected, enable RLS on exposed tables and define least-privilege grants and policies in the same migration.
+- Use UTC instants for event timestamps and retain relevant business timezone as configured data after the client supplies it.
+- Never seed real customer data or invented production activity. Local fixtures must be clearly identified as synthetic placeholders.
+
+## Candidate entities
+
+Names and fields are illustrative proposals and require review before migration.
+
+| Area | Candidate records | Scope and notes |
+|---|---|---|
+| Organisation | `organizations` | Organisation/account boundary; legal structure is unconfirmed |
+| Branches | `branches` | Four records under the organisation; names and locations remain open |
+| Identity | Implemented local staff, development identities, roles, permissions, memberships, sessions, and access history (migrations 003–004); future provider remains open | Local identities and provisional role policy are not production identity or authorization decisions |
+| Catalogue | `products`, `branch_listings`, `product_assets` | No products, prices, or listing rules may be invented; commercial visibility is gated |
+| Inventory | `inventory_balances` (optional cache), `stock_movements`, `stock_reservations` (if approved) | Movement history is authoritative; branch scoped; reservation semantics open |
+| Orders | `orders`, `order_lines`, `order_events`, `fulfilment_records` | Branch scoped; status lifecycle and customer data requirements open; gates disabled |
+| Payments | `payment_attempts`, `payment_events`, `reconciliation_entries` | Store provider references and status, never card secrets; provider and finance rules open |
+| Promotions | `promotion_definitions`, `promotion_redemptions` | Any commercial/regulated promotion remains disabled pending review |
+| Audit | `audit_events` | Append-only to ordinary application users, attributable and access controlled |
+| Compliance | `compliance_evidence`, `feature_gate_reviews` (or equivalent controlled records) | Evidence ownership, access, retention, and client approval process must be agreed |
+
+These are not a final schema; avoid prematurely generating migrations from them.
+
+For the more detailed, explicitly unapproved shared-product/branch-listing proposal and its candidate contracts, see [Catalogue architecture and UX proposal](CATALOGUE_ARCHITECTURE_PROPOSAL.md). Do not infer columns or generate migrations from that proposal until client decisions are recorded.
+
+## Tenancy, membership, and future row policies
+
+Proposed membership relationship: a user may be explicitly assigned to one or more branches within an organisation. Head-office access is a separately represented role/grant with an explicit cross-branch scope. Whether a person may be both branch staff and head-office staff is not decided.
+
+The current local adapter must validate requested scope in application code and must not treat a selected demo branch as a user permission. If a database backend is introduced, document for every exposed table:
+
+1. Which roles have SQL grants for each operation.
+2. Which rows each role may read.
+3. Which branch and organization scope applies to insert, update, and delete.
+4. How head-office access is granted, revoked, and audited.
+5. Whether service jobs or reporting views can bypass RLS, and how they are controlled.
+
+Database policies need deny-case tests for every operation. Updates must check both the existing row and the proposed new branch scope. A trusted membership lookup must not itself create a recursive policy or an unreviewed privilege bypass. Local adapter tests should cover the same branch-scope contract when those operations are implemented.
+
+## Inventory integrity
+
+Record a movement for every approved quantity change: source, destination (when relevant), quantity delta, actor/system, timestamp, reason/reference, and idempotency key where requests can be retried. Exact units, lot/batch/expiry requirements, corrections, transfers, waste, reservations, and negative-stock policy are open client decisions.
+
+Apply movement and balance changes atomically using a concurrency-safe strategy in whatever persistence adapter is later selected. Prevent duplicate processing with an idempotency constraint where appropriate. A balance cache, if used, must be rebuildable from movements and tested for consistency.
+
+## Orders and financial records
+
+Use explicit lifecycle events and transactional state changes. Capture an immutable reference/snapshot of approved line pricing and item descriptions once the client defines the product/pricing rules. Never recompute historic records from mutable current catalogue values.
+
+Currency, precision, rounding, taxes, discounts, deposits, refunds, settlement matching, accounting periods, and financial report definitions are unresolved. Do not introduce a default currency or tax policy. Once currency is known, choose and document a representation and constraints appropriate to its minor-unit rules; never use floating-point binary arithmetic for money.
+
+Payment records should contain provider IDs, amount/currency references, state, and reconciliation metadata as needed, but no full card data or provider secret. Provider webhooks must be authenticated, idempotent, and auditable.
+
+## Audit and retention
+
+Audit records should include event identifier, actor identity or system principal, timestamp, action, target, branch/organization scope where relevant, and a safe reason/reference. Decide whether before/after snapshots are permitted and how sensitive fields are redacted. Retention, export, legal holds, deletion, and privileged access are open client/legal questions.
+
+## Future database migration lifecycle
+
+- If a database backend is chosen, add an ordered migration for each schema, policy, grant, trigger, or index change.
+- Do not edit a migration that has been applied in any shared environment; add a forward migration.
+- Review lock duration, data backfills, constraints, and rollback/recovery plan for nontrivial changes.
+- Keep local seed data deterministic, clearly synthetic, and limited to what tests need.
+- Run migration checks and backend-specific access-policy tests in that backend's development environment before integrating an exposed-data change. Supabase is optional and is not required for current local work.

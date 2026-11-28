@@ -1,0 +1,1 @@
+-- Intentionally empty. Add only clearly synthetic local fixtures required by tests.

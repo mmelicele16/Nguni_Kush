@@ -1,0 +1,133 @@
+# Open client decisions
+
+These items need client input before the relevant module is designed or enabled. They are intentionally not filled with invented defaults.
+
+## Development decisions and release boundaries
+
+The client approved a local development direction for application-shell work. These approved development assumptions permit interface and non-operational fixture work; they do not settle production policy.
+
+### Approved development assumptions
+
+- Continue the existing Next.js App Router, React, TypeScript application and replaceable data-access boundary.
+- Use one provisional organisation and four generic development branch placeholders. Their names and locations are not business facts.
+- Keep customer, branch-management, and head-office experiences separate. Branch switching is preview context only and is not authentication or authorization.
+- Make settings configurable in future modules instead of hardcoding business policy. Content workflows are draft-first.
+- Keep regulated capabilities fail-closed; use only local development staff identities/access records and non-operational fixtures. Implement no real commercial transactions, client employee records, or regulated publication.
+- Use local fixtures only; no Docker, Supabase, external service, hosted database, GitHub, or hosting is required.
+- Use Node.js built-in SQLite for the local organisation/branch edit slice. Its file, four generic placeholders, and local-only audit events are development state, not a production data decision.
+- Mission 08 adds a development-only local identity and access-control slice on SQLite. Its administrator bootstrap, provisional roles/permissions, staff entries, passwords, sessions, and audit events are local test/development data and do not settle production identity or employment policy.
+
+### Unresolved production requirements
+
+- Legal entities, actual branch identities and locations, and their operating/accounting relationships.
+- Production authentication provider, MFA, account recovery, role definitions and permissions, branch membership governance, head-office grants, and approval authority. The Mission 08 local-only implementation is not a decision on these production requirements.
+- Privacy, customer data, consent, retention, deletion, audit access, and export rules.
+- Configurable settings inventory, who may change each setting, review/effective-date rules, and branch inheritance/override behavior.
+- Definitions and permissions for reports, records, staff directory fields, media rights, and audit history.
+- Final brand identity, approved public copy, accessibility targets, and language support.
+
+### Module-specific implementation dependencies
+
+- Management screens may be built as read-only or draft-only local interfaces with explicit empty fixture states.
+- Persistent staff records, internal records, approval actions, compliance evidence, and reports require their own approved domain contracts, data-access operations, permissions, validation, audit behavior, and acceptance criteria. Local organisation/branch profile persistence is implemented; production semantics and authorization remain open.
+- Catalogue management remains subject to the categorized dependencies in [the catalogue proposal](CATALOGUE_ARCHITECTURE_PROPOSAL.md), including product/listing ownership, review, media rights, and branch rules.
+- Production identity and cross-branch behavior require server-enforced authorization tests; preview context is not a substitute.
+
+### Commercial activation blockers
+
+- No purchases, checkout, order acceptance, payment capture/refund, fulfilment, commercial promotions, inventory movements, or regulated product publication may be activated from these previews.
+- Any future enablement requires client-supplied and verified applicable permissions and legal requirements, documented branch/entity scope and review date, named approval authority, and explicit approval of each affected feature gate. Engineering must not infer legal sufficiency.
+
+These open items do not block local shell development. They block only the specific persistent, protected, production, or regulated behavior that depends on them.
+
+## Must resolve before regulated commercial workflows
+
+1. Which jurisdictions and legal entities govern the business and each branch?
+2. What current permissions/evidence authorize each proposed activity, which branches/entities do they cover, who verifies them, and when must they be reviewed?
+3. What product information, age/eligibility controls, advertising limits, record-keeping duties, and customer disclosures apply?
+4. Which specific workflows may be enabled after that review, and who has authority to approve each gate?
+5. Which providers and infrastructure are approved for any payment, fulfilment, or customer communication function?
+
+Until answered and verified, affected commercial features remain disabled.
+
+## Organisation and branch operations
+
+- What are the four branch names, addresses, time zones, operating hours, and contacts?
+- Are branches locations in one legal entity, or are they separate legal/accounting entities?
+- Which tasks are local to each branch; which are controlled by head office?
+- Which users can act at multiple branches, and who grants/revokes branch membership?
+- Is offline work required during network outages? Which operations and for how long?
+
+## Product, inventory, and orders
+
+- What are the product categories and required fields? Which data is shared versus branch-specific?
+- Are lots, batches, expiry, source, or other traceability fields required?
+- What are the allowed inventory movements and approval steps? Can stock go negative?
+- What order statuses, reservation behavior, cancellation rules, fulfilment modes, and notification requirements apply?
+- What is the approved image and copy process, including rights and review? Is “Visual Studio” an acceptable internal name?
+
+## Catalogue decisions by implementation impact
+
+The proposal in [Catalogue architecture and UX proposal](CATALOGUE_ARCHITECTURE_PROPOSAL.md) recommends a shared product master plus independently governed branch listings. The recommendation is not an approved schema or permission to publish.
+
+### Blocking before catalogue management is implemented
+
+- Define allowed public product fields, required attributes, copy ownership, translations, category governance, and whether products may be visible as informational content before commercial permission is verified.
+- Decide which fields are shared and whether branch listings may override copy, imagery, or merchandising.
+- Define product and listing review roles, transitions, separation of duties, reviewer authority, rejection/change-request reasons, and audit requirements.
+- Define branch-listing availability and its source, and its relationship to the separately governed inventory module.
+- Define each branch's pricing authority, currency, precision, tax treatment, effective dates, discount interaction, and approvals before operational pricing is implemented.
+- Define image rights evidence, accepted sources, access/storage, retention, approval/rejection, AI-generated-image disclosure and use, replacement, and withdrawal behavior.
+- Confirm staff identity, branch membership, head-office grants, and role permissions before protected catalogue data or mutations are exposed to staff.
+
+### Configurable defaults that need confirmation before release
+
+- Draft-first and unpublished by default; no automatic publication.
+- No inherited branch price, availability, inventory quantity, or merchandising.
+- Versioned edits with an expected-version check; no destructive overwrite of source media.
+- Conservative media file/size/dimension limits and a configurable draft autosave interval.
+- A proposed prohibition on self-approval for sensitive changes, subject to the approved role and review model.
+
+These are proposed safe defaults, not confirmed business policy. None should enable a regulated workflow.
+
+### Provisional choices
+
+- “Visual Studio” as an internal workspace name.
+- Navigation labels, desktop/mobile composition, provisional design tokens, and internal provenance labels, provided the distinction between original photography, edited derivatives, and AI illustration remains clear.
+
+### Client-supplied catalogue information
+
+- Actual branch identities and entity relationships; approved products, names, descriptive copy, categories, attributes, product-to-branch assignments, prices, availability and inventory rules.
+- Product/media rights and consent evidence; named reviewers/approvers; and legal/compliance evidence, branch scope, restrictions and review dates. Engineering must not infer or fabricate these facts.
+
+## Money and reporting
+
+- What currencies, price precision, tax treatment, rounding, discount, refund, and payment rules apply?
+- Which payment methods/providers are approved, if any? What settlement/reconciliation evidence is needed?
+- What are the definitions, time boundaries, and permissions for branch and consolidated reports?
+- Which accounting exports, audit evidence, and retention periods are required?
+
+## Identity, privacy, and governance
+
+- Which production roles and granular permissions are required for customers, branch operators, managers, reviewers, auditors, head office, and system administration? Mission 08's six roles and permission IDs are provisional development defaults only.
+- Who is authorized to perform the first local administrator bootstrap in each developer's local database, and how should a shared team development environment be initialized?
+- What are the approved production identity provider, MFA/session policy, account recovery, password policy, account provisioning/deprovisioning, and emergency access process?
+- Which employee fields may be stored, who may view them, and what retention/deletion rules apply to staff records and access history?
+- Who may grant/revoke branch membership and head-office scope, may staff hold multiple scopes, and what separation-of-duties rules apply to role/permission changes?
+- What customer personal data is necessary, what consent/eligibility is required, and how do correction/deletion requests work?
+- What authentication methods, MFA requirements, and account recovery process are expected?
+- Who may see/export audit events, what must be redacted, and how long are they kept?
+- What languages, accessibility expectations, support contacts, and privacy notices are required?
+
+## Brand and experience
+
+- Supply approved logo/identity files, colors, typefaces, imagery, and copy tone when available.
+- Confirm customer storefront priorities and branch selection behavior.
+- Confirm what staff need on mobile versus desktop and which head-office actions need approval workflows.
+
+## Hosting and operations (later, separate approval)
+
+- Which GitHub organization/account and branch protection model should be used?
+- Which hosting region/provider and Supabase project regions meet client and legal needs?
+- What uptime, backup, restore, monitoring, incident, and release approval requirements apply?
+- Who owns production credentials and access reviews?

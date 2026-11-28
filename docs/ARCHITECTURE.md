@@ -1,0 +1,126 @@
+# Architecture
+
+## Status
+
+Local development is the active environment. The user-provided initial product baseline now informs planned customer, branch, and head-office workflows and the storefront visual direction; it leaves legal entity boundaries, branch identities, permissions, workflows, and provider eligibility unresolved. Missions 03–04 establish a non-commercial storefront slice and replaceable development data adapter. PostgreSQL and Supabase are deferred, optional backend choices; no external service or container runtime is required. Git is initialized locally on `main` with no remote; no production credentials or services are configured.
+
+## System shape
+
+Use a modular monolith: one Next.js application with clearly bounded feature modules. Each business module depends on its domain and application contracts. Composition roots supply replaceable data-access adapters. Storefront concept content remains deterministic in-memory fixtures; organisation and branch profiles use a local SQLite implementation behind the management data-access contract. Choose any hosted backend separately in a future stage.
+
+```text
+Customer / Branch staff / Head office
+                 |
+        Next.js App Router
+    UI -> application use cases
+                 |
+       domain contracts
+                 |
+      data-access port
+                 |
+      local SQLite management adapter
+```
+
+The browser is an untrusted client. Server-side checks and data adapters enforce application rules even when a UI check is absent or requests are crafted manually. Future adapters may add database constraints and row-level policies as defense in depth.
+
+## Runtime boundaries
+
+- **Presentation:** route layouts, pages, and reusable components; no direct trust in browser-supplied scope.
+- **Application/server:** validates input, resolves identity and permissions when authentication is introduced, invokes feature services, and applies compliance gates.
+- **Feature modules:** contain domain rules and explicit interfaces for storefront, branch operations, catalogue, inventory, orders, payments, administration, promotions, reporting, accounts, audit, and image management.
+- **Data access:** domain-owned interfaces define what a module needs. In-memory storefront fixtures and local SQLite management records implement their respective contracts. SQLite-specific code stays in `src/data/sqlite/`.
+- **Optional future persistence:** PostgreSQL/Supabase remains deferred. A later adapter must implement the domain contracts without moving SQL/provider details into business features.
+- **External providers:** payment, delivery, messaging, and hosting adapters are not selected or configured.
+
+Suggested structure:
+
+```text
+src/
+  app/                         Next.js routes and root layout
+  components/                  Shared presentation components
+  features/
+    storefront/                Public discovery and branch context
+    branch-operations/         Branch workspace and dashboard
+    catalogue/                 Shared products and branch listings
+    inventory/                 Stock state and movement rules
+    orders/                    Order lifecycle and fulfillment
+    payments/                  Payment and reconciliation adapters
+    head-office/               Explicit cross-branch administration
+    promotions/                Merchandising and gated campaigns
+    reporting/                 Branch and consolidated views
+    identity/                  Profiles, membership, roles, grants
+    audit/                     Sensitive action history
+    image-studio/               Proposed product image workflow
+  lib/                         Shared validation, feature gates, utilities
+  data/
+    development/               Temporary fixture adapter and fixtures
+  server/                      Composition root and server-only services
+  # future database adapters belong under src/data/<provider>/
+tests/e2e/                     Playwright user journeys
+```
+
+Folders should be added when the first approved module is implemented; empty folders do not imply delivered functionality.
+
+## Four branches and head office
+
+Model the four operating branches as four records scoped to one organization until the client confirms a different legal/accounting structure. Branch-owned application data carries a branch identifier. The local development identity slice now stores explicit role/permission assignments and branch memberships. Branch users can access assigned scope only; head-office cross-branch access comes from explicit development role grants. These controls are enforced in local server code, not by UI selection. If a database backend is adopted, equivalent grants and RLS policies must be added and tested. Placeholder branches and preview switching are not real business or inventory scope.
+
+Consolidated reporting should use an authorized server-side query or carefully designed data-access operation with explicit caller permissions. If a database backend is later adopted, review row-level policies for views, functions, exports, scheduled jobs, and storage. Do not grant every user broad data access to make reporting convenient.
+
+Branch isolation is not the same as separate independent databases or offline replicas. Offline behavior is unresolved; if required, it needs a deliberate synchronization/conflict architecture before business data work.
+
+## Security and compliance flow
+
+For each protected request:
+
+1. In local development, verify the replaceable local session; production identity remains unimplemented.
+2. Resolve the requested action and current roles/memberships from trusted server-side data.
+3. Verify permission and branch scope or an explicit head-office grant on the server, including existing and proposed scope for updates.
+4. Check the relevant compliance feature gate; fail closed.
+5. Execute through the module's data-access interface. A future database adapter must preserve user scope and may add row-level security.
+6. Commit sensitive multi-record changes transactionally and write attributable audit events without passwords or session secrets.
+
+The local identity module is in `src/features/identity/` and uses additive SQLite migrations 003–004. It supports one-time developer-supplied administrator bootstrap, hashed local passwords, expiring/revocable sessions, CSRF checks, login throttling, staff, roles, permissions, and branch membership. Protected management APIs and internal media retrieval use centralized server-side guards. After sign-in, the local adapter routes a head-office-granted identity to the head-office workspace and a branch-only identity to its first explicitly assigned development branch; identities without either scope receive an explicit unassigned-workspace message. A validated `returnTo` path from a protected route takes precedence, while each destination still performs its own server-side authorization. This is a development-only adapter and does not settle production identity, MFA, recovery, authorization policy, or operational controls.
+
+No gate is enabled by environment configuration alone. Approval evidence and review cadence are client/legal decisions. The local preview is not a legal determination or operational storefront.
+
+## Transactions and domain invariants
+
+- Represent stock changes as append-only attributable movements; update any cached balance atomically.
+- Order, inventory reservation, payment state, and audit changes must have defined transaction boundaries and idempotency behavior.
+- Never accept totals, branch authorization, role grants, or resulting stock balances as authoritative browser values.
+- Use persistence constraints for uniqueness, relationships, allowed state transitions, and valid ranges when persistence is introduced. Define cancellation, correction, negative stock, currency, rounding, tax, and refund rules with the client before implementing them.
+- Financial oversight reports must define their source data, status filters, currency, time zone, and treatment of reversals before they are considered authoritative.
+
+## Local, hosted, and production environments
+
+### Local application shell
+
+The App Router exposes `/` for the customer preview, `/branch/**` for branch management, and `/head-office/**` for head office. A shared visual system supplies type, color and interaction foundations; the customer storefront, branch workspace and head-office console use purpose-specific navigation and layouts. The development-only workspace switcher is a local preview convenience, not an authentication or production navigation model. `src/data/sqlite/` stores the local organisation and four branch placeholders. The adapter applies ordered SQL migrations, runs idempotent insert-only seed data, writes profile changes and audit events transactionally, and preserves data across app restarts. The default database is `.local/nguni-kush-development.sqlite`, ignored by Git. `npm run db:seed` adds missing placeholders and never replaces existing rows.
+
+The provisional UI system lives in `src/app/design-system.css` and is imported alongside the base stylesheet. It uses a restrained forest/olive and warm-neutral palette, sans-serif management typography, selective serif customer/brand typography, local concept images and the client-supplied provisional logo. Client concept imagery and generic records remain clearly marked as unverified development material. This design direction is replaceable and is not a final identity or production readiness claim.
+
+Branch selection in the management preview is URL-backed display context only. It does not authenticate a user, establish membership, or authorize access. The account dialog explicitly states that sessions and role switching are absent. Organisation and branch profile mutation routes return 404 outside `NODE_ENV=development`; this is a development boundary, not production authentication. Audit events are append-only in the local schema. Roles, approvals, compliance evidence, and reporting remain read-only shells. Regulated capability gates remain fail-closed. Future authorization and retention requirements remain unchanged.
+
+The storefront read port now includes a branch-scoped catalogue snapshot (`branchId` plus listing identities). The local adapter returns an empty snapshot for each known placeholder branch and `null` for unknown IDs. Catalogue entries intentionally have no price or availability fields at this stage. The server page loads snapshots through the composition root and passes them to the interactive client experience; the feature UI does not import the adapter. The separate illustrative image gallery is never used as catalogue data.
+
+The proposed next catalogue design separates an organization-level shared product master from independently governed branch listings. This remains under product review: the domain/schema, attributes, review roles, overrides, availability, pricing, and image rights workflows are not yet approved. See the [catalogue architecture and UX proposal](CATALOGUE_ARCHITECTURE_PROPOSAL.md). No catalogue administration module is implemented.
+
+### Internal content and media (local implementation)
+
+Internal content and media use domain contracts in `src/features/content-media/`, a server composition module, and the existing local SQLite database with migration 002. Branch workspace queries are constrained to the selected placeholder branch; head-office screens can filter organization and branch associations. Since Mission 08, read/write operations are also guarded by local identity, permission, and branch scope on the server; these controls remain development-only and are not production authorization. Local image bytes live beneath `.local/media/` (or the private `NGUNI_KUSH_MEDIA_PATH` override); metadata, provenance, review state, source/derivative relationships, and append-only revisions/audit records live in SQLite. Images are served only by a same-origin development handler with private/no-store headers and the media-read permission; raw storage keys are not exposed to components. Internal content and media are never read by storefront routes. Review statuses, including `approved_internal`, do not imply public or commercial approval. No AI generation or publication workflow is implemented.
+
+- **Local now:** Next.js application with storefront fixtures, local SQLite management records, Vitest, and Playwright. No Docker, database server, credentials, or external service is needed.
+- **Local persistence:** SQLite stores only the implemented organisation and branch profile slice. Its data is non-production and excluded from Git.
+- **Future backend (optional):** PostgreSQL/Supabase remains a possible backend decision, requiring explicit client approval and a replaceable adapter. No Supabase project or stack is configured for active use.
+- **Production later:** a hosting provider and any backend must be separately selected and approved; separate secrets, backups, monitoring, access control, and release procedures will be required.
+- **GitHub later:** connect only with explicit authorization; use reviewed CI for checks and deployment after repository/branch protections are decided.
+
+## Quality attributes and risks
+
+- **Security:** strongest risks are cross-branch data exposure, unverified regulated workflows, and privileged-key misuse.
+- **Integrity:** inventory and payment flows require concurrency-safe transactions and idempotent retries.
+- **Availability:** no offline requirements or uptime targets are confirmed.
+- **Privacy:** customer data fields, consent, retention, deletion, and data residency are open decisions.
+- **Accessibility and responsive design:** use semantic markup, keyboard support, clear focus, responsive operations views, and test critical widths/zoom.
+- **Maintainability:** one deployable monolith should keep the early system operable; extract services only for evidence-backed reasons.

@@ -1,0 +1,66 @@
+# Engineering decisions
+
+This log captures approved foundations and recommendations separately from unresolved choices. Add dated entries for future decisions; do not silently convert an assumption into a requirement.
+
+## Accepted for the foundation
+
+| ID | Decision | Rationale / consequence |
+|---|---|---|
+| ADR-001 | Build a modular monolith for the initial product | Supports shared branch and head-office workflows without early distributed-system overhead. |
+| ADR-002 | Use Next.js App Router, React, and TypeScript | Approved frontend and application foundation. |
+| ADR-003 | Superseded by ADR-009 for active local development | The original decision preferred PostgreSQL/Supabase. The client later clarified that both are deferred optional backend choices, not local setup requirements. |
+| ADR-004 | Use Vitest for unit/component tests and Playwright for end-to-end tests | Approved testing stack. |
+| ADR-005 | Model four branches under one organization with explicit head-office cross-branch permissions | Meets the approved high-level operating model; legal/accounting entity structure remains unconfirmed. |
+| ADR-006 | Enforce authorization in server code and the data-access boundary; mirror it in database policies if a database is selected | Defense in depth; UI-only access control is insufficient. |
+| ADR-007 | Keep cannabis-related commercial workflows disabled until permissions/legal requirements are verified | Prevents the application from implying or enabling unverified commercial activity. |
+| ADR-008 | Use a provisional design token system without inventing a logo or final identity | Establishes reusable visual foundations while leaving brand decisions to the client. |
+
+## Recommendations recorded, not yet client decisions
+
+- Keep domain and application contracts independent of persistence; choose a database only when an approved requirement calls for one.
+- Use explicit user-to-branch membership and separately granted head-office scope.
+- Treat “Visual Studio” as a proposed internal product-image workspace name only.
+- Prefer append-only inventory movement and audit histories, transactional financial writes, and idempotent external requests.
+- Select hosting, payment/delivery providers, currency, and legal controls only after requirements are supplied.
+
+## Deferred decisions
+
+- Exact role catalog and permission matrix.
+- Branch identities, locations, legal entities, currencies, time zones, and operating policies.
+- Offline capability and conflict resolution.
+- Customer identity and eligibility checks.
+- Inventory lot, expiry, transfer, and correction model.
+- Order, cancellation, refund, fulfilment, and payment lifecycles.
+- Applicable legal permissions, public content, age/eligibility controls, retention, and advertising restrictions.
+- Image rights, moderation, and approval process; whether “Visual Studio” is retained.
+- Hosting provider, GitHub organization/repository, CI/CD, monitoring, and release controls.
+
+No hosted service decision or production deployment has been made.
+
+## Catalogue architecture proposal — pending product approval
+
+The current proposal recommends separate shared product-master and branch-listing aggregates plus immutable media provenance. This is not an accepted architecture decision (ADR), approved schema, or permission to implement management/publishing flows. Do not treat its candidate statuses/contracts as confirmed policy. Record client decisions before implementation.
+
+## Later direction change
+
+| ID | Decision | Rationale / consequence |
+|---|---|---|
+| ADR-009 | Local-first application development uses replaceable data-access interfaces and clearly identified development fixtures. PostgreSQL/Supabase are deferred optional backends. | Keeps local development and tests independent of Docker, hosted databases, and external services while retaining a path to add a backend adapter later. |
+
+| ADR-013 | Internal content and media are stored locally through the existing SQLite adapter plus a private filesystem adapter. Original image bytes are immutable; edits/illustrations are separate records linked to a source. Internal review cannot publish content. | Preserves local-first development and source provenance without a new dependency or external storage provider. Migration 002 is additive. This introduces no production storage or authorization claim. |
+
+## Client visual reference decision — 24 November 2026
+
+| ID | Decision | Rationale / consequence |
+|---|---|---|
+| ADR-010 | Use the client-supplied Nguni_Kush logo image provisionally in the local storefront. Include requested product/packaging photos only as visibly disclosed local development concept fixtures, never as verified listings. | Aligns the interface with the supplied olive, charcoal, ivory, and muted brass direction. Product identity, embedded claims, rights, availability, and publication approval remain unverified. The logo is replaceable and is not declared final brand approval. |
+| ADR-011 | Use the native HTML dialog for the read-only product experience card. | Gives mobile a full-screen sheet and desktop a centered detail panel, while preserving the originating storefront state and relying on native focus, Escape, and modal behavior. No commercial controls are included. |
+| ADR-012 | Use Node.js built-in SQLite for local-only organisation and branch profile persistence. | Node 24.20 provides `node:sqlite`, avoiding another dependency or service. SQL remains isolated under `src/data/sqlite/`; migrations and idempotent seed records preserve local edits. This is not a production database selection. Local identity is separately covered by ADR-014. |
+
+## Mission 08 local identity decision
+
+| ID | Decision | Rationale / consequence |
+|---|---|---|
+| ADR-014 | Use a replaceable development-only local identity adapter, SQLite migrations 003–004, centralized permissions and server-side branch-scope guards for staff management and protected management routes. | Makes local staff/access workflows testable without an external identity service. Password verifiers use salted scrypt; sessions store token/CSRF digests and expire; sensitive actions are audited. Initial roles are provisional. This adapter is not production-ready and creates no production authentication or policy decision. |
+
+Migration 003 is forward-only and adds staff, local identities, role/permission definitions, role assignments, branch memberships, revocable sessions, and append-only access audit events. Migration 004 adds the bootstrap identity display name without rewriting earlier local databases. A first user is created by a one-time local bootstrap that requires developer-supplied credentials; no default username/password is present. Authenticated routes use server-side identity, centralized permission checks, explicit branch membership or head-office scope, origin/CSRF validation on mutations, and development-only route availability. Local sessions use `HttpOnly`/`SameSite=Strict` cookies and are invalidated on sign-out, account disable, or staff archive. The local rate limiter is process-memory based and is not suitable for multi-process production. All role labels and grants remain provisional until the client defines production governance.

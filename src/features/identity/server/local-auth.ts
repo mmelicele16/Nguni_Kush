@@ -1,0 +1,155 @@
+import { createHash, randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
+import { getDevelopmentDatabase } from "@/data/sqlite/sqlite-core.mjs";
+import type { LocalPrincipal, PermissionId } from "../domain/permissions";
+import { can, hasHeadOfficeScope } from "../domain/permissions";
+
+function derivePassword(password: string, salt: Uint8Array, options: typeof SCRYPT_OPTIONS): Promise<Buffer> {
+  return new Promise((resolve, reject) => scryptCallback(password, salt, 64, options, (error, result) => error ? reject(error) : resolve(result as Buffer)));
+}
+const SESSION_COOKIE = "nguni_dev_session";
+const CSRF_COOKIE = "nguni_dev_csrf";
+const SESSION_SECONDS = 8 * 60 * 60;
+const SCRYPT_OPTIONS: { N: number; r: number; p: number; maxmem: number } = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+const loginAttempts = new Map<string, { count: number; windowStart: number; lockedUntil: number }>();
+
+type IdentityRow = { id: string; staff_id: string | null; username: string; status: string; staff_status?: string | null; display_name: string };
+type SessionRow = { id: string; identity_id: string; csrf_hash: string; expires_at: string; username: string; status: string; staff_status: string | null; staff_id: string | null; display_name: string };
+
+function digest(value: string): string { return createHash("sha256").update(value).digest("hex"); }
+function constantEqual(left: string, right: string): boolean {
+  const a = Buffer.from(left); const b = Buffer.from(right);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+function appendAudit(action: string, actorId: string | null, subjectId: string | null, staffId: string | null, branchId: string | null = null, details: Record<string, unknown> = {}): void {
+  getDevelopmentDatabase().prepare("INSERT INTO access_audit_events(actor_identity_id,subject_identity_id,staff_id,branch_id,action,occurred_at,details_json) VALUES(?,?,?,?,?,?,?)")
+    .run(actorId, subjectId, staffId, branchId, action, new Date().toISOString(), JSON.stringify(details));
+}
+function readCookie(header: string | null, name: string): string | null {
+  if (!header) return null;
+  for (const part of header.split(";")) { const [key, ...rest] = part.trim().split("="); if (key === name) return decodeURIComponent(rest.join("=")); }
+  return null;
+}
+function sessionQuery(token: string) {
+  return getDevelopmentDatabase().prepare(`SELECT s.id,s.identity_id,s.csrf_hash,s.expires_at,i.username,i.status,i.staff_id,st.status AS staff_status,COALESCE(NULLIF(i.display_name,''),st.display_name,i.username) AS display_name FROM local_sessions s JOIN local_identities i ON i.id=s.identity_id LEFT JOIN staff_members st ON st.id=i.staff_id WHERE s.token_hash=?`).get(digest(token)) as SessionRow | undefined;
+}
+function principalFor(identityId: string, username: string, displayName: string, staffId: string | null): LocalPrincipal {
+  const db = getDevelopmentDatabase();
+  const roles = db.prepare("SELECT role_id FROM identity_role_assignments WHERE identity_id=?").all(identityId) as Array<{role_id:string}>;
+  const permissions = db.prepare("SELECT DISTINCT rp.permission_id FROM identity_role_assignments a JOIN role_permissions rp ON rp.role_id=a.role_id WHERE a.identity_id=?").all(identityId) as Array<{permission_id:string}>;
+  const branches = staffId ? db.prepare("SELECT branch_id FROM branch_memberships WHERE staff_id=? AND revoked_at IS NULL").all(staffId) as Array<{branch_id:string}> : [];
+  return { identityId, username, displayName, staffId, roleIds: roles.map((row) => row.role_id), branchIds: branches.map((row) => row.branch_id), permissions: permissions.map((row) => row.permission_id as PermissionId) };
+}
+
+export function getDefaultWorkspacePath(identityId: string): string {
+  const db = getDevelopmentDatabase();
+  const identity = db.prepare("SELECT staff_id FROM local_identities WHERE id=? AND status='active'").get(identityId) as { staff_id: string | null } | undefined;
+  if (!identity) return "/sign-in?access=not-assigned";
+  const roleIds = (db.prepare("SELECT role_id FROM identity_role_assignments WHERE identity_id=?").all(identityId) as Array<{ role_id: string }>).map((row) => row.role_id);
+  if (roleIds.some((roleId) => ["system-administrator", "head-office-administrator", "head-office-reviewer", "read-only-auditor"].includes(roleId))) return "/head-office";
+  if (identity.staff_id) {
+    const membership = db.prepare("SELECT branch_id FROM branch_memberships WHERE staff_id=? AND revoked_at IS NULL ORDER BY branch_id LIMIT 1").get(identity.staff_id) as { branch_id: string } | undefined;
+    if (membership) return `/branch?branchId=${encodeURIComponent(membership.branch_id)}`;
+  }
+  return "/sign-in?access=not-assigned";
+}
+
+export async function getRequestPrincipal(request: Request): Promise<LocalPrincipal | null> {
+  const token = readCookie(request.headers.get("cookie"), SESSION_COOKIE);
+  if (!token || token.length !== 64) return null;
+  const session = sessionQuery(token);
+  if (!session || session.status !== "active" || (session.staff_id !== null && session.staff_status !== "active") || Date.parse(session.expires_at) <= Date.now()) return null;
+  return principalFor(session.identity_id, session.username, session.display_name, session.staff_id);
+}
+
+export async function getLocalActorLabel(request: Request): Promise<string> {
+  const principal = await getRequestPrincipal(request);
+  return principal ? `${principal.displayName} (${principal.username})` : "Local development user (not authenticated)";
+}
+
+export async function getServerPrincipal(): Promise<LocalPrincipal | null> {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
+  if (!token || token.length !== 64) return null;
+  const session = sessionQuery(token);
+  if (!session || session.status !== "active" || (session.staff_id !== null && session.staff_status !== "active") || Date.parse(session.expires_at) <= Date.now()) return null;
+  return principalFor(session.identity_id, session.username, session.display_name, session.staff_id);
+}
+
+export async function authenticate(username: string, password: string, remoteKey: string): Promise<{ identity: IdentityRow; session: { token: string; csrf: string } } | null> {
+  const now = Date.now(); const attempts = loginAttempts.get(remoteKey) ?? { count: 0, windowStart: now, lockedUntil: 0 };
+  if (attempts.lockedUntil > now) return null;
+  if (now - attempts.windowStart > 15 * 60_000) { attempts.count = 0; attempts.windowStart = now; }
+  const row = getDevelopmentDatabase().prepare(`SELECT i.id,i.staff_id,i.username,i.password_hash,i.password_salt,i.password_parameters,i.status,st.status AS staff_status,COALESCE(NULLIF(i.display_name,''),st.display_name,i.username) AS display_name FROM local_identities i LEFT JOIN staff_members st ON st.id=i.staff_id WHERE i.username=? COLLATE NOCASE`).get(username) as (IdentityRow & { password_hash: string; password_salt: string; password_parameters: string }) | undefined;
+  let valid = false;
+  if (row) {
+    const params = JSON.parse(row.password_parameters) as { N: number; r: number; p: number };
+    const candidate = await derivePassword(password, Buffer.from(row.password_salt, "hex"), { ...params, maxmem: SCRYPT_OPTIONS.maxmem });
+    valid = row.status === "active" && (row.staff_id === null || row.staff_status === "active") && constantEqual(candidate.toString("hex"), row.password_hash);
+  } else {
+    await derivePassword(password, Buffer.alloc(16), SCRYPT_OPTIONS); // comparable work for unknown usernames
+  }
+  if (!valid || !row) {
+    attempts.count += 1; if (attempts.count >= 8) attempts.lockedUntil = now + 15 * 60_000; loginAttempts.set(remoteKey, attempts);
+    appendAudit("authentication.rejected", null, row?.id ?? null, row?.staff_id ?? null);
+    return null;
+  }
+  loginAttempts.delete(remoteKey);
+  const db = getDevelopmentDatabase(); const token = randomBytes(32).toString("hex"); const csrf = randomBytes(32).toString("hex");
+  const id = randomUUID(); const timestamp = new Date().toISOString(); const expiresAt = new Date(now + SESSION_SECONDS * 1000).toISOString();
+  db.prepare("INSERT INTO local_sessions(id,identity_id,token_hash,csrf_hash,created_at,expires_at,last_seen_at) VALUES(?,?,?,?,?,?,?)")
+    .run(id, row.id, digest(token), digest(csrf), timestamp, expiresAt, timestamp);
+  appendAudit("authentication.succeeded", row.id, row.id, row.staff_id);
+  return { identity: row, session: { token, csrf } };
+}
+
+export async function bootstrapLocalAdministrator(input: { username: string; displayName: string; password: string }): Promise<boolean> {
+  const db = getDevelopmentDatabase();
+  if ((db.prepare("SELECT COUNT(*) AS count FROM local_identities").get() as { count: number }).count > 0) return false;
+  if (!/^[a-zA-Z0-9._-]{3,64}$/.test(input.username) || input.displayName.trim().length < 2 || input.displayName.length > 120 || input.password.length < 14 || input.password.length > 256) throw new Error("Enter a valid username, display name and password of at least 14 characters.");
+  const salt = randomBytes(16); const hash = await derivePassword(input.password, salt, SCRYPT_OPTIONS); const id = randomUUID(); const now = new Date().toISOString();
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    if ((db.prepare("SELECT COUNT(*) AS count FROM local_identities").get() as { count: number }).count > 0) { db.exec("ROLLBACK;"); return false; }
+    db.prepare("INSERT INTO local_identities(id,staff_id,username,display_name,password_hash,password_salt,password_parameters,status,created_at,updated_at) VALUES(?,NULL,?,?,?,?,?,'active',?,?)")
+      .run(id, input.username, input.displayName.trim(), hash.toString("hex"), salt.toString("hex"), JSON.stringify(SCRYPT_OPTIONS), now, now);
+    db.prepare("INSERT INTO identity_role_assignments(identity_id,role_id,assigned_at) VALUES(?,?,?)").run(id, "system-administrator", now);
+    db.prepare("INSERT INTO access_audit_events(actor_identity_id,subject_identity_id,action,occurred_at,details_json) VALUES(?,?,?,?,?)").run(id, id, "identity.bootstrap_created", now, JSON.stringify({ roleId: "system-administrator" }));
+    db.exec("COMMIT;"); return true;
+  } catch (error) { db.exec("ROLLBACK;"); throw error; }
+}
+
+export function isBootstrapAvailable(): boolean {
+  return isLocalAuthAvailable() && ((getDevelopmentDatabase().prepare("SELECT COUNT(*) AS count FROM local_identities").get() as { count: number }).count === 0);
+}
+export function isLocalAuthAvailable(): boolean { return process.env.NODE_ENV === "development"; }
+export function isAuthenticatedAndAllowed(request: Request, permission: PermissionId, branchId?: string | null, requireBranchScope = true): Promise<{ principal?: LocalPrincipal; response?: Response }> {
+  return getRequestPrincipal(request).then((principal) => {
+    if (!principal) return { response: Response.json({ message: "Sign in is required." }, { status: 401, headers: { "Cache-Control": "no-store" } }) };
+    if (!can(principal, permission)) return { response: Response.json({ message: "You do not have permission for this action." }, { status: 403, headers: { "Cache-Control": "no-store" } }) };
+    if (branchId && !hasHeadOfficeScope(principal) && !principal.branchIds.includes(branchId)) return { response: Response.json({ message: "This branch is outside your assigned access." }, { status: 403, headers: { "Cache-Control": "no-store" } }) };
+    if (requireBranchScope && !branchId && ["branch.read", "branch.manage", "staff.read", "staff.manage", "content.read", "content.manage", "media.read", "media.manage", "media.review", "visual-studio.use", "activity.read"].includes(permission) && !hasHeadOfficeScope(principal)) return { response: Response.json({ message: "An explicit branch scope is required." }, { status: 403, headers: { "Cache-Control": "no-store" } }) };
+    return { principal };
+  });
+}
+
+export function validateCsrf(request: Request): boolean {
+  if (!isSameOriginRequest(request)) return false;
+  const csrf = readCookie(request.headers.get("cookie"), CSRF_COOKIE); const header = request.headers.get("x-csrf-token");
+  const token = readCookie(request.headers.get("cookie"), SESSION_COOKIE); if (!csrf || !header || !token || !constantEqual(csrf, header)) return false;
+  const session = sessionQuery(token); return !!session && constantEqual(digest(csrf), session.csrf_hash);
+}
+
+export function isSameOriginRequest(request: Request): boolean {
+  const origin=request.headers.get("origin"); if(!origin)return false;
+  const target=new URL(request.url); const host=request.headers.get("host");
+  return origin===target.origin || (!!host && origin===`${target.protocol}//${host}`);
+}
+
+export const localAuthCookies = { session: SESSION_COOKIE, csrf: CSRF_COOKIE, maxAge: SESSION_SECONDS };
+export function invalidateSession(request: Request): void {
+  const token = readCookie(request.headers.get("cookie"), SESSION_COOKIE); if (!token) return;
+  const session = sessionQuery(token); if (!session) return;
+  getDevelopmentDatabase().prepare("DELETE FROM local_sessions WHERE id=?").run(session.id);
+  appendAudit("authentication.signed_out", session.identity_id, session.identity_id, session.staff_id);
+}

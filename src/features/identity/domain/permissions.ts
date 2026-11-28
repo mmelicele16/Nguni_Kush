@@ -1,0 +1,24 @@
+export const permissionIds = [
+  "organization.read", "organization.manage", "branch.read", "branch.manage", "staff.read", "staff.manage",
+  "roles.read", "roles.manage", "content.read", "content.manage", "media.read", "media.manage", "media.review",
+  "visual-studio.use", "activity.read", "audit.read", "compliance.read", "reporting.read",
+] as const;
+export type PermissionId = typeof permissionIds[number];
+
+export interface LocalPrincipal {
+  readonly identityId: string;
+  readonly username: string;
+  readonly displayName: string;
+  readonly staffId: string | null;
+  readonly roleIds: readonly string[];
+  readonly branchIds: readonly string[];
+  readonly permissions: readonly PermissionId[];
+}
+
+export function can(principal: LocalPrincipal, permission: PermissionId): boolean {
+  return principal.permissions.includes(permission);
+}
+
+export function hasHeadOfficeScope(principal: LocalPrincipal): boolean {
+  return principal.roleIds.some((role) => ["system-administrator", "head-office-administrator", "head-office-reviewer", "read-only-auditor"].includes(role));
+}

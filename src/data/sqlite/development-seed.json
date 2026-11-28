@@ -1,0 +1,15 @@
+{
+  "organization": {
+    "id": "development-organization",
+    "displayName": "Nguni_Kush",
+    "address": "",
+    "contactEmail": "",
+    "contactPhone": ""
+  },
+  "branches": [
+    { "id": "development-branch-01", "displayName": "Branch 01 · placeholder" },
+    { "id": "development-branch-02", "displayName": "Branch 02 · placeholder" },
+    { "id": "development-branch-03", "displayName": "Branch 03 · placeholder" },
+    { "id": "development-branch-04", "displayName": "Branch 04 · placeholder" }
+  ]
+}
