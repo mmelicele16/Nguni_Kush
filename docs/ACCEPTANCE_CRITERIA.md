@@ -23,6 +23,42 @@
 
 A business module is not accepted until it has module-specific client-approved criteria; server-side authorization; tests against its active data adapter, including denied branch scopes; explicit head-office tests where relevant; audit behavior for sensitive actions; defined error/empty/loading/disabled states; and relevant unit and end-to-end coverage. Database grants/RLS and database tests apply if a database backend is selected later.
 
+## Mission 09 — local internal governance
+
+| Criterion | Local status | Verification evidence |
+|---|---|---|
+| Create/edit scoped compliance records; records survive SQLite restart | Implemented | SQLite migration 005 and adapter persistence tests |
+| Configurable categories, filters, archive/restore, revision history | Implemented | Local governance APIs, versioned audit history and workspace controls |
+| Upload/signature/size validation, private retrieval, replace/withdraw, review notes | Implemented | Evidence validator, generated private storage keys and protected handlers |
+| Submit, assign reviewer, request changes, resubmit, internal accept/reject | Implemented | Version-checked transactional state transitions and local route tests |
+| Separate creator/submitter from reviewer; assigned reviewer only decides | Implemented | Server route and adapter checks, API regression tests |
+| Branch records and evidence are isolated; org scope requires head office | Implemented | Stored-record authorization and negative route tests |
+| Notifications are persistent, per-user, date-driven, deduplicated per record/date, and navigable | Implemented | SQLite notification table, record-specific dedupe regression and desktop/mobile workflow tests |
+| Internal decision/evidence does not activate a commercial capability | Implemented | Gate registry remains hard-coded fail-closed; tests cover all gate IDs |
+| Existing content/media/staff flows, responsive layouts, evidence preview, notifications and governance browser workflow | PASS | Full desktop/mobile Playwright suite passed; targeted governance rerun also covers protected PDF inline response and image rendering |
+
+Mission 09 delivers a local development workflow only. It does not verify legal requirements, authorize real activity, provide production identity/evidence retention, or enable regulated commercial operations. Detailed execution results must be reported with the code review; “implemented” is not a production approval.
+
+### Mission 09 verification record (28 November 2026)
+
+| Check | Command / evidence | Result |
+|---|---|---|
+| TypeScript | `npm run typecheck` | PASS (exit 0) |
+| Lint | `npm run lint` | PASS (exit 0) after rerun; first run raced with Playwright removing `test-results` and returned `ENOENT` |
+| Unit and SQLite integration tests | `npm test -- --reporter=dot` | PASS: 16 files, 75 tests (includes same-date notification deduplication and evidence preview loading/error/unsupported/PDF states) |
+| Production build | `NEXT_DIST_DIR=.next-build-m09a-verified npm run build` | PASS (exit 0), all 43 routes generated in isolated ignored output; no dynamic filesystem tracing warning after restricting and validating private evidence keys |
+| Production-mode route checks | Built local app on `127.0.0.1:3192` with an isolated temporary SQLite/media directory; GET records, record detail, and direct evidence file paths | PASS: each development governance route returned HTTP 404. API integration also verifies production mode returns 404 for mutations, uploads, notifications, and a valid evidence record path before file access |
+| Full Playwright suite | `npx playwright test --global-timeout=360000 --workers=1` using installed Chrome, local port 3200 and isolated E2E server | PASS: 20/20 tests across local auth setup, desktop Chromium, and mobile Chromium (2.7 minutes). Includes existing Mission 06–08 flows and governance: local reviewer provisioning, self-assignment denial, assigned-reviewer enforcement, request changes, amendment, resubmission, internal acceptance, audit history, archive/restore, notifications, private PDF/image preview, and responsive layouts |
+| Focused governance browser reruns | `npx playwright test tests/e2e/mission09-governance.spec.ts --project=desktop-chromium --project=mobile-chromium --global-timeout=180000 --workers=1` | PASS: 3/3 including auth setup; validates the full governance review workflow and PDF/image preview contracts on both viewport projects |
+| Responsive screenshots | `test-results/mission09-*` | Captured and visually reviewed `mission09-compliance-mobile-{desktop,mobile}-chromium.png` (register), `mission09-record-detail-{desktop,mobile}-chromium.png`, `mission09-approval-queue-{desktop,mobile}-chromium.png`, `mission09-evidence-preview-{desktop,mobile}-chromium.png`, `mission09-review-history-{desktop,mobile}-chromium.png`, `mission09-notifications-{desktop,mobile}-chromium.png`, and `mission09-branch-compliance-{desktop,mobile}-chromium.png`. Files are ignored local test artifacts, not source-controlled product assets. Headless Chrome's PDF plugin surface is not visually legible in a screenshot; download remains available. |
+| Diff whitespace check | `git diff --check` | PASS (exit 0; Git reports normal LF-to-CRLF working-copy notices) |
+
+The first browser attempt timed out before Playwright setup because loopback server startup was blocked in the restricted sandbox; rerunning the same local test command with permission for local loopback succeeded. Two subsequent test-only locator issues (non-unique notification title/open link) were corrected by scoping assertions to the record reminder, after which the complete 20-test suite passed. Production route checks used only local temporary files and services. No hosted service was used or configured.
+
+The production build was first attempted against the shared `.next` directory while a local preview could use that output; that attempt failed with `EPERM` during prerender. Building into an isolated output directory passed. The evidence adapter's filesystem calls use validated generated filenames under a fixed private local directory and explicit Turbopack ignore annotations; the isolated build then completed without tracing warnings. This is a local adapter safeguard, not a production storage decision.
+
+System Chrome still emits a hydration mismatch warning showing `style={{caret-color:"transparent"}}` inserted on form controls but absent from server markup. Repository source contains no such style. The warning's injector is not conclusively identified; no speculative application workaround was added. Next also reports an LCP hint for the above-fold illustrative storefront image. Both are tracked in `docs/ENGINEERING_BACKLOG.md`.
+
 Any regulated commercial module additionally requires documented evidence and client approval for its scope, limitations, and review date. A local mock does not satisfy this gate.
 
 ## Verification record

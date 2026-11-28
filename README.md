@@ -6,7 +6,7 @@ Nguni_Kush is being developed locally as a customer-facing storefront and, over 
 
 - Local development is active and does not require Docker, a container runtime, hosted database, or external service.
 - The application uses Next.js App Router, React, and TypeScript.
-- Business modules use domain types and replaceable data-access interfaces. Storefront concept content remains fixture-based; organisation and branch management use a local SQLite adapter behind its own port.
+- Business modules use domain types and replaceable data-access interfaces. Storefront concept content remains fixture-based; organisation, branch, identity and internal governance records use server-side local SQLite adapters.
 - Fixture branches, categories, and products are placeholders for UI and test development only. They do not represent the real business or actual inventory.
 - PostgreSQL and Supabase are deferred, optional future backend decisions. No hosted database, container runtime, or external service is needed.
 - Git is initialized locally on `main`; there is no remote. No production credentials or services are configured.
@@ -29,7 +29,7 @@ Start the local development server with `npm run dev`, then open:
 - Branch management preview: `http://localhost:3000/branch`
 - Head-office preview: `http://localhost:3000/head-office`
 
-The management workspaces read and edit local organisation and branch records. Branch context controls only the preview; it is not authentication or authorization. Staff, internal records, approvals, compliance evidence, and reporting remain empty or read-only shells. Management API mutations are available only while running the Next.js development server. Nothing enables commercial workflows.
+The management workspaces read and edit local organisation and branch records. Local identity, staff access and internal governance workflows are development-only. Branch context controls only the preview; it is not authentication or authorization. Compliance records, approvals and evidence describe internal review state only and do not verify legal authorization. Management API mutations are available only while running the Next.js development server. Nothing enables commercial workflows.
 
 The customer, branch and head-office previews use distinct layouts. A compact **Local preview** menu switches between the development workspaces; it is a development convenience, not intended production customer navigation. On mobile, operational sections open through the workspace drawer and the bottom navigation shows core workspace destinations. Mission 05B's approved provisional design system is in `src/app/design-system.css`; it uses the supplied provisional mark, warm ivory and forest/olive tones, and client-provided concept imagery clearly marked as unverified. Future screens should follow [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md), not introduce a new visual direction.
 

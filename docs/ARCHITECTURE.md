@@ -69,6 +69,16 @@ Consolidated reporting should use an authorized server-side query or carefully d
 
 Branch isolation is not the same as separate independent databases or offline replicas. Offline behavior is unresolved; if required, it needs a deliberate synchronization/conflict architecture before business data work.
 
+## Internal governance slice (Mission 09)
+
+The local compliance/governance module uses domain-owned contracts in `src/features/compliance/domain/`, a SQLite adapter in `src/data/sqlite/sqlite-compliance-data-source.ts`, a private local evidence-file adapter, and server composition/authorization in `src/server/compliance.ts`. Compliance record handlers live under the development-only `/api/dev/governance/compliance/**` route family. The browser never accesses SQLite or the evidence directory directly.
+
+Migration 005 adds configurable categories, organisation- or branch-scoped records, optimistic versions, append-only revision/review/audit events, evidence metadata and version links, and identity-scoped notifications. Evidence bytes are written under ignored `.local/compliance-evidence/` using generated filenames and served only by an authenticated, no-store route. PNG/JPEG/WebP use the existing signature/dimension validator; PDFs require a PDF header and EOF marker. The default 15 MiB cap is a technical development constraint. This is not a malware scan, legal assessment, or production storage design.
+
+The current development state machine supports draft → submitted → under review → changes requested → resubmitted → under review → internally accepted/rejected, plus withdrawal and archive/restore. Transitions use expected versions, a SQLite transaction, and append-only history. Review decisions require the explicitly assigned active reviewer, a reason for a decision/change request, and separation from the creator/submitter. Reviewers cannot change the commercial capability registry. The due-date notice horizon currently uses a 30-day local default and is evaluated on notification reads without a scheduler or external service.
+
+The local data adapter does not provide production-grade identity or a legal compliance system. Production use remains blocked on client/legal definition of evidence policy, authority, reviewer responsibilities, privacy, retention, audit access, due-date rules, and the applicable legal requirements. No internal status means “licensed,” “compliant,” or “approved.” All regulated capabilities remain fail-closed.
+
 ## Security and compliance flow
 
 For each protected request:

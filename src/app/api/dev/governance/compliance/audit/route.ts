@@ -1,0 +1,5 @@
+import { NextResponse } from "next/server";
+import { getDevelopmentDatabase } from "@/data/sqlite/sqlite-core.mjs";
+import { authorizeCompliance } from "@/server/compliance";
+import { hasHeadOfficeScope } from "@/features/identity/domain/permissions";
+export async function GET(request:Request){const branchId=new URL(request.url).searchParams.get("branchId");const access=await authorizeCompliance(request,"compliance.audit.read",null,branchId??"__organization__");if(access.response)return access.response;const rows=getDevelopmentDatabase().prepare(`SELECT a.id,a.record_id,a.branch_id,a.action,a.details_json,a.occurred_at,COALESCE(NULLIF(i.display_name,''),i.username,'Disabled identity') AS actor_name,r.title FROM compliance_audit_events a JOIN compliance_records r ON r.id=a.record_id LEFT JOIN local_identities i ON i.id=a.actor_identity_id ORDER BY a.id DESC LIMIT 300`).all() as Array<Record<string,unknown>>;const visible=rows.filter(r=>hasHeadOfficeScope(access.principal!)||String(r.branch_id??"")===branchId&&access.principal!.branchIds.includes(String(r.branch_id)));return NextResponse.json({events:visible},{headers:{"Cache-Control":"no-store"}});}

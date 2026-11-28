@@ -81,7 +81,7 @@ The local SQLite adapter records profile changes in an append-only local audit t
 
 The local application now has three navigable experiences: customer preview, branch management preview, and head-office preview. The management shell includes interface routes for branch overview/settings/staff/records/media/activity/compliance and head-office overview/branch directory/details/settings/roles/approvals/compliance/audit/reporting. All use clearly identified development fixtures and empty states where no approved data exists.
 
-The organization and branch screens and Mission 08 staff/access screens perform local development mutations behind local authentication and server-side permission checks. Local authentication is not production-ready. Branch selection remains preview context only. Approval, compliance, and reporting pages remain non-operational; role configuration and access history are local-only. No real customer or regulated catalogue data is present. No commercial workflow was added.
+The organization and branch screens and Mission 08 staff/access screens perform local development mutations behind local authentication and server-side permission checks. Mission 09 adds local internal governance records, evidence metadata/files, internal review and notifications behind the same development-only trust boundary. Local authentication is not production-ready. Branch selection remains preview context only. Reporting remains a shell. No real customer or regulated catalogue data is present. No commercial workflow was added.
 
 Modules should communicate through typed application/domain interfaces and database transactions where needed. Do not create separate services or allow one module to bypass another module's authorization rules without an approved architecture decision.
 
@@ -132,3 +132,9 @@ These are local interface fixtures only. Embedded packaging text is not verified
 ## Mission 06 read-only product experience card
 
 Implemented: sample title and detail controls open a native accessible dialog, presented as a full-screen sheet on narrow screens and a centered panel on wider screens. Closing returns to the same storefront state and scroll context. The standalone detail route remains available for direct links. This interaction contains no transaction controls and does not change the local-only, unverified status of the concept images.
+
+## Mission 09 local governance workflow
+
+Implemented for local development: configurable empty compliance categories; organisation- and branch-scoped records; local revisions; date fields; archive/restore; evidence upload with signature/size checks, private retrieval and version history; review assignment, change requests, resubmission and internal decisions; audit history; and persistent in-app notifications. Branch access is checked against current local identity grants and stored scope. Local role grants are provisional.
+
+Internal workflow states do not establish legal compliance or authorization. Evidence is not verified as sufficient, authentic, current, or legally applicable. The 15 MiB file cap and 30-day notice horizon are technical development defaults only. Production evidence, category, authority, reviewer, privacy, retention, and notification rules are open for client/legal decision. No workflow exposes a legal/commercial capability switch.

@@ -24,9 +24,15 @@ This is the project backlog for engineering quality follow-ups that do not block
 
 ### HYD-01 — Investigate browser-injected form style hydration warning
 
-- **Status:** Open; reproduced in multiple 27 November 2026 system-Chrome full-suite runs, with no application source cause found and no external/tooling cause confirmed.
-- **Evidence:** Mission 06 and multiple 27 November 2026 complete Playwright runs using installed system Chrome reported an extra `style={{caret-color:"transparent"}}` attribute on form controls that was absent from server-rendered markup. A repository search of `src/`, `tests/`, and `public/` found no `caret-color`/`caretColor` rule or inline style. A Mission 06A browser run and Mission 07's focused content/media Playwright runs did not reproduce the warning. The latest full suite reproduced it on branch settings time/hour controls and a prior full suite reproduced it on the head-office branch-search input. No source change was made based on an unverified cause.
+- **Status:** Open; reproduced in the 28 November 2026 system-Chrome full-suite run, with no application source cause found and no external/tooling cause confirmed.
+- **Evidence:** The browser's hydration diff shows an extra `style={{caret-color:"transparent"}}` attribute on form controls that is absent from server-rendered markup. A repository search of `src/`, `tests/`, and `public/` found no `caret-color`/`caretColor` rule or inline style. It recurred in branch settings, staff and governance forms. No source change was made based on an unverified cause.
 - **Next check:** Reproduce with a clean browser profile and compare the DOM before hydration against server HTML; inspect browser startup flags/extensions or other injected scripts if the style recurs. Close only when the source is identified or the warning is shown not to recur in a clean supported test environment.
+
+### PREVIEW-01 — Verify PDF preview rendering across supported browsers
+
+- **Status:** Open; the protected inline PDF route and preview iframe contract pass, but the PDF document surface is blank in headless Chrome screenshots.
+- **Evidence:** Mission 09A produces a valid synthetic one-page PDF; the protected route returns `application/pdf`, inline disposition, and `nosniff`, and the browser test verifies the preview iframe is present on desktop and mobile. Headless Chrome's captured iframe surface did not paint readable PDF content. The secure download fallback works. Image previews render in the same dialog.
+- **Acceptance:** Test the preview in a regular supported browser and at mobile/desktop widths; verify visible content, loading/error behavior, access denial, and keyboard navigation. If the browser viewer limitation persists, provide an accessible replacement preview or make the fallback explicit without relaxing file authorization.
 
 ## Workflow
 

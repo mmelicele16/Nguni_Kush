@@ -64,6 +64,14 @@ Names and fields are illustrative proposals and require review before migration.
 
 These are not a final schema; avoid prematurely generating migrations from them.
 
+## Implemented local governance development schema (Migration 005)
+
+Mission 09 introduced a local SQLite schema for internal governance only. `compliance_categories` contains configurable names (no categories or client records are seeded). `compliance_records` has an explicit organisation/branch scope, nullable branch foreign key consistent with that scope, optional staff/category references, date fields, draft/review state, optimistic `version`, and actor/timestamp references. `compliance_record_revisions`, `compliance_review_events`, `compliance_evidence_events`, and `compliance_audit_events` are append-only histories. `compliance_evidence` keeps immutable-by-application file-version metadata and a generated private storage key; a replacement links to its superseded version. `compliance_notifications` is unique per recipient and deduplication key.
+
+This schema is a technical local development model, not a client-approved legal record definition. Evidence files remain outside public assets in ignored `.local/compliance-evidence/`; bytes are retrieved through a development-only authenticated endpoint. The 15 MiB cap and date-notice horizon (30 days) are provisional development defaults. Real evidence classifications, validation, retention, access, and notifications must be specified before production. No record state or evidence field certifies legal authorization.
+
+The local adapter performs record writes, revision snapshots, audit events, state transitions, and notification creation inside SQLite transactions where they must agree. Updates and transitions require an expected record version; file replacement uses a per-record unique version. Access is verified server-side against current local identity, active permission grants, and the record's stored branch scope. Branch identity from the interface alone grants no access. Future PostgreSQL/Supabase work remains a separate optional adapter and must reproduce these contracts and deny cases, with row policies/grants tested before exposure.
+
 For the more detailed, explicitly unapproved shared-product/branch-listing proposal and its candidate contracts, see [Catalogue architecture and UX proposal](CATALOGUE_ARCHITECTURE_PROPOSAL.md). Do not infer columns or generate migrations from that proposal until client decisions are recorded.
 
 ## Tenancy, membership, and future row policies
