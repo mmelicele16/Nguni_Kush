@@ -18,6 +18,7 @@ The client approved a local development direction for application-shell work. Th
 - Mission 08 adds a development-only local identity and access-control slice on SQLite. Its administrator bootstrap, provisional roles/permissions, staff entries, passwords, sessions, and audit events are local test/development data and do not settle production identity or employment policy.
 - Mission 09 adds local-only internal governance records, configurable categories, private filesystem evidence, internal review transitions, audit history, and in-app notifications through SQLite migration 005. Categories and records are not seeded with invented client information. Internal acceptance is not evidence of legal authorization and does not activate commercial capabilities.
 - Mission 09 development defaults include a 15 MiB maximum upload size and a 30-day date-notification horizon. They are technical local defaults, not client-approved retention, evidence, or compliance policy.
+- Mission 11 approves local implementation of internal-only product information records, configurable classifications, internal review, and branch reference associations. These are development defaults with neutral records only; internal acceptance is not public approval.
 
 ### Unresolved production requirements
 
@@ -33,7 +34,7 @@ The client approved a local development direction for application-shell work. Th
 - Management screens may be built as read-only or draft-only local interfaces with explicit empty fixture states.
 - Production staff records, internal records, approval actions, compliance evidence, and reports require client-approved semantics, data-access operations, permissions, validation, audit behavior, retention, privacy rules, and acceptance criteria. Mission 09 provides only replaceable local development contracts and workflows; production semantics and authorization remain open.
 - Local governance workflows are development-only. Their configurable categories, record model, reviewer role defaults, state transitions, file-type/size checks, and date notifications demonstrate technical paths; the client must approve real categories, required evidence, reviewer authority, timelines, record retention, notifications, and applicable legal mappings before production use.
-- Catalogue management remains subject to the categorized dependencies in [the catalogue proposal](CATALOGUE_ARCHITECTURE_PROPOSAL.md), including product/listing ownership, review, media rights, and branch rules.
+- Public catalogue and branch listings remain subject to the categorized dependencies in [the catalogue proposal](CATALOGUE_ARCHITECTURE_PROPOSAL.md), including product/listing ownership, public review, media rights, and branch rules. Mission 11's internal PIM does not depend on or resolve these client choices.
 - Production identity and cross-branch behavior require server-enforced authorization tests; preview context is not a substitute.
 
 ### Commercial activation blockers
@@ -74,7 +75,7 @@ Until answered and verified, affected commercial features remain disabled.
 
 The proposal in [Catalogue architecture and UX proposal](CATALOGUE_ARCHITECTURE_PROPOSAL.md) recommends a shared product master plus independently governed branch listings. The recommendation is not an approved schema or permission to publish.
 
-### Blocking before catalogue management is implemented
+### Blocking before public catalogue or branch listings are implemented
 
 - Define allowed public product fields, required attributes, copy ownership, translations, category governance, and whether products may be visible as informational content before commercial permission is verified.
 - Decide which fields are shared and whether branch listings may override copy, imagery, or merchandising.

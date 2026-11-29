@@ -2,6 +2,7 @@ export const permissionIds = [
   "organization.read", "organization.manage", "branch.read", "branch.manage", "staff.read", "staff.manage",
   "roles.read", "roles.manage", "content.read", "content.manage", "media.read", "media.manage", "media.review",
   "visual-studio.use", "activity.read", "audit.read", "compliance.read", "compliance.manage", "compliance.review", "compliance.audit.read", "notification.read", "reporting.read",
+  "product-information.read", "product-information.manage", "product-information.review",
 ] as const;
 export type PermissionId = typeof permissionIds[number];
 

@@ -6,7 +6,7 @@ import { reportIds, reportLabels } from "../domain/models";
 type BranchOption = { id: string; displayName: string };
 const statusOptions: Partial<Record<ReportId, readonly string[]>> = {
   branches: ["active", "inactive"], staff: ["active", "inactive"], accounts: ["active", "disabled"], content: ["created", "updated", "archived", "restored"],
-  media: ["draft", "pending_review", "changes_requested", "approved_internal", "rejected"], reviews: ["submit", "assign", "under_review", "changes_requested", "internally_accepted", "rejected"],
+  media: ["draft", "pending_review", "changes_requested", "approved_internal", "rejected"], reviews: ["submit", "assign", "under_review", "changes_requested", "internally_accepted", "rejected"], "product-information":["draft","submitted","changes_requested","internally_accepted","rejected","archived"],
   compliance: ["draft", "submitted", "under_review", "changes_requested", "internally_accepted", "rejected", "withdrawn", "archived"], deadlines: ["review", "expiry"],
 };
 
@@ -70,7 +70,7 @@ export function ReportingWorkspace({ branches, initialSearch = "" }: { branches:
 
 function reportDefinition(report: ReportId): string {
   const definitions: Record<ReportId,string> = {
-    branches:"Configured branch profiles and their administrative active/inactive setting.", staff:"Non-archived staff profiles with each current branch assignment; an unassigned staff profile appears once.", accounts:"Local identities and their current active/disabled state; branch filtering is based on current staff assignments.", content:"Append-only internal content revision events.", media:"Non-archived internal assets, current review state and recorded provenance.", reviews:"Append-only internal governance review events.", compliance:"Internal governance register records and their local workflow state. This is not a legal compliance determination.", deadlines:"Each recorded review date or expiry date is a separate row; blank dates are excluded.", audit:"Recent local administration, access, content, media and governance activity events.",
+    branches:"Configured branch profiles and their administrative active/inactive setting.", staff:"Non-archived staff profiles with each current branch assignment; an unassigned staff profile appears once.", accounts:"Local identities and their current active/disabled state; branch filtering is based on current staff assignments.", content:"Append-only internal content revision events.", media:"Non-archived internal assets, current review state and recorded provenance.", reviews:"Append-only internal governance review events.", compliance:"Internal governance register records and their local workflow state. This is not a legal compliance determination.", deadlines:"Each recorded review date or expiry date is a separate row; blank dates are excluded.", audit:"Recent local administration, access, content, media and governance activity events.", "product-information":"Unpublished internal product information records, their internal review state, information gaps, and administrative branch associations. Associations do not represent availability, stock, allocation or sale eligibility.",
   };
   return definitions[report];
 }

@@ -37,6 +37,8 @@ The customer, branch and head-office previews use distinct layouts. A compact **
 
 Mission 10 adds permission-aware local dashboards, a management attention workspace, and nine administration/governance reports with validated filters and audited CSV export. These views query current local SQLite records. They do not include sales, inventory, customer or financial metrics and are not production reporting or legal compliance determinations. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/DATABASE_DESIGN.md`](docs/DATABASE_DESIGN.md) for data scope and authorization limits.
 
+Mission 11 adds internal-only product information management at `/head-office/products`, with read-only branch references at `/branch/product-information`. Records, configurable categories and descriptive attributes, protected internal media references, branch associations, review history, and administrative metrics are stored locally in SQLite. They remain unpublished. Internal acceptance does not imply public use, commercial availability, legal permission, stock, or pricing. No public catalogue or sales workflow is implemented.
+
 The application creates `.local/nguni-kush-development.sqlite` on first use using Node.js `node:sqlite`. SQL migrations are versioned under `src/data/sqlite/migrations/`. Seed the four generic branch placeholders idempotently with:
 
 ```powershell
@@ -72,6 +74,7 @@ The responsive browser suite checks customer, branch and head-office views at 36
 - `docs/ENGINEERING_BACKLOG.md` — open accessibility, image performance, and development-indicator follow-ups.
 - `src/app/` — routes, metadata, provisional design tokens, and the shared visual system.
 - `src/features/storefront/` — storefront domain contracts, application use case, and UI.
+- `src/features/product-information/` — internal unpublished product information contracts, validation, and workspace UI.
 - `src/data/development/` — clearly identified storefront fixtures and their adapter.
 - `src/data/sqlite/` — local SQLite management adapter, schema migrations, and seed data.
 - `src/server/` — server-side application composition roots; SQLite is never imported by client components.

@@ -1,5 +1,5 @@
 export const reportIds = [
-  "branches", "staff", "accounts", "content", "media", "reviews", "compliance", "deadlines", "audit",
+  "branches", "staff", "accounts", "content", "media", "reviews", "compliance", "deadlines", "audit", "product-information",
 ] as const;
 export type ReportId = typeof reportIds[number];
 export type ReportSort = "occurredAt" | "title" | "status" | "branchName";
@@ -62,7 +62,7 @@ export interface ReportingDataSource {
 }
 
 export const reportLabels: Record<ReportId, string> = {
-  branches: "Organisation and branch administration", staff: "Staff and branch assignments", accounts: "Account status",
+  branches: "Organisation and branch administration", staff: "Staff and branch assignments", accounts: "Account status", "product-information": "Internal product information",
   content: "Internal content activity", media: "Media library and provenance", reviews: "Internal review activity",
   compliance: "Compliance record status", deadlines: "Review and expiry dates", audit: "Administrative audit activity",
 };

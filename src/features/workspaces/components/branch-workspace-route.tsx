@@ -5,7 +5,7 @@ import { hasHeadOfficeScope } from "@/features/identity/domain/permissions";
 import { redirect, notFound } from "next/navigation";
 import { connection } from "next/server";
 
-type BranchSection = "overview" | "settings" | "staff" | "records" | "media" | "activity" | "compliance";
+type BranchSection = "overview" | "settings" | "staff" | "records" | "media" | "activity" | "compliance" | "product-information";
 
 export async function BranchWorkspaceRoute({
   section,

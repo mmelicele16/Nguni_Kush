@@ -5,7 +5,7 @@ const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const statuses: Partial<Record<ReportFilters["report"], readonly string[]>> = {
   branches:["active","inactive"], staff:["active","inactive"], accounts:["active","disabled"],
   content:["created","updated","archived","restored"], media:["draft","pending_review","changes_requested","approved_internal","rejected"],
-  reviews:["submit","assign","under_review","changes_requested","internally_accepted","rejected","withdraw","archive","restore"],
+  reviews:["submit","assign","under_review","changes_requested","internally_accepted","rejected","withdraw","archive","restore"], "product-information":["draft","submitted","changes_requested","internally_accepted","rejected","archived"],
   compliance:["draft","submitted","under_review","changes_requested","internally_accepted","rejected","withdrawn","archived"], deadlines:["review","expiry"], audit:["recorded"],
 };
 function validDate(value: string): boolean {

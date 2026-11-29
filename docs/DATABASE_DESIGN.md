@@ -30,6 +30,14 @@ Reporting reads current operational records through a reporting data-source cont
 
 The SQLite reporting adapter derives dashboards, comparison series, attention records, and report rows from organization, branches, staff/identity/membership, content/media, compliance, notification, and audit tables. It does not read or invent catalogue sales, customer, inventory, payment, or financial records. Date filters use ISO calendar dates; timestamps are UTC instants. Exports create access-audit records. Report filters are validated at the API boundary and exports are capped at 10,000 rows.
 
+## Internal product information (migration 007)
+
+Migration 007 is forward-only and adds the `product-information.read`, `.manage`, and `.review` permissions with grants to the existing development roles. It creates configurable product information categories and typed attribute definitions; internal product information records and per-record attribute values; associations to existing organisation media; administrative branch-reference associations; and append-only product revision and information-review event tables. Required foreign keys and uniqueness constraints prevent dangling references, duplicate identities, duplicate category/attribute names, or multiple primary images for one record. Archive state is represented without deleting historical records.
+
+The record stores internal identifier/reference, display name, draft description, configurable category and attribute values, tags, internal notes, internal workflow status, assignment and timestamps. It deliberately has no price, sale availability, quantity, public visibility, product listing, or commercial publication fields. Branch associations mean internal reference only. Media associations reference the existing protected media metadata and files; they do not copy or own file bytes. Only media already accepted for internal use can be associated, and this does not grant public-use rights.
+
+Mutations validate complete request shapes and typed attribute values before writes, use expected versions for record changes, and transact record/value/revision/audit updates. Review actions append immutable decision history and enforce assignment, state transitions, and separation of duties. The development API performs server-side permission and scope checks; SQLite remains private to server code. These application checks are local development controls, not a production authorization policy or database RLS implementation.
+
 This reporting schema use is local-only and relies on application authorization checks. It does not define PostgreSQL grants or RLS; any future database adapter must reproduce the branch and head-office scopes and validate report views/exports against deny cases.
 - Adapter tests use temporary SQLite files and in-memory databases. This local slice does not establish the future canonical PostgreSQL/Supabase schema or production retention policy.
 

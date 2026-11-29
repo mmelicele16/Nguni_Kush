@@ -36,7 +36,7 @@ export function WorkspaceShell({
 }: WorkspaceShellProps) {
   const modeLabel = mode === "branch" ? "Branch workspace" : "Head-office console";
   const iconByLabel: Record<string, "home" | "settings" | "people" | "file" | "image" | "clock" | "shield" | "building" | "key" | "check" | "chart"> = {
-    Overview: "home", "Branch settings": "settings", "Staff directory": "people", "Internal records": "file", "Media library": "image", "Activity history": "clock", "Compliance status": "shield", "Branch directory": "building", "Organisation settings": "settings", "Roles & permissions": "key", "Approval workspace": "check", "Compliance review": "shield", "Audit history": "clock", Reporting: "chart", "Internal content": "file", "Visual Studio": "image",
+    Overview: "home", "Branch settings": "settings", "Staff directory": "people", "Internal records": "file", "Media library": "image", "Activity history": "clock", "Compliance status": "shield", "Branch directory": "building", "Organisation settings": "settings", "Roles & permissions": "key", "Approval workspace": "check", "Compliance review": "shield", "Audit history": "clock", Reporting: "chart", "Internal content": "file", "Product information":"file", "Visual Studio": "image",
   };
 
   return (

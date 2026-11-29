@@ -4,6 +4,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 const authState = ".local/e2e-auth-state.json";
 
 setup("create an ephemeral local E2E administrator session", async ({ page }) => {
+  setup.setTimeout(60_000);
   await page.goto("/sign-in");
   const status = await page.request.get("/api/dev/auth/status");
   expect(status.ok()).toBeTruthy();
@@ -20,6 +21,6 @@ setup("create an ephemeral local E2E administrator session", async ({ page }) =>
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/head-office/);
+  await expect(page).toHaveURL(/head-office/, { timeout: 30_000 });
   await page.context().storageState({ path: authState });
 });

@@ -9,7 +9,8 @@ export class LocalReportingService {
   constructor(private readonly source: ReportingDataSource) {}
   headOffice(principal: LocalPrincipal) {
     if (!can(principal, "reporting.read") || !hasHeadOfficeScope(principal)) throw new ReportingAccessError(404, "Reporting is unavailable.");
-    return this.source.headOfficeDashboard(principal.identityId);
+    const data=this.source.headOfficeDashboard(principal.identityId);
+    return can(principal,"product-information.read")?data:{...data,metrics:data.metrics.filter(m=>!m.id.startsWith("product-info-"))};
   }
   branch(principal: LocalPrincipal, branchId: string) {
     if (!can(principal, "branch.read")) throw new ReportingAccessError(404, "Branch workspace is unavailable.");
@@ -20,6 +21,7 @@ export class LocalReportingService {
       "profile",
       ...(can(principal, "staff.read") ? ["staff", "active-staff"] : []),
       ...(can(principal, "content.read") ? ["content"] : []),
+      ...(can(principal, "product-information.read") ? ["product-info"] : []),
       ...(can(principal, "media.read") ? ["media"] : []),
       ...(can(principal, "compliance.read") ? ["pending", "changes", "upcoming"] : []),
       ...(can(principal, "notification.read") && can(principal, "compliance.read") ? ["unread"] : []),
@@ -28,6 +30,7 @@ export class LocalReportingService {
   }
   report(principal: LocalPrincipal, filters: ReportFilters) {
     if (!can(principal, "reporting.read") || !hasHeadOfficeScope(principal)) throw new ReportingAccessError(403, "Head-office reporting permission is required.");
+    if (filters.report === "product-information" && !can(principal, "product-information.read")) throw new ReportingAccessError(403, "Product information reporting permission is required.");
     if (filters.branchId && !this.source.branchDashboard(filters.branchId, principal.identityId)) throw new ReportingAccessError(400, "Choose a configured branch.");
     return this.source.report(filters);
   }

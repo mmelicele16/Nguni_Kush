@@ -273,3 +273,37 @@ Playwright browser binaries were not installed or exercised in this mission.
 **Local preview verification:** A prior stale Nguni_Kush Next.js process on ports 3000/3100 caused browser timeouts/internal Turbopack errors. The stale project processes were identified by their workspace paths and replaced without deleting generated data. The current local preview is responding at `http://127.0.0.1:3000`; `GET /api/dev/auth/status` returned HTTP 200 with `available: true` and `bootstrapRequired: true`. It uses an isolated ignored `.next-dev-preview` output directory. This is local-only and is not a production service.
 
 **Remaining production blockers (not Mission 08 implementation failures):** production authentication/identity provider, MFA/recovery, client-approved roles and grants, employee privacy, access governance, audit retention, production database RLS, and operational session controls remain undecided/unimplemented. The known browser-injected caret-color hydration warning (HYD-01), illustrative-image LCP hint (PERF-01), and framework development indicator polish (UX-02) remain in `docs/ENGINEERING_BACKLOG.md`.
+
+## Mission 11 — Internal product information management
+
+| # | Acceptance criterion | Evidence expected |
+|---|---|---|
+| 1 | Authorized head-office users create, edit, search, filter, sort, inspect, duplicate, archive, and restore unpublished internal records | Product-information API and browser workflow tests |
+| 2 | Categories and typed attributes are configurable; invalid attribute values and circular category relationships are rejected | Validation and SQLite tests |
+| 3 | Existing approved internal media can be associated, reordered, selected as primary, removed without deleting source files, and reviewed with provenance | Protected media and product-information tests |
+| 4 | Assigned information reviewers can request changes, accept internally, or reject; unauthorized self-approval and invalid transitions are denied | API workflow and authorization tests |
+| 5 | Branch users see only associated internal references in their authorized branch; associations imply no stock or availability | API isolation and browser tests |
+| 6 | Product-information reports reflect persisted data and respect module permissions and branch scope | SQLite/reporting API tests |
+| 7 | Storefront routes do not expose internal records, development APIs are unavailable in production, and commercial gates remain disabled | Route/security and compliance tests |
+| 8 | Existing workflows, migration history, and approved responsive design remain intact | Full regression suite and browser review |
+
+Mission 11's final evidence and PASS/FAIL results are appended after verification. Screenshots and test databases are ignored local artifacts under `test-results/` and `.local/`; they are not production data.
+
+### Mission 11 verification record (29 November 2026)
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | Authorized head-office users create, edit, search, filter, sort, inspect, duplicate, archive, and restore internal records | PASS | SQLite adapter search/filter/sort tests; API create/update/review/archive coverage; Playwright create/detail flow |
+| 2 | Categories and typed attributes are configurable; invalid values and circular category relationships are rejected | PASS | Domain validation and SQLite tests cover category hierarchy, cycle rejection, required attributes, controlled options, and stored typed values |
+| 3 | Existing approved internal media can be associated, reordered, selected primary, removed without deleting source files, and reviewed with provenance | PASS | Focused desktop/mobile Playwright uploads synthetic local media, internally accepts it, associates/selects/removes it, and confirms source media metadata remains; adapter enforces accepted organisation-media references |
+| 4 | Assigned information reviewers can request changes, accept internally, or reject; self-approval and invalid transitions are denied | PASS | SQLite workflow and authenticated API tests enforce assigned reviewer, separation of duties, notes, and transitions |
+| 5 | Branch users see only explicitly associated internal records in authorized scope; association is not stock/availability | PASS | API branch-scope tests deny unassigned branch; Playwright confirms associated record appears for the authorized development branch with internal-only wording; archived records are excluded |
+| 6 | Product-information reports reflect persisted records and respect permissions/branch associations | PASS | API integration checks report row plus head-office accepted metric and branch-associated metric; report access remains permission checked |
+| 7 | Storefront routes do not expose internal records; development APIs are unavailable in production; regulated gates remain disabled | PASS | Playwright verifies synthetic internal record is absent from storefront; API production-mode guard and full compliance test suite pass |
+| 8 | Existing workflows, migration history, and approved responsive design remain intact | PASS | Full browser regression 24/24; 390 px mobile and desktop Mission 11 captures reviewed; no horizontal overflow; production build compiled and prerendered successfully |
+
+**Final checks:** `npm run typecheck` passed; `npm run lint` passed without warnings; full `npm test -- --reporter=dot` passed (22 files, 110 tests); focused Mission 11 Playwright passed 3/3 and the full desktop/mobile Playwright suite passed 24/24 with system Chrome on an isolated local server; `$env:NEXT_DIST_DIR='.next-build-m11'; npm run build` passed. `git diff --check` passed. Browser runs still report the existing injected `caret-color: transparent` hydration warning (HYD-01) and the known illustrative storefront LCP hint (PERF-01); neither caused test failures.
+
+**Reviewed local captures:** `test-results/mission11-pim-empty-desktop-chromium-1.png`, `mission11-pim-classification-desktop-chromium-1.png`, `mission11-pim-editor-desktop-chromium-1.png`, `mission11-pim-detail-desktop-chromium-1.png`, `mission11-pim-media-association-desktop-chromium-1.png`, `mission11-pim-review-desktop-chromium-1.png`, plus corresponding `*-mobile-chromium-2.png` captures and `mission11-pim-branch-reference-desktop.png` / `mission11-pim-branch-reference-mobile.png`. These are ignored local artifacts. The mobile media, detail, and review captures were visually checked; the development framework issue indicator remains visible and is tracked as UX-02.
+
+No production authentication, PostgreSQL/RLS, legal permission, product catalogue, pricing, public imagery, or commercial workflow is approved or implemented by this mission.

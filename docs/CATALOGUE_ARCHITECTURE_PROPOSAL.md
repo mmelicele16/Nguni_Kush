@@ -1,7 +1,7 @@
 # Catalogue architecture and UX proposal
 
-**Status:** proposal for product review; not approved for implementation.
-**Scope:** catalogue master data, branch listings, approvals, and image workflow. This proposal does not enable public commercial activity, order-taking, stock movement, or payment.
+**Status:** Public catalogue and branch listing proposal remains pending client approval. The Mission 11 approval covers an internal product-information subset only.
+**Scope:** This proposal describes future shared/branch listings, approvals, and imagery. The internal PIM model currently implemented under Mission 11 does not approve these public/commercial capabilities and does not enable public activity, order-taking, stock movement, or payment.
 **Mission label:** this uses the user's current “Mission 04” designation. Existing historical Mission 04 entries elsewhere in this repository describe the earlier illustrative product-detail slice.
 
 ## 1. Existing application review
