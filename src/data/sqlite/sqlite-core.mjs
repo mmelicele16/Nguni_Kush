@@ -51,4 +51,10 @@ export function seedDevelopmentDatabase(database) {
   const insertBranch = database.prepare("INSERT INTO branches (id, display_name, address, contact_name, contact_email, contact_phone, administrative_status, operating_hours_json, updated_at) VALUES (?, ?, '', '', '', '', 'active', ?, ?) ON CONFLICT(id) DO NOTHING");
   const emptyHours = JSON.stringify(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((day) => ({ day, closed: false, opensAt: "", closesAt: "" })));
   for (const branch of seed.branches) insertBranch.run(branch.id, branch.displayName, emptyHours, now);
+
+  // These rows are clearly marked neutral merchandise fixtures. ON CONFLICT
+  // preserves branch quantities and thresholds changed during local testing.
+  if (database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='local_branch_inventory'").get()) {
+    database.prepare("INSERT INTO local_branch_inventory(item_id,branch_id,on_hand,low_stock_threshold,updated_at) SELECT item.id,branch.id,0,0,? FROM local_inventory_items item CROSS JOIN branches branch WHERE 1 ON CONFLICT(item_id,branch_id) DO NOTHING").run(now);
+  }
 }

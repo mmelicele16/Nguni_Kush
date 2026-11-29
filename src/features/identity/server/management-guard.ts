@@ -75,13 +75,14 @@ export async function authorizeStaffApi(request: Request, permission: "staff.rea
   const principal = await getRequestPrincipal(request);
   if (!principal) return { response: Response.json({ message: "Sign in is required." }, { status: 401 }) };
   if (!can(principal, permission)) return { response: Response.json({ message: "You do not have permission for this action." }, { status: 403 }) };
-  if (staffId && !hasHeadOfficeScope(principal)) {
+  const localSystemAdministrator = principal.roleIds.includes("system-administrator");
+  if (staffId && !hasHeadOfficeScope(principal) && !localSystemAdministrator) {
     const db = getDevelopmentDatabase();
     const assigned = db.prepare("SELECT branch_id FROM branch_memberships WHERE staff_id=? AND revoked_at IS NULL").all(staffId) as Array<{branch_id:string}>;
     if (!assigned.some((item) => principal.branchIds.includes(item.branch_id))) return { response: Response.json({ message: "This staff record is outside your assigned access." }, { status: 403 }) };
     if(permission.endsWith("manage") && assigned.some((item)=>!principal.branchIds.includes(item.branch_id)))return {response:Response.json({message:"This staff member has access to another branch and requires head-office administration."},{status:403})};
   }
   if (branchId && !hasHeadOfficeScope(principal) && !principal.branchIds.includes(branchId)) return { response: Response.json({ message: "This branch is outside your assigned access." }, { status: 403 }) };
-  if (!branchId && !staffId && (permission.startsWith("staff.") || permission.startsWith("roles.")) && !hasHeadOfficeScope(principal)) return { response: Response.json({ message: "An explicit branch scope is required." }, { status: 403 }) };
+  if (!branchId && !staffId && (permission.startsWith("staff.") || permission.startsWith("roles.")) && !hasHeadOfficeScope(principal) && !localSystemAdministrator) return { response: Response.json({ message: "An explicit branch scope is required." }, { status: 403 }) };
   return { principal };
 }

@@ -11,7 +11,7 @@ test("all three workspaces remain usable across the requested responsive widths"
   await page.request.put("/api/dev/management/organization", { headers, data: { displayName: "Nguni_Kush", address: "", contactEmail: "", contactPhone: "" } });
   await page.request.put("/api/dev/management/branches/development-branch-04", { headers, data: { displayName: "Branch 04 · placeholder", address: "", contactName: "", contactEmail: "", contactPhone: "", administrativeStatus: "active", operatingHours: emptyHours } });
   const routes = [
-    { path: "/", heading: "A closer look at the brand.", name: "customer" },
+    { path: "/", heading: "Nguni_Kush, in focus.", name: "customer" },
     { path: "/branch", heading: "Branch 01 · placeholder", name: "branch" },
     { path: "/head-office", heading: "Organisation overview", name: "head-office" },
   ] as const;

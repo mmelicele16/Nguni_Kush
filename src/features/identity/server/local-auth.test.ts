@@ -4,6 +4,7 @@ import { getDevelopmentDatabase } from "@/data/sqlite/sqlite-core.mjs";
 import { assignBranches, assignRoles, createStaff, getStaff, provisionAccount, updateStaff } from "./staff-service";
 import { authenticate, bootstrapLocalAdministrator, getDefaultWorkspacePath, getRequestPrincipal, invalidateSession, isAuthenticatedAndAllowed, localAuthCookies, validateCsrf } from "./local-auth";
 import { authorizeManagementApi, authorizeStaffApi } from "./management-guard";
+import { hasHeadOfficeScope } from "../domain/permissions";
 import { PATCH as updateLocalAccount } from "@/app/api/dev/access/staff/[staffId]/account/route";
 import { PUT as updateStaffRecord } from "@/app/api/dev/access/staff/[staffId]/route";
 
@@ -22,6 +23,10 @@ beforeAll(async () => {
   expect(admin).not.toBeNull();
   adminPrincipal = (await getRequestPrincipal(requestFor(admin!.session.token, admin!.session.csrf)))!;
   expect(adminPrincipal.displayName).toBe("Test Administrator");
+  expect(getDefaultWorkspacePath(admin!.identity.id)).toBe("/admin");
+  expect(hasHeadOfficeScope(adminPrincipal)).toBe(false);
+  expect(adminPrincipal.permissions).toEqual(expect.arrayContaining(["staff.read","staff.manage","roles.read","roles.manage"]));
+  expect(adminPrincipal.permissions).not.toContain("organization.read");
 });
 
 afterAll(() => {
@@ -89,7 +94,7 @@ describe("local development identity and authorization", () => {
     expect(deniedStaffApi.response?.status).toBe(403);
     expect(protectedBranchResponse?.status).toBe(403);
     const secondStaff = createStaff({staffIdentifier:"DEV-OTHER-01",displayName:"Other local staff",email:"",phone:"",jobTitle:"Operator",status:"active"},adminPrincipal);
-    expect(()=>assignRoles(secondStaff.id,["head-office-administrator"],allowed.principal!)).toThrow(/Only the local system administrator/);
+    expect(()=>assignRoles(secondStaff.id,["head-office-administrator"],allowed.principal!)).toThrow(/explicitly authorized administrator/);
     const auditor = createStaff({staffIdentifier:"DEV-AUD-01",displayName:"Local auditor",email:"",phone:"",jobTitle:"Auditor",status:"active"},adminPrincipal);
     await provisionAccount(auditor.id,"read-only-auditor-test",password,adminPrincipal);
     assignBranches(auditor.id,["development-branch-01"],adminPrincipal);

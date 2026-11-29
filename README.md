@@ -7,6 +7,7 @@ Nguni_Kush is being developed locally as a customer-facing storefront and, over 
 - Local development is active and does not require Docker, a container runtime, hosted database, or external service.
 - The application uses Next.js App Router, React, and TypeScript.
 - Business modules use domain types and replaceable data-access interfaces. Storefront concept content remains fixture-based; organisation, branch, identity and internal governance records use server-side local SQLite adapters.
+- Local neutral-merchandise inventory test records use a separate domain contract and SQLite adapter. All four branch ledgers begin at zero; test quantities are persisted movements, not actual stock.
 - Fixture branches, categories, and products are placeholders for UI and test development only. They do not represent the real business or actual inventory.
 - PostgreSQL and Supabase are deferred, optional future backend decisions. No hosted database, container runtime, or external service is needed.
 - Git is initialized locally on `main`; there is no remote. No production credentials or services are configured.
@@ -28,10 +29,14 @@ Start the local development server with `npm run dev`, then open:
 - Customer preview: `http://localhost:3000/`
 - Branch management preview: `http://localhost:3000/branch`
 - Head-office preview: `http://localhost:3000/head-office`
+- Local workspace selector: `http://localhost:3000/workspace` (requires a signed-in development identity)
+- Restricted local administration: `http://localhost:3000/admin` (requires the local system-administrator role)
+- Branch inventory test: `http://localhost:3000/branch/inventory?branchId=development-branch-01`
+- Head-office inventory view: `http://localhost:3000/head-office/inventory`
 
 The management workspaces read and edit local organisation and branch records. Local identity, staff access and internal governance workflows are development-only. Branch context controls only the preview; it is not authentication or authorization. Compliance records, approvals and evidence describe internal review state only and do not verify legal authorization. Management API mutations are available only while running the Next.js development server. Nothing enables commercial workflows.
 
-The customer, branch and head-office previews use distinct layouts. A compact **Local preview** menu switches between the development workspaces; it is a development convenience, not intended production customer navigation. On mobile, operational sections open through the workspace drawer and the bottom navigation shows core workspace destinations. Mission 05B's approved provisional design system is in `src/app/design-system.css`; it uses the supplied provisional mark, warm ivory and forest/olive tones, and client-provided concept imagery clearly marked as unverified. Future screens should follow [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md), not introduce a new visual direction.
+The customer, branch and head-office previews use distinct layouts. A compact **Local preview** menu switches between the development workspaces; it is a development convenience, not intended production customer navigation. On mobile, operational sections open through the workspace drawer and the bottom navigation shows core workspace destinations. Mission 05B established the provisional design system; Mission 13B's approved redesign direction now uses charcoal and deep forest surfaces, restrained olive accents, compact sans-serif type, and client-provided concept imagery clearly marked as unverified. Future screens should follow [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md), not introduce another visual direction.
 
 ### Local management database
 
@@ -46,6 +51,17 @@ npm run db:seed
 ```
 
 Seeding adds missing placeholders and preserves saved edits. The ignored `.local/` directory contains local development records only. It is not production-ready or backed up. Set `NGUNI_KUSH_DB_PATH` to use another local file path when needed.
+
+### Provision proposed local test identities
+
+For a new or existing local database, run the idempotent development-only provisioner in PowerShell:
+
+```powershell
+$env:NODE_ENV = 'development'
+npm run db:provision-local
+```
+
+It skips existing usernames without changing passwords or roles, hashes passwords with scrypt, and prints newly generated credentials once to the terminal. Copy them to a private password manager and clear terminal scrollback. It does not persist plaintext passwords. Proposed role mapping is documented in [`docs/MISSION_13B_IMPLEMENTATION.md`](docs/MISSION_13B_IMPLEMENTATION.md); `client@...` is a provisional read-only auditor with access to synthetic head-office records, and should not be shared outside this local machine. No credential values are committed or included in the app.
 
 ## Checks
 
@@ -75,8 +91,10 @@ The responsive browser suite checks customer, branch and head-office views at 36
 - `src/app/` — routes, metadata, provisional design tokens, and the shared visual system.
 - `src/features/storefront/` — storefront domain contracts, application use case, and UI.
 - `src/features/product-information/` — internal unpublished product information contracts, validation, and workspace UI.
+- `src/features/inventory/` — local neutral-merchandise inventory contracts and branch/head-office UI.
 - `src/data/development/` — clearly identified storefront fixtures and their adapter.
 - `src/data/sqlite/` — local SQLite management adapter, schema migrations, and seed data.
+- `src/data/sqlite/sqlite-inventory-data-source.ts` — isolated SQLite inventory adapter with transactional movements and audit history.
 - `src/server/` — server-side application composition roots; SQLite is never imported by client components.
 - `src/lib/compliance/` — fail-closed commercial feature gates.
 - `tests/e2e/` — browser-level journeys as they are implemented.
@@ -92,6 +110,10 @@ Illustrative sample cards open a read-only detail dialog that preserves storefro
 The branch catalogue contract is separate from the design-sample gallery. In this stage, each known placeholder branch resolves to its own empty catalogue snapshot; unknown branch IDs resolve to no catalogue. This is not availability or stock information. The concept images remain gallery references and are never attached to branch listings.
 
 The supplied product baseline and visual references inform the premium, botanical customer-facing direction. The supplied logo is used provisionally. Product and packaging photographs are local development concept fixtures only; embedded text and product details are unverified. No verified catalogue data or operational flows have been supplied.
+
+Mission 13B partially integrates local account/workspace entry points, branch and head-office navigation, a dark visual direction, and neutral inventory testing. It does not implement the requested hero-carousel manager, forty-item neutral PIM seed with distinct imagery, or neutral commerce simulation. The full status, test results, and remaining blockers are recorded in [`docs/MISSION_13B_IMPLEMENTATION.md`](docs/MISSION_13B_IMPLEMENTATION.md). Inventory fixtures are synthetic and zero-initialized; any test movement must remain clearly labelled as local development data.
+
+The local system-administrator role is limited to identity and role administration; head-office business access requires a separately assigned head-office role. This boundary is enforced in SQLite migration 011 and server authorization.
 
 Internal branch/head-office content and media workspaces are available at `/branch/records`, `/branch/media`, `/head-office/content`, `/head-office/media`, and `/head-office/visual-studio`. These store clearly identified local-only drafts and images in migration-002 SQLite tables and ignored `.local/media/` files. The APIs and file delivery are development-only, require local identity/permission checks, and are not production identity or authorization workflows. Media provenance/review and Visual Studio comparison are internal records only; AI generation, public publication and commercial use are unavailable.
 

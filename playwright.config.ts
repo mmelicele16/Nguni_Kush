@@ -15,7 +15,7 @@ export default defineConfig({
   outputDir: process.env.PLAYWRIGHT_OUTPUT_DIR ?? "test-results",
   workers: 1,
   timeout: 30_000,
-  globalTimeout: 180_000,
+  globalTimeout: 600_000,
   expect: { timeout: 5_000 },
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
@@ -23,7 +23,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "retain-on-failure",
-    launchOptions: { ...browserLaunchOptions, timeout: 10_000 },
+    launchOptions: { ...browserLaunchOptions, timeout: 60_000 },
   },
   projects: [
     { name: "local-auth-setup", testMatch: /auth\.setup\.ts/ },

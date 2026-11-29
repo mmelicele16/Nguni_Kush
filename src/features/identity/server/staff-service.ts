@@ -82,7 +82,7 @@ export function listRoles() {
 }
 export function assignRoles(staffId: string, roleIds: string[], principal: LocalPrincipal): Staff | null {
   const staff = getStaff(staffId); if (!staff) return null;
-  if (!principal.roleIds.includes("system-administrator")) throw new Error("Only the local system administrator may change role assignments in this development stage.");
+  if (!principal.roleIds.some((role) => ["system-administrator", "head-office-administrator"].includes(role))) throw new Error("Only an explicitly authorized administrator may change role assignments in this development stage.");
   if (principal.staffId === staffId) throw new Error("You cannot change your own role assignments.");
   const unique = [...new Set(roleIds)];
   if (unique.includes("system-administrator")) throw new Error("The system administrator role is reserved for one-time bootstrap.");
@@ -107,7 +107,7 @@ export function listAccessHistory(staffId?: string) {
 }
 export async function provisionAccount(staffId: string, username: string, password: string, principal: LocalPrincipal): Promise<void> {
   const staff = getStaff(staffId); if (!staff) throw new Error("Staff record not found.");
-  if (!/^[a-zA-Z0-9._-]{3,64}$/.test(username) || password.length < 14 || password.length > 256) throw new Error("Use a valid username and a password of at least 14 characters.");
+  if ((!/^[a-zA-Z0-9._%+-]{1,48}@[a-zA-Z0-9.-]{1,180}\.[A-Za-z]{2,24}$/.test(username) && !/^[a-zA-Z0-9._-]{3,64}$/.test(username)) || password.length < 14 || password.length > 256) throw new Error("Use a valid username or email and a password of at least 14 characters.");
   return new Promise<void>((resolve,reject)=>{
     const salt=randomBytes(16); const options={N:32768,r:8,p:1,maxmem:64*1024*1024};
     scryptCallback(password,salt,64,options,(err,key)=>{

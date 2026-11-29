@@ -44,7 +44,7 @@ test("organisation and branch edits persist while customer branch labels stay wi
   await page.goto("/head-office/audit");
   await expect(page.getByText("Organisation updated")).toBeVisible();
   await expect(page.getByText("Branch updated · Branch 04")).toBeVisible();
-  await expect(page.getByText(/Ephemeral E2E administrator \(e2e-/).first()).toBeVisible();
+  await expect(page.getByText(/Ephemeral E2E head-office reviewer \(e2e-office-/).first()).toBeVisible();
   await page.goto("/head-office/compliance");
   await expect(page.locator(".compliance-list .status-label--disabled")).toHaveCount(6);
 });

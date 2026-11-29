@@ -55,9 +55,10 @@ export function StorefrontExperience({ data, branchCatalogues }: StorefrontExper
         <div className="customer-header__inner">
           <BrandMark className="site-wordmark" href="#top" />
           <nav className="customer-nav" aria-label="Customer navigation">
-            <a href="#discover" aria-current="page">Discover</a>
-            <a href="#branches">Your branch</a>
-            <a href="#featured">Brand studies</a>
+            <Link href="/" aria-current="page">Home</Link>
+            <a href="#featured">Explore</a>
+            <Link href="/branches">Branches</Link>
+            <Link href="/about">About</Link>
           </nav>
           <div className="customer-header__actions">
             <AccountDialogButton />
@@ -76,9 +77,9 @@ export function StorefrontExperience({ data, branchCatalogues }: StorefrontExper
       <main id="main-content" className="customer-main">
         <section className="customer-hero" id="discover" aria-labelledby="hero-heading">
           <div className="customer-hero__copy">
-            <p className="eyebrow">Nguni_Kush · brand experience</p>
-            <h1 id="hero-heading">A closer look at the <em>brand.</em></h1>
-            <p>Explore the visual language and preview the customer experience. All branch and item content shown here is temporary design material.</p>
+            <p className="eyebrow">Nguni_Kush · local preview</p>
+            <h1 id="hero-heading">Nguni_Kush, <em>in focus.</em></h1>
+            <p>Explore supplied visual references. Branch and catalogue details are placeholders; no commercial workflows are active.</p>
             <button className="button button--dark" type="button" onClick={openBranchPicker}>
               {selectedBranch ? "Change preview branch" : "Choose a preview branch"}<AppIcon name="arrow" />
             </button>
@@ -127,9 +128,10 @@ export function StorefrontExperience({ data, branchCatalogues }: StorefrontExper
       <footer className="customer-footer"><div><BrandMark className="site-wordmark site-wordmark--footer" href="#top" /><p>Local development preview · placeholder branch context · concept images unverified</p></div><nav className="customer-footer__links" aria-label="Information"><Link href="/about">About</Link><Link href="/branches">Branches</Link><Link href="/contact">Contact</Link><Link href="/faq">FAQ</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/accessibility">Accessibility</Link></nav></footer>
 
       <nav className="customer-mobile-tabs" aria-label="Customer shortcuts">
-        <a href="#discover" aria-current="page"><AppIcon name="home" /><span>Explore</span></a>
-        <button type="button" onClick={openBranchPicker}><AppIcon name="branch" /><span>Branch</span></button>
-        <a href="#featured"><AppIcon name="image" /><span>Studies</span></a>
+        <Link href="/" aria-current="page"><AppIcon name="home" /><span>Home</span></Link>
+        <a href="#featured"><AppIcon name="image" /><span>Explore</span></a>
+        <Link href="/branches"><AppIcon name="branch" /><span>Branches</span></Link>
+        <Link href="/account"><AppIcon name="people" /><span>Account</span></Link>
       </nav>
 
       <dialog className="branch-sheet" ref={branchDialog} aria-labelledby="branch-sheet-title" onClick={(event) => { if (event.target === branchDialog.current) closeBranchPicker(); }}>

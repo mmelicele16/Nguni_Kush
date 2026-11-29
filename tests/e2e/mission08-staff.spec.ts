@@ -46,6 +46,13 @@ test("head office can maintain local staff access and screenshots show the workf
   await memberPage.getByLabel("Username").fill(`branch-${suffix}`);
   await memberPage.getByLabel("Password").fill(`E2E-password-${suffix}-secure-123`);
   await memberPage.getByRole("button",{name:"Sign in"}).click();
+  await expect(memberPage).toHaveURL(/\/workspace$/);
+  const profileResponse=await memberPage.request.get("/api/dev/auth/profile");
+  expect(profileResponse.status()).toBe(200);
+  const profilePayload=await profileResponse.json();
+  const assignedBranch=profilePayload.profile.workspaces.find((workspace:{href:string;label:string})=>workspace.href==="/branch?branchId=development-branch-01");
+  expect(assignedBranch?.label).toMatch(/Branch workspace.*Branch 01/);
+  await memberPage.getByRole("listitem").filter({hasText:assignedBranch.label}).getByRole("link",{name:"Continue"}).click();
   await expect(memberPage).toHaveURL(/\/branch\?branchId=development-branch-01/);
   await expect(memberPage.getByRole("heading",{name:"Branch 01 · placeholder"})).toBeVisible();
   await page.getByRole("button",{name:"Disable account"}).click();
@@ -61,6 +68,7 @@ test("head office can maintain local staff access and screenshots show the workf
   await page.setViewportSize({width:390,height:844});
   await page.goto("/head-office/staff");
   await expect(page.getByRole("heading",{name:"Staff directory"})).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
   const widths=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
   expect(widths.document).toBeLessThanOrEqual(widths.viewport);
   await page.screenshot({path:"test-results/mission08-staff-mobile.png",fullPage:true});

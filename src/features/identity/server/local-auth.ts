@@ -46,12 +46,29 @@ export function getDefaultWorkspacePath(identityId: string): string {
   const identity = db.prepare("SELECT staff_id FROM local_identities WHERE id=? AND status='active'").get(identityId) as { staff_id: string | null } | undefined;
   if (!identity) return "/sign-in?access=not-assigned";
   const roleIds = (db.prepare("SELECT role_id FROM identity_role_assignments WHERE identity_id=?").all(identityId) as Array<{ role_id: string }>).map((row) => row.role_id);
-  if (roleIds.some((roleId) => ["system-administrator", "head-office-administrator", "head-office-reviewer", "read-only-auditor"].includes(roleId))) return "/head-office";
-  if (identity.staff_id) {
-    const membership = db.prepare("SELECT branch_id FROM branch_memberships WHERE staff_id=? AND revoked_at IS NULL ORDER BY branch_id LIMIT 1").get(identity.staff_id) as { branch_id: string } | undefined;
-    if (membership) return `/branch?branchId=${encodeURIComponent(membership.branch_id)}`;
-  }
+  if (roleIds.includes("customer-preview")) return "/";
+  if (roleIds.includes("system-administrator")) return "/admin";
+  const hasOffice = roleIds.some((roleId) => ["head-office-administrator", "head-office-reviewer", "read-only-auditor"].includes(roleId));
+  const memberships = identity.staff_id ? db.prepare("SELECT branch_id FROM branch_memberships WHERE staff_id=? AND revoked_at IS NULL ORDER BY branch_id").all(identity.staff_id) as Array<{branch_id:string}> : [];
+  if ((hasOffice && memberships.length > 0) || memberships.length > 1) return "/workspace";
+  if (hasOffice) return "/head-office";
+  if (memberships[0]) return `/branch?branchId=${encodeURIComponent(memberships[0].branch_id)}`;
   return "/sign-in?access=not-assigned";
+}
+
+export function getAvailableWorkspacePaths(principal: LocalPrincipal): Array<{ label: string; href: string }> {
+  const paths: Array<{ label: string; href: string }> = [{ label: "Customer preview", href: "/" }];
+  if (hasHeadOfficeScope(principal)) paths.push({ label: "Head-office console", href: "/head-office" });
+  for (const branchId of principal.branchIds) {
+    const branch = getDevelopmentDatabase().prepare("SELECT display_name FROM branches WHERE id=?").get(branchId) as {display_name:string}|undefined;
+    paths.push({ label: `Branch workspace · ${branch?.display_name ?? "Assigned branch"}`, href: `/branch?branchId=${encodeURIComponent(branchId)}` });
+  }
+  if (principal.roleIds.includes("system-administrator")) paths.push({ label: "Local administration", href: "/admin" });
+  return paths;
+}
+
+export function getLocalAccountProfile(principal: LocalPrincipal) {
+  return { username: principal.username, displayName: principal.displayName, roleIds: principal.roleIds, branchIds: principal.branchIds, workspaces: getAvailableWorkspacePaths(principal) };
 }
 
 export async function getRequestPrincipal(request: Request): Promise<LocalPrincipal | null> {
@@ -74,6 +91,19 @@ export async function getServerPrincipal(): Promise<LocalPrincipal | null> {
   const session = sessionQuery(token);
   if (!session || session.status !== "active" || (session.staff_id !== null && session.staff_status !== "active") || Date.parse(session.expires_at) <= Date.now()) return null;
   return principalFor(session.identity_id, session.username, session.display_name, session.staff_id);
+}
+
+export async function getLocalSignInRedirect(returnTo: string): Promise<string> {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
+  const expired = Boolean(token && token.length === 64 && (() => {
+    const session = sessionQuery(token);
+    return !session || session.status !== "active" || (session.staff_id !== null && session.staff_status !== "active") || Date.parse(session.expires_at) <= Date.now();
+  })());
+  const params = new URLSearchParams();
+  params.set("returnTo", returnTo);
+  if (expired) params.set("session", "expired");
+  return `/sign-in?${params.toString()}`;
 }
 
 export async function authenticate(username: string, password: string, remoteKey: string): Promise<{ identity: IdentityRow; session: { token: string; csrf: string } } | null> {
@@ -106,7 +136,8 @@ export async function authenticate(username: string, password: string, remoteKey
 export async function bootstrapLocalAdministrator(input: { username: string; displayName: string; password: string }): Promise<boolean> {
   const db = getDevelopmentDatabase();
   if ((db.prepare("SELECT COUNT(*) AS count FROM local_identities").get() as { count: number }).count > 0) return false;
-  if (!/^[a-zA-Z0-9._-]{3,64}$/.test(input.username) || input.displayName.trim().length < 2 || input.displayName.length > 120 || input.password.length < 14 || input.password.length > 256) throw new Error("Enter a valid username, display name and password of at least 14 characters.");
+  if (!/^[a-zA-Z0-9._%+-]{1,48}@[a-zA-Z0-9.-]{1,180}\.[A-Za-z]{2,24}$/.test(input.username) && !/^[a-zA-Z0-9._-]{3,64}$/.test(input.username)) throw new Error("Enter a valid username or email address.");
+  if (input.displayName.trim().length < 2 || input.displayName.length > 120 || input.password.length < 14 || input.password.length > 256) throw new Error("Enter a valid display name and password of at least 14 characters.");
   const salt = randomBytes(16); const hash = await derivePassword(input.password, salt, SCRYPT_OPTIONS); const id = randomUUID(); const now = new Date().toISOString();
   db.exec("BEGIN IMMEDIATE;");
   try {

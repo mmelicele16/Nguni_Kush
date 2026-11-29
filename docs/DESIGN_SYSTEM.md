@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-The client approved the Mission 05B visual direction as the **provisional Nguni_Kush design foundation**. It is the implementation standard for future local modules. This approval means the current direction should be extended, not redesigned. It does not establish the final logo, full brand identity, verified product imagery or copy, or legal approval.
+The client approved the Mission 05B direction as a provisional foundation. Mission 13B then explicitly directed active app surfaces toward a compact charcoal and deep forest palette. The customer storefront and shared management shells now follow that Mission 13B direction; this is a direct, mission-scoped update to the earlier warm editorial treatment, not a final brand approval. It does not establish the final logo, full brand identity, verified product imagery or copy, or legal approval.
 
 The system supports three related but distinct experiences:
 
@@ -25,9 +25,9 @@ Extend these sources and patterns instead of building parallel styles or control
 
 ## Visual language
 
-The current palette is botanical and restrained: warm ivory surfaces, dark ink, forest/olive greens, muted sand, and restrained clay/brass accents. Use colour to establish hierarchy and status, not as decoration. Head-office uses a deeper forest sidebar to distinguish the administrative workspace while retaining common typography and control language.
+The active application palette is restrained: charcoal page surfaces, deep forest navigation, softened olive/lime accents, and high-contrast neutral text. Use colour to establish hierarchy and status, not as decoration. Customer cards and operational data panels use subtle dark raised surfaces; branch and head-office retain distinct navigation and scope while sharing the same interface language. Supplied product and packaging concepts have warm backgrounds, but those image colours do not define the application chrome.
 
-The provisional type treatment pairs a restrained editorial serif for selected customer-facing display headings with clear sans-serif interface text. Operational screens prioritize legibility, scanability, aligned labels, and compact hierarchy. Do not use large display type to inflate routine management views.
+Use clean sans-serif typography for application surfaces. Keep headings compact, especially on mobile. Operational screens prioritize legibility, scanability, aligned labels, and compact hierarchy. Do not use display type to inflate routine management views or introduce oversized mobile heroes.
 
 ### Current CSS token values
 
@@ -35,17 +35,21 @@ Treat these as the current approved starting values. Add or revise tokens delibe
 
 | Token | Current value | Intended use |
 |---|---|---|
-| `--color-ink` | `#242922` | Primary foreground |
-| `--color-ink-soft` | `#495148` | Secondary foreground |
-| `--color-ink-muted` | `#6f766d` | Muted labels and supporting text |
-| `--color-paper` | `#f5f4ed` | Warm page background |
-| `--color-surface` | `#fffefa` | Raised surfaces and cards |
-| `--color-line` | `#dcded5` | Borders and separators |
-| `--color-forest` | `#243b31` | Primary brand/action surface |
-| `--color-forest-deep` | `#162a23` | Deep contrast surface |
-| `--color-leaf` | `#66784d` | Botanical accent |
-| `--color-sand` | `#ebe8db` | Quiet secondary surface |
-| `--color-clay` | `#94744a` | Restrained warm accent |
+| `--customer-bg` | `#101512` | Customer application page surface |
+| `--customer-surface` | `#171e19` | Customer cards and dialogs |
+| `--customer-surface-raised` | `#1d2620` | Raised customer controls |
+| `--customer-line` | `#303b33` | Customer borders and separators |
+| `--customer-text` | `#edf0e8` | Customer primary text |
+| `--customer-muted` | `#b2bcb0` | Supporting customer text |
+| `--customer-olive` | `#a0ad72` | Restrained accent/status |
+| `--workspace-paper` | `#111713` | Workspace application background |
+| `--workspace-surface` | `#19211b` | Workspace content surfaces |
+| `--workspace-line` | `#303a32` | Workspace borders and separators |
+| `--workspace-ink` | `#e5eae1` | Workspace primary text |
+| `--workspace-muted` | `#b1bcb1` | Supporting workspace text |
+| `--workspace-forest` | `#b4c783` | Workspace action/link accent |
+| `--color-paper` | `#f5f4ed` | Legacy neutral token for unthemed legacy widgets; migrate when touched |
+| `--color-surface` | `#fffefa` | Legacy neutral token for unthemed legacy widgets; migrate when touched |
 | `--radius-card` | `1.1rem` | Customer-facing cards |
 | `--radius-pill` | `999px` | Pills and compact status shapes |
 | `--focus-ring` | `0 0 0 3px rgb(66 111 82 / 32%)` | Shared focus treatment |
@@ -55,7 +59,7 @@ Some existing selectors use context-specific values in addition to these root to
 ## Layout and responsive behavior
 
 - Design mobile-first. Customer pages should feel like a focused application, not a conventional catalogue template.
-- Avoid oversized hero sections on phones. Put branch context, primary task, and useful content early in the viewport.
+- Avoid oversized hero sections on phones. Put branch context, primary task, and useful content early in the viewport. Keep hero headings at application scale and image panels rectangular; avoid circular image masks or overlays that obscure the reference image.
 - Use the established customer bottom navigation on narrow screens and branch/head-office mobile navigation patterns. Keep management workspace switching in the discreet development preview affordance; it is not customer navigation or authentication.
 - At desktop widths, retain a clear content column and structured sidebar navigation for management. Head-office screens should support information-dense work without becoming crowded.
 - The current shared responsive breakpoints are around `47rem` and `62rem`, with a narrow-screen refinement below `23rem`; customer content also uses a wide-layout adjustment at `75rem`. Follow existing media-query patterns and test actual content wrapping rather than relying only on breakpoint names.

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { SignOutButton } from "@/features/identity/components/sign-out-button";
 
 export function AccountDialogButton({ mode = "customer" }: { mode?: "customer" | "management" }) {
   const [open, setOpen] = useState(false);
@@ -47,7 +49,7 @@ export function AccountDialogButton({ mode = "customer" }: { mode?: "customer" |
         <p>
           {mode === "management" ? "Management access uses a local-only development identity. It is not production authentication." : "This customer preview does not include customer accounts or sign-in."}
         </p>
-        {mode === "management" ? <button className="button button--primary" type="button" onClick={async()=>{const csrf=document.cookie.split("; ").find(value=>value.startsWith("nguni_dev_csrf="))?.split("=")[1]??"";await fetch("/api/dev/auth/sign-out",{method:"POST",headers:{"X-CSRF-Token":csrf}});window.location.replace(new URL("/sign-in",window.location.origin).toString());}}>Sign out</button> : <button className="button button--primary" type="button" onClick={closeDialog}>Done</button>}
+        {mode === "management" ? <SignOutButton /> : <><Link className="button button--primary" href="/account" onClick={closeDialog}>Open account</Link><button className="button button--outline" type="button" onClick={closeDialog}>Done</button></>}
       </dialog>
     </>
   );

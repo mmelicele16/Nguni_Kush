@@ -104,6 +104,16 @@ No gate is enabled by environment configuration alone. Approval evidence and rev
 
 ## Local, hosted, and production environments
 
+### Mission 13B integration additions
+
+- `/account` and `/workspace` use the existing local identity session. The available workspace list is derived from server-side role and branch memberships; customer preview is a non-privileged route. `/admin` is a separate route guarded by the `system-administrator` role and reuses staff/role management without exposing secret values.
+- The inventory module is distinct from PIM branch associations. `src/features/inventory/domain/` owns the inventory contracts; the UI calls a development-only route handler; `src/data/sqlite/sqlite-inventory-data-source.ts` is the SQLite adapter selected by `src/server/inventory.ts`.
+- Migration 009 adds the neutral fixture ledger and inventory permissions; migration 010 adds immutable stock-count observations. The adapter uses `BEGIN IMMEDIATE`, writes a movement/count and audit event in the same transaction, rejects negative stock and invalid input, and applies branch membership checks before adapter mutation. Head-office access is explicitly role-scoped. Stock starts at zero.
+- The five merchandise references and twenty branch-item rows are marked synthetic development fixtures. The shared seed process uses `ON CONFLICT DO NOTHING`, preserving quantities and thresholds already changed in local development. This is not real inventory, PIM linkage, a reservation, or fulfilment capability.
+- Mission 13B provisions only when explicitly run with `NODE_ENV=development`; accounts already present are skipped. The proposed role map lives in `docs/MISSION_13B_IMPLEMENTATION.md` and remains a local testing assumption. Credentials are never part of HTTP responses or application UI.
+
+The Mission 13B stage does not yet implement the managed carousel, forty-item PIM media fixture dataset, or neutral test-order simulation. See `docs/MISSION_13B_IMPLEMENTATION.md` for exact scope and `docs/ENGINEERING_BACKLOG.md` for retained browser/performance/accessibility work.
+
 ### Local application shell
 
 The App Router exposes `/` for the customer preview, `/branch/**` for branch management, and `/head-office/**` for head office. A shared visual system supplies type, color and interaction foundations; the customer storefront, branch workspace and head-office console use purpose-specific navigation and layouts. The development-only workspace switcher is a local preview convenience, not an authentication or production navigation model. `src/data/sqlite/` stores the local organisation and four branch placeholders. The adapter applies ordered SQL migrations, runs idempotent insert-only seed data, writes profile changes and audit events transactionally, and preserves data across app restarts. The default database is `.local/nguni-kush-development.sqlite`, ignored by Git. `npm run db:seed` adds missing placeholders and never replaces existing rows.

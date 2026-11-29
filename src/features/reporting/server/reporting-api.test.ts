@@ -15,6 +15,8 @@ beforeAll(async()=>{
   vi.stubEnv("NODE_ENV","development");process.env.NGUNI_KUSH_DB_PATH=":memory:";
   await bootstrapLocalAdministrator({username:"reporting-admin",displayName:"Synthetic reporting administrator",password:adminPassword});
   admin=await authenticate("reporting-admin",adminPassword,"reporting-admin");
+  db().prepare("INSERT INTO identity_role_assignments(identity_id,role_id,assigned_at) VALUES(?, 'head-office-administrator', ?)").run(admin!.identity.id,new Date().toISOString());
+  admin=await authenticate("reporting-admin",adminPassword,"reporting-admin");
   const principal=(await getRequestPrincipal(request(admin!,"http://localhost:3000/api/dev/auth/status")))!;
   const staff=createStaff({staffIdentifier:"REPORTING-TEST-STAFF",displayName:"Synthetic reporting branch manager",email:"",phone:"",jobTitle:"Local test",status:"active"},principal);managerStaffId=staff.id;
   await provisionAccount(staff.id,"reporting-manager",managerPassword,principal);assignBranches(staff.id,["development-branch-01"],principal);assignRoles(staff.id,["branch-manager"],principal);

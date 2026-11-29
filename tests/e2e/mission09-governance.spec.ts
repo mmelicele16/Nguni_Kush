@@ -53,7 +53,7 @@ test("head office can review local governance, private evidence, notices, and hi
   await expect(page.getByRole("heading", { name: "Compliance register" })).toBeVisible();
   await page.getByLabel("Category name").fill(`Synthetic test category ${suffix}`);
   await page.getByRole("button", { name: "Add category" }).click();
-  await expect(page.getByRole("status")).toContainText("Category saved");
+  await expect(page.getByText("Category saved.", { exact: true })).toBeVisible();
 
   const reviewerName = `E2E Governance Reviewer ${suffix}`;
   const reviewerUsername = `gov-reviewer-${suffix}`;
@@ -154,7 +154,8 @@ test("head office can review local governance, private evidence, notices, and hi
   await page.screenshot({ path: `test-results/mission09-approval-queue-${testInfo.project.name}.png`, fullPage: true });
   await page.getByRole("button", { name: new RegExp(title) }).click();
   const reviewerSelect = page.getByLabel("Assign reviewer");
-  const selfOption = reviewerSelect.locator("option").filter({ hasText: "Ephemeral E2E administrator" });
+  const selfOption = reviewerSelect.locator("option").filter({ hasText: "Ephemeral E2E head-office reviewer" });
+  await expect(selfOption).toHaveCount(1);
   await reviewerSelect.selectOption((await selfOption.getAttribute("value"))!);
   await page.getByRole("button", { name: "Assign reviewer" }).click();
   await expect(page.locator(".governance-message")).toContainText("creator or submitter cannot review");

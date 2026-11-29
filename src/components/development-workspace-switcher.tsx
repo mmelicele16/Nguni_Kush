@@ -13,8 +13,10 @@ export async function DevelopmentWorkspaceSwitcher({ active }: { active: "custom
       <div className="dev-switcher__panel">
         <p>Development workspaces</p>
         <Link href="/"><AppIcon name="home" />Customer preview</Link>
+        <Link href="/workspace"><AppIcon name="grid" />Choose workspace</Link>
         {principal.branchIds.length ? <Link href={`/branch?branchId=${encodeURIComponent(principal.branchIds[0])}`} aria-current={active === "branch" ? "page" : undefined}><AppIcon name="branch" />Assigned branch</Link> : hasHeadOfficeScope(principal) ? <Link href="/branch" aria-current={active === "branch" ? "page" : undefined}><AppIcon name="branch" />Branch workspace</Link> : null}
-        {principal.roleIds.some((role)=>["system-administrator","head-office-administrator","head-office-reviewer","read-only-auditor"].includes(role)) ? <Link href="/head-office" aria-current={active === "head-office" ? "page" : undefined}><AppIcon name="building" />Head office</Link> : null}
+        {hasHeadOfficeScope(principal) ? <Link href="/head-office" aria-current={active === "head-office" ? "page" : undefined}><AppIcon name="building" />Head office</Link> : null}
+        {principal.roleIds.includes("system-administrator") ? <Link href="/admin"><AppIcon name="key" />Administration</Link> : null}
         <small>Local development identity · permissions are checked on the server.</small>
       </div>
     </details>
