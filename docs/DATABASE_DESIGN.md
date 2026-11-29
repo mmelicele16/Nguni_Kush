@@ -23,6 +23,14 @@ The broad product schema below remains a backend-neutral candidate model, not a 
 - `.local/nguni-kush-development.sqlite` is the default ignored file. `npm run db:seed` is repeatable and insert-only, preserving edits across restarts and reseeding. `NGUNI_KUSH_DB_PATH` selects another local path.
 - Only active branch display names and IDs feed the customer branch selector. Address, contacts, hours, and audit data remain management-only.
 - `/api/dev/management/**` mutation routes reject non-development runtimes, validate values server-side, and now require local identity, permission, and branch-scope checks. The development adapter does not supply production identity or authorization.
+
+## Local management intelligence (migration 006)
+
+Reporting reads current operational records through a reporting data-source contract; dashboard totals are not separately stored. Migration 006 adds indexes for active staff and membership lookups, identity status, compliance review/expiry dates, and content/media update dates. It is forward-only and does not modify prior migration files.
+
+The SQLite reporting adapter derives dashboards, comparison series, attention records, and report rows from organization, branches, staff/identity/membership, content/media, compliance, notification, and audit tables. It does not read or invent catalogue sales, customer, inventory, payment, or financial records. Date filters use ISO calendar dates; timestamps are UTC instants. Exports create access-audit records. Report filters are validated at the API boundary and exports are capped at 10,000 rows.
+
+This reporting schema use is local-only and relies on application authorization checks. It does not define PostgreSQL grants or RLS; any future database adapter must reproduce the branch and head-office scopes and validate report views/exports against deny cases.
 - Adapter tests use temporary SQLite files and in-memory databases. This local slice does not establish the future canonical PostgreSQL/Supabase schema or production retention policy.
 
 ## Local identity and access slice (migration 003)

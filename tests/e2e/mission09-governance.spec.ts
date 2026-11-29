@@ -191,6 +191,7 @@ test("head office can review local governance, private evidence, notices, and hi
   await reviewerPage.goto("/head-office/approvals");
   await reviewerPage.getByRole("button", { name: new RegExp(title) }).click();
   await reviewerPage.getByRole("button", { name: "Start review" }).click();
+  await expect(reviewerPage.locator(".governance-message")).toContainText("under review recorded");
   await reviewerPage.getByLabel("Decision reason").fill("Synthetic local review completed for workflow verification.");
   const acceptButton = reviewerPage.getByRole("button", { name: "Accept internally" });
   await expect(acceptButton).toBeVisible();

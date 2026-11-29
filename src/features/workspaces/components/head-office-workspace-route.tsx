@@ -7,10 +7,10 @@ import { WorkspaceLoading } from "./workspace-loading";
 import { getServerPrincipal } from "@/features/identity/server/local-auth";
 import { hasHeadOfficeScope } from "@/features/identity/domain/permissions";
 
-type OfficeSection = "overview" | "branches" | "staff" | "settings" | "access" | "approvals" | "compliance" | "audit" | "reports" | "content" | "media" | "visual-studio";
+type OfficeSection = "overview" | "attention" | "branches" | "staff" | "settings" | "access" | "approvals" | "compliance" | "audit" | "reports" | "content" | "media" | "visual-studio";
 
-export function HeadOfficeWorkspaceRoute({ section }: { section: OfficeSection }) {
-  return <Suspense fallback={<WorkspaceLoading label="Loading head-office preview" />}><WorkspacePage mode="head-office" section={section} /></Suspense>;
+export function HeadOfficeWorkspaceRoute({ section, reportSearch }: { section: OfficeSection; reportSearch?: string }) {
+  return <Suspense fallback={<WorkspaceLoading label="Loading head-office preview" />}><WorkspacePage mode="head-office" section={section} reportSearch={reportSearch} /></Suspense>;
 }
 
 export async function HeadOfficeBranchRoute({ params }: { params: Promise<{ branchId: string }> }) {

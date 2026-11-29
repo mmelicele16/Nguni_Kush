@@ -50,6 +50,14 @@ export function MediaWorkspace({ mode, initialMedia, branches, branchId, visualS
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [branch, branchId, includeArchived, mode, provenance, reviewStatus, scope, search]);
 
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("mediaId");
+    if (requested && media.some((item) => item.id === requested)) {
+      const timer = window.setTimeout(() => setSelectedId(requested), 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, [media]);
+
   async function submitUpload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     const formElement = event.currentTarget;

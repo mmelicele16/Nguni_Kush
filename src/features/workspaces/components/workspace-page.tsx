@@ -21,9 +21,13 @@ import { StaffWorkspace, RoleWorkspace } from "@/features/identity/components/st
 import { listRoles } from "@/features/identity/server/staff-service";
 import { ComplianceWorkspace } from "@/features/compliance/components/compliance-workspace";
 import { ComplianceAuditHistory } from "@/features/compliance/components/compliance-audit-history";
+import { getReportingService } from "@/server/reporting";
+import { BranchManagementDashboard, HeadOfficeExecutiveDashboard } from "@/features/reporting/components/management-dashboards";
+import { ReportingWorkspace } from "@/features/reporting/components/reporting-workspace";
+import { AccessAuditHistory } from "@/features/identity/components/access-audit-history";
 
 type BranchSection = "overview" | "settings" | "staff" | "records" | "media" | "activity" | "compliance";
-type HeadOfficeSection = "overview" | "branches" | "staff" | "settings" | "access" | "approvals" | "compliance" | "audit" | "reports" | "branch-detail" | "content" | "media" | "visual-studio";
+type HeadOfficeSection = "overview" | "attention" | "branches" | "staff" | "settings" | "access" | "approvals" | "compliance" | "audit" | "reports" | "branch-detail" | "content" | "media" | "visual-studio";
 
 const branchNavigation: readonly WorkspaceNavItem[] = [
   { label: "Overview", href: "/branch" },
@@ -37,6 +41,7 @@ const branchNavigation: readonly WorkspaceNavItem[] = [
 
 const officeNavigation: readonly WorkspaceNavItem[] = [
   { label: "Overview", href: "/head-office" },
+  { label: "Management attention", href: "/head-office/attention" },
   { label: "Branch directory", href: "/head-office/branches" },
   { label: "Staff directory", href: "/head-office/staff" },
   { label: "Organisation settings", href: "/head-office/settings" },
@@ -55,14 +60,15 @@ interface WorkspacePageProps {
   section: BranchSection | HeadOfficeSection;
   branch?: ManagedBranch;
   branchId?: string;
+  reportSearch?: string;
 }
 
-export async function WorkspacePage({ mode, section, branch, branchId }: WorkspacePageProps) {
+export async function WorkspacePage({ mode, section, branch, branchId, reportSearch }: WorkspacePageProps) {
   await connection();
   const principal = await getServerPrincipal();
   if (!principal) redirect(`/sign-in?returnTo=${encodeURIComponent(mode === "branch" ? "/branch" : "/head-office")}`);
   const permissionBySection: Record<string, import("@/features/identity/domain/permissions").PermissionId> = {
-    overview: "branch.read", settings: mode === "branch" ? "branch.manage" : "organization.manage", staff: "staff.read", records: "content.read", media: "media.read", activity: "activity.read", compliance: "compliance.read", branches: "branch.read", access: "roles.read", approvals: "compliance.review", audit: "audit.read", reports: "reporting.read", "branch-detail": "branch.read", content: "content.read", "visual-studio": "visual-studio.use",
+    overview: mode === "branch" ? "branch.read" : "reporting.read", attention: "reporting.read", settings: mode === "branch" ? "branch.manage" : "organization.manage", staff: "staff.read", records: "content.read", media: "media.read", activity: "activity.read", compliance: "compliance.read", branches: "branch.read", access: "roles.read", approvals: "compliance.review", audit: "audit.read", reports: "reporting.read", "branch-detail": "branch.read", content: "content.read", "visual-studio": "visual-studio.use",
   };
   const required = permissionBySection[section];
   if (!required || !can(principal, required)) notFound();
@@ -94,7 +100,7 @@ export async function WorkspacePage({ mode, section, branch, branchId }: Workspa
   const navigation = (isBranch ? branchNavigation : officeNavigation).filter((item) => {
     const permissions: Record<string, import("@/features/identity/domain/permissions").PermissionId> = {
       "/branch": "branch.read", "/branch/settings": "branch.manage", "/branch/staff": "staff.read", "/branch/records": "content.read", "/branch/media": "media.read", "/branch/activity": "activity.read", "/branch/compliance": "compliance.read",
-      "/head-office": "branch.read", "/head-office/branches": "branch.read", "/head-office/staff": "staff.read", "/head-office/settings": "organization.manage", "/head-office/access": "roles.read", "/head-office/approvals": "compliance.review", "/head-office/compliance": "compliance.read", "/head-office/audit": "audit.read", "/head-office/reports": "reporting.read", "/head-office/content": "content.read", "/head-office/media": "media.read", "/head-office/visual-studio": "visual-studio.use",
+      "/head-office": "reporting.read", "/head-office/attention": "reporting.read", "/head-office/branches": "branch.read", "/head-office/staff": "staff.read", "/head-office/settings": "organization.manage", "/head-office/access": "roles.read", "/head-office/approvals": "compliance.review", "/head-office/compliance": "compliance.read", "/head-office/audit": "audit.read", "/head-office/reports": "reporting.read", "/head-office/content": "content.read", "/head-office/media": "media.read", "/head-office/visual-studio": "visual-studio.use",
     };
     return can(principal, permissions[item.href.split("?")[0]] ?? "branch.read");
   });
@@ -102,21 +108,22 @@ export async function WorkspacePage({ mode, section, branch, branchId }: Workspa
     ? navigation.map((item) => ({ ...item, href: `${item.href}${branchId ? `?branchId=${encodeURIComponent(branchId)}` : ""}` }))
     : navigation;
   const branchActivity = branchId ? activity.filter((event) => event.scope === "branch" && event.targetId === branchId) : [];
+  const branchDashboard = mode === "branch" && section === "overview" ? (getReportingService().branch(principal, branchId!) ?? undefined) : undefined;
+  const headOfficeDashboard = mode === "head-office" && (section === "overview" || section === "attention") ? getReportingService().headOffice(principal) : undefined;
 
   return (
     <WorkspaceShell mode={mode} title={title} contextLabel={contextLabel} navigation={branchScopedNavigation} activeHref={activeHref} branchOptions={isBranch ? branchOptions : undefined} selectedBranchId={isBranch ? branchId : undefined}>
       {isBranch
-        ? renderBranchSection(section as BranchSection, branch!, branches, branchActivity, branchId!, content, categories, media,can(principal,"compliance.manage"),can(principal,"compliance.review"))
-        : renderOfficeSection(section as HeadOfficeSection, organization, branches, activity, branch, content, categories, media,can(principal,"compliance.manage"),can(principal,"compliance.review"))}
+        ? renderBranchSection(section as BranchSection, branch!, branches, branchActivity, branchId!, content, categories, media,can(principal,"compliance.manage"),can(principal,"compliance.review"),branchDashboard,can(principal,"branch.manage"),can(principal,"staff.read"),can(principal,"staff.manage"),can(principal,"content.read"),can(principal,"content.manage"),can(principal,"media.read"),can(principal,"media.manage"),can(principal,"compliance.read"),can(principal,"notification.read"))
+        : renderOfficeSection(section as HeadOfficeSection, organization, branches, activity, branch, content, categories, media,can(principal,"compliance.manage"),can(principal,"compliance.review"),headOfficeDashboard,reportSearch,can(principal,"organization.read"))}
     </WorkspaceShell>
   );
 }
 
-function renderBranchSection(section: BranchSection, branch: ManagedBranch, branches: readonly ManagedBranch[], activity: readonly LocalAuditEvent[], branchId: string, content: readonly InternalContentRecord[], categories: readonly ContentCategory[], media: readonly ManagedMedia[],canManageCompliance:boolean,canReviewCompliance:boolean) {
-  const base = <PageHeading eyebrow="Branch workspace · local preview" title={branch.displayName} />;
+function renderBranchSection(section: BranchSection, branch: ManagedBranch, branches: readonly ManagedBranch[], activity: readonly LocalAuditEvent[], branchId: string, content: readonly InternalContentRecord[], categories: readonly ContentCategory[], media: readonly ManagedMedia[],canManageCompliance:boolean,canReviewCompliance:boolean,dashboard?: import("@/features/reporting/domain/models").BranchDashboardData,canManageBranch=false,canReadStaff=false,canManageStaff=false,canReadContent=false,canManageContent=false,canReadMedia=false,canManageMedia=false,canReadCompliance=false,canReadNotifications=false) {
   switch (section) {
     case "overview":
-      return <>{base}<DevelopmentNotice>This branch and its staff records are local development data. No customer information or production operating data is connected.</DevelopmentNotice><section className="workspace-section" aria-labelledby="branch-overview-heading"><SectionHeading id="branch-overview-heading" title="Branch profile" actionHref={`/branch/settings?branchId=${branchId}`} actionLabel="Edit branch details" /><BranchSummary branch={branch} /></section><section className="workspace-section" aria-labelledby="branch-compliance-heading"><SectionHeading id="branch-compliance-heading" title="Compliance and capability gates" actionHref={`/branch/compliance?branchId=${branchId}`} actionLabel="View status" /><div className="workspace-inline-status"><span className="status-mark status-mark--muted" aria-hidden="true" />Requirements not verified in this local preview</div><p className="workspace-copy">Regulated commercial capabilities remain disabled. Administrative branch status does not change these gates.</p></section></>;
+      return dashboard ? <BranchManagementDashboard data={dashboard} branch={branch} canManageBranch={canManageBranch} canReadStaff={canReadStaff} canManageStaff={canManageStaff} canReadContent={canReadContent} canManageContent={canManageContent} canReadMedia={canReadMedia} canManageMedia={canManageMedia} canReadCompliance={canReadCompliance} canReadNotifications={canReadNotifications} /> : <WorkspaceEmptyState title="Branch summary unavailable" description="The authorized branch summary could not be loaded." />;
     case "settings":
       return <><PageHeading eyebrow="Branch workspace" title="Branch settings" description="Edit this local placeholder. Saved changes are shared with head office and the customer branch selector." /><DevelopmentNotice>Changes are written only to the local development database and recorded in local activity history.</DevelopmentNotice><BranchForm key={branch.id} initialValue={branch} /></>;
     case "staff":
@@ -132,10 +139,12 @@ function renderBranchSection(section: BranchSection, branch: ManagedBranch, bran
   }
 }
 
-function renderOfficeSection(section: HeadOfficeSection, organization: Awaited<ReturnType<ReturnType<typeof getManagementDataSource>["getOrganization"]>>, branches: readonly ManagedBranch[], activity: readonly LocalAuditEvent[], branch: ManagedBranch | undefined, content: readonly InternalContentRecord[], categories: readonly ContentCategory[], media: readonly ManagedMedia[],canManageCompliance:boolean,canReviewCompliance:boolean) {
+function renderOfficeSection(section: HeadOfficeSection, organization: Awaited<ReturnType<ReturnType<typeof getManagementDataSource>["getOrganization"]>>, branches: readonly ManagedBranch[], activity: readonly LocalAuditEvent[], branch: ManagedBranch | undefined, content: readonly InternalContentRecord[], categories: readonly ContentCategory[], media: readonly ManagedMedia[],canManageCompliance:boolean,canReviewCompliance:boolean,dashboard?: import("@/features/reporting/domain/models").HeadOfficeDashboardData,reportSearch="",canReadOrganization=false) {
   switch (section) {
     case "overview":
-      return <><PageHeading eyebrow="Management console · local preview" title="Organisation overview" description="One provisional local organisation and four editable development branch placeholders." /><DevelopmentNotice>No operational totals, staff accounts, financial records or approval data are connected.</DevelopmentNotice><section className="workspace-section" aria-labelledby="organisation-details-heading"><SectionHeading id="organisation-details-heading" title="Organisation details" actionHref="/head-office/settings" actionLabel="Edit organisation" /><OrganizationSummary organization={organization} /></section><section className="workspace-section" aria-labelledby="office-branches-heading"><SectionHeading id="office-branches-heading" title="Branch directory" actionHref="/head-office/branches" actionLabel="Open directory" /><BranchDirectory branches={branches} /></section><section className="workspace-section" aria-labelledby="office-activity-heading"><SectionHeading id="office-activity-heading" title="Recent local activity" actionHref="/head-office/audit" actionLabel="View history" /><ActivityList events={activity.slice(0, 5)} /></section></>;
+      return dashboard ? <HeadOfficeExecutiveDashboard data={dashboard} organizationName={organization.displayName} organization={<OrganizationSummary organization={organization} />} canReadOrganization={canReadOrganization} /> : <WorkspaceEmptyState title="Organisation summary unavailable" description="The authorized organisation summary could not be loaded." />;
+    case "attention":
+      return <><PageHeading eyebrow="Head office" title="Management attention" description="Records and dates that may need a management action, based on local data." />{dashboard?.attention.length?<ul className="intelligence-attention">{dashboard.attention.map(item=><li key={item.id}><Link href={item.href}><strong>{item.label}</strong><span>{item.detail}</span></Link></li>)}</ul>:<WorkspaceEmptyState title="No items require attention" description="No review assignments, change requests, upcoming internal dates, incomplete branch details, unreviewed media or unread notices were found in the current local records." />}</>;
     case "branches":
       return <><PageHeading eyebrow="Head office" title="Branch directory" description="Search and manage the four local development placeholders." /><BranchDirectory branches={branches} /></>;
     case "staff":
@@ -151,9 +160,9 @@ function renderOfficeSection(section: HeadOfficeSection, organization: Awaited<R
     case "compliance":
       return <><PageHeading eyebrow="Head office" title="Compliance review" description="A searchable register of internal governance records." /><ComplianceOverview /><ComplianceWorkspace mode="head-office" branches={branches} canManage={canManageCompliance} canReview={canReviewCompliance} /></>;
     case "audit":
-      return <><PageHeading eyebrow="Head office" title="Audit history" description="Recorded local changes to organisation, branches and governance records." /><ActivityList events={activity} /><ComplianceAuditHistory /></>;
+      return <><PageHeading eyebrow="Head office" title="Audit history" description="Recorded local changes to organisation, branches, access and governance records." /><ActivityList events={activity} /><AccessAuditHistory /><ComplianceAuditHistory /></>;
     case "reports":
-      return <><PageHeading eyebrow="Head office" title="Reporting" description="A consolidated reporting shell without fabricated metrics." /><WorkspaceEmptyState title="Reporting definitions are not configured" description="No totals or performance figures are displayed because there is no approved source data or metric definition." /></>;
+      return <><PageHeading eyebrow="Head office" title="Reporting" description="Administration and governance reports from persisted local records." /><ReportingWorkspace branches={branches.map(({id,displayName})=>({id,displayName}))} initialSearch={reportSearch} /></>;
     case "content":
       return <><PageHeading eyebrow="Head office" title="Internal content" description="Manage private organisation and branch drafts. Nothing here is published to the storefront." /><ContentWorkspace mode="head-office" branches={branches} initialRecords={content} categories={categories} /></>;
     case "media":
@@ -161,10 +170,6 @@ function renderOfficeSection(section: HeadOfficeSection, organization: Awaited<R
     case "visual-studio":
       return <><PageHeading eyebrow="Head office" title="Visual Studio" description="Compare original photographs with manually edited or illustrative derivatives." /><DevelopmentNotice>No AI image service is connected. Internal review does not approve public or commercial use.</DevelopmentNotice><MediaWorkspace mode="head-office" branches={branches} initialMedia={media} visualStudio /></>;
   }
-}
-
-function BranchSummary({ branch }: { branch: ManagedBranch }) {
-  return <dl className="profile-summary"><div><dt>Administrative status</dt><dd>{branch.administrativeStatus === "active" ? "Active in local workspace" : "Inactive in local workspace"}</dd></div><div><dt>Address</dt><dd>{branch.address || "Not configured"}</dd></div><div><dt>Contact</dt><dd>{branch.contactName || branch.contactEmail || branch.contactPhone || "Not configured"}</dd></div><div><dt>Operating hours</dt><dd>{branch.operatingHours.some((day) => day.closed || day.opensAt || day.closesAt) ? "Configured in local record" : "Not configured"}</dd></div></dl>;
 }
 
 function OrganizationSummary({ organization }: { organization: Awaited<ReturnType<ReturnType<typeof getManagementDataSource>["getOrganization"]>> }) {
@@ -177,10 +182,6 @@ function ComplianceOverview() {
 
 function PageHeading({ eyebrow, title, description }: { eyebrow: string; title: string; description?: string }) {
   return <header className="workspace-page-heading"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1>{description ? <p>{description}</p> : null}</header>;
-}
-
-function SectionHeading({ id, title, actionHref, actionLabel }: { id: string; title: string; actionHref?: string; actionLabel?: string }) {
-  return <div className="workspace-section__heading"><h2 id={id}>{title}</h2>{actionHref && actionLabel ? <Link href={actionHref}>{actionLabel}<span aria-hidden="true">→</span></Link> : null}</div>;
 }
 
 function DevelopmentNotice({ children }: { children: React.ReactNode }) {

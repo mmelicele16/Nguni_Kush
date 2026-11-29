@@ -24,8 +24,8 @@ This is the project backlog for engineering quality follow-ups that do not block
 
 ### HYD-01 — Investigate browser-injected form style hydration warning
 
-- **Status:** Open; reproduced in the 28 November 2026 system-Chrome full-suite run, with no application source cause found and no external/tooling cause confirmed.
-- **Evidence:** The browser's hydration diff shows an extra `style={{caret-color:"transparent"}}` attribute on form controls that is absent from server-rendered markup. A repository search of `src/`, `tests/`, and `public/` found no `caret-color`/`caretColor` rule or inline style. It recurred in branch settings, staff and governance forms. No source change was made based on an unverified cause.
+- **Status:** Open; reproduced again in the 29 November 2026 system-Chrome full Playwright run, with no application source cause found and no external/tooling cause confirmed.
+- **Evidence:** The browser's hydration diff shows an extra `style={{caret-color:"transparent"}}` attribute on form controls that is absent from server-rendered markup. A repository search of `src/`, `tests/`, and `public/` found no `caret-color`/`caretColor` rule or inline style. It recurred in branch settings, staff, and governance forms. The full Mission 10 suite passed despite the warning; no source change was made based on an unverified cause.
 - **Next check:** Reproduce with a clean browser profile and compare the DOM before hydration against server HTML; inspect browser startup flags/extensions or other injected scripts if the style recurs. Close only when the source is identified or the warning is shown not to recur in a clean supported test environment.
 
 ### PREVIEW-01 — Verify PDF preview rendering across supported browsers

@@ -35,6 +35,8 @@ The customer, branch and head-office previews use distinct layouts. A compact **
 
 ### Local management database
 
+Mission 10 adds permission-aware local dashboards, a management attention workspace, and nine administration/governance reports with validated filters and audited CSV export. These views query current local SQLite records. They do not include sales, inventory, customer or financial metrics and are not production reporting or legal compliance determinations. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/DATABASE_DESIGN.md`](docs/DATABASE_DESIGN.md) for data scope and authorization limits.
+
 The application creates `.local/nguni-kush-development.sqlite` on first use using Node.js `node:sqlite`. SQL migrations are versioned under `src/data/sqlite/migrations/`. Seed the four generic branch placeholders idempotently with:
 
 ```powershell

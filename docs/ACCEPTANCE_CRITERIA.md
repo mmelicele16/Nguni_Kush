@@ -61,6 +61,44 @@ System Chrome still emits a hydration mismatch warning showing `style={{caret-co
 
 Any regulated commercial module additionally requires documented evidence and client approval for its scope, limitations, and review date. A local mock does not satisfy this gate.
 
+## Mission 10 — local management intelligence and reporting
+
+| # | Criterion | Verification evidence / status |
+|---|---|---|
+| 1 | Head-office dashboard metrics are derived from persisted records and update on source changes | SQLite reporting adapter and integration tests; final verification results recorded below |
+| 2 | Branch dashboard reflects the selected authorized branch and only permitted data | `LocalReportingService` membership/head-office checks and permission-filtered metrics; SQLite/API tests |
+| 3 | Date, branch, status, search, sorting and pagination work with strict filter validation | Reporting filter and adapter tests; browser report workflow |
+| 4 | CSV export is authorized, scoped, formula-safe, bounded and audited | API/CSV regression tests and access audit record assertions |
+| 5 | Empty datasets and small/larger synthetic datasets are represented accurately | Adapter tests use empty/current records and 120 explicitly synthetic in-memory staff rows |
+| 6 | Attention items reflect actionable persisted review, date, profile, media and notification records | SQLite adapter tests and desktop/mobile attention workspace journey |
+| 7 | Account disablement and revoked permissions are immediately enforced on reporting requests | API test disables a live local account and verifies its active session can no longer read reports |
+| 8 | Reporting indexes are introduced only for observed query patterns and migrations remain forward-only | SQLite migration 006 adds targeted indexes; migration suite verifies ordered schema history |
+| 9 | Mobile and desktop dashboards/reports remain usable without horizontal overflow | Mission 10 Playwright screenshots and viewport assertions; final result below |
+| 10 | Financial, sales, inventory, customer, and regulated commerce metrics remain absent | Report definitions and dashboard adapter use only local administration/content/media/governance records; regulated gates remain fail-closed |
+
+Mission 10 reports are local development intelligence, not financial reporting or legal compliance evidence. Values derive from this machine's SQLite records, which may include synthetic development fixtures. They must not be used as operational or legal determinations.
+
+### Mission 10 verification record
+
+**Final verification (29 November 2026):**
+
+| Check | Command / evidence | Result |
+|---|---|---|
+| TypeScript | `npm run typecheck` | PASS (exit 0) |
+| Lint | `npm run lint` | PASS (exit 0; no warnings) |
+| Unit and SQLite integration tests | `npm test -- --reporter=dot` | PASS: 19 files, 90 tests; includes report contracts, filters, accuracy, scopes, pagination, synthetic-scale fixture, export security/audit, SQLite migration 006, and reporting API authorization/session invalidation |
+| Production build | `$env:NEXT_DIST_DIR='.next-build-m10-final'; npm run build` | PASS (exit 0); 45 App Router routes generated, including reporting API, reports and attention. Used isolated ignored output after the sandboxed output-directory attempt returned `EPERM`. |
+| Focused Mission 10 browser checks | `npx playwright test tests/e2e/mission10-reporting.spec.ts --global-timeout=180000 --workers=1` with installed Chrome and isolated local SQLite | PASS: 3/3 including setup; desktop and mobile dashboard, attention, report filtering, branch dashboard, and mobile overflow. |
+| Branch detail navigation regression | `npx playwright test tests/e2e/management-workflows.spec.ts --grep 'organisation and branch edits persist' --global-timeout=90000 --workers=1` | PASS: 2/2 including setup. Dynamic detail navigation is no longer prefetched on the directory link; existing branch edit and synchronization assertions pass. |
+| Mission 09 reviewer regression | `npx playwright test tests/e2e/mission09-governance.spec.ts --project=desktop-chromium --project=mobile-chromium --global-timeout=180000 --workers=1` | PASS: 3/3 including setup after adding an explicit wait for the async review transition before entering the next decision reason. No permission or outcome assertion was weakened. |
+| Full Playwright regression suite | `npx playwright test --global-timeout=420000 --workers=1` with installed Chrome and isolated local SQLite | PASS: 22/22 across local-auth setup, desktop Chromium, and mobile Chromium (3.6 minutes). Covers existing customer, branch, organization, staff, content/media, governance and responsive journeys plus Mission 10 reporting. |
+| Responsive screenshots | `test-results/mission10-*.png` | Captured and visually reviewed head-office dashboard, attention, report and branch dashboard at desktop and mobile viewports. Mobile Mission 10 test asserts no horizontal overflow. Artifacts are ignored local test output. |
+| Diff whitespace | `git diff --check` | PASS (exit 0; only Git's LF-to-CRLF working-copy notices). |
+
+The first full browser run exposed a real branch-detail navigation issue and two selector mismatches; setting `prefetch={false}` on the dynamic branch-detail links resolved the navigation issue. A legacy Mission 09 browser test also raced its async review action and decision-reason entry; the test now waits for the server-confirmed state transition. The first full run additionally found two test locator wording/strictness issues; those selectors now match the rendered accessible interface. The final full 22-test run passed. This history is retained; no tests were weakened.
+
+**Known browser diagnostics:** System Chrome still reports the injected `style={{caret-color:"transparent"}}` hydration mismatch on form inputs, which is absent from repository markup. It is tracked as HYD-01; the injector has not been conclusively identified. The Next.js illustrative image LCP hint for `/development-fixtures/illustrative-product-02.webp` persists and remains tracked as PERF-01. No speculative workaround was introduced. Framework development indicator polish remains UX-02.
+
 ## Verification record
 
 Run at Mission 02 completion and replace this table with actual results:

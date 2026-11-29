@@ -1,0 +1,56 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import type { BranchDashboardData, DashboardMetric, HeadOfficeDashboardData } from "../domain/models";
+import type { ManagedBranch } from "@/features/management/domain/models";
+
+export function MetricGrid({ metrics }: { metrics: readonly DashboardMetric[] }) {
+  return <div className="intelligence-metrics">{metrics.map(metric => metric.href ? <Link className="intelligence-metric" href={metric.href} key={metric.id}><span>{metric.label}</span><strong>{metric.value}</strong><small>{metric.description}</small></Link> : <div className="intelligence-metric" key={metric.id}><span>{metric.label}</span><strong>{metric.value}</strong><small>{metric.description}</small></div>)}</div>;
+}
+
+export function BranchManagementDashboard({ data, branch, canManageBranch, canReadStaff, canManageStaff, canReadContent, canManageContent, canReadMedia, canManageMedia, canReadCompliance, canReadNotifications }: { data: BranchDashboardData; branch: ManagedBranch; canManageBranch: boolean; canReadStaff: boolean; canManageStaff: boolean; canReadContent: boolean; canManageContent: boolean; canReadMedia: boolean; canManageMedia: boolean; canReadCompliance: boolean; canReadNotifications: boolean }) {
+  const quick = [
+    ...(canManageStaff ? [{ label: "Manage staff", href: `/branch/staff?branchId=${data.branchId}` }] : []),
+    ...(canManageContent ? [{ label: "Add internal record", href: `/branch/records?branchId=${data.branchId}` }] : []),
+    ...(canManageMedia ? [{ label: "Manage media", href: `/branch/media?branchId=${data.branchId}` }] : []),
+    ...(canReadCompliance ? [{ label: "Review compliance status", href: `/branch/compliance?branchId=${data.branchId}` }] : []),
+  ];
+  const metricPermissions: Record<string, boolean> = { staff:canReadStaff, "active-staff":canReadStaff, content:canReadContent, media:canReadMedia, pending:canReadCompliance, changes:canReadCompliance, upcoming:canReadCompliance, unread:canReadNotifications };
+  const metrics = data.metrics.filter(item => metricPermissions[item.id] !== false).map(item => item.id === "profile" && !canManageBranch ? { ...item, href:null } : item);
+  return <>
+    <PageHeading eyebrow="Branch workspace · local preview" title={data.branchName} description="Daily view of records associated with this authorized branch." />
+    <section className="workspace-section" aria-labelledby="branch-profile-heading"><SectionHeading id="branch-profile-heading" title="Branch profile" actionHref={canManageBranch?`/branch/settings?branchId=${data.branchId}`:undefined} actionLabel={canManageBranch?"Edit details":undefined} /><dl className="profile-summary"><div><dt>Administrative status</dt><dd>{branch.administrativeStatus === "active" ? "Active in local workspace" : "Inactive in local workspace"}</dd></div><div><dt>Address</dt><dd>{branch.address || "Not configured"}</dd></div><div><dt>Contact</dt><dd>{branch.contactName || branch.contactEmail || branch.contactPhone || "Not configured"}</dd></div><div><dt>Operating hours</dt><dd>{branch.operatingHours.some(day => day.closed || day.opensAt || day.closesAt) ? "Configured in local record" : "Not configured"}</dd></div></dl></section>
+    <section className="workspace-section" aria-labelledby="branch-daily-heading"><SectionHeading id="branch-daily-heading" title="Branch activity" /><MetricGrid metrics={metrics} /></section>
+    <section className="workspace-section intelligence-columns">{canReadStaff?<div><SectionHeading id="branch-staff-heading" title="Assigned staff" actionHref={`/branch/staff?branchId=${data.branchId}`} actionLabel="Open directory" />{data.staff.length ? <ul className="intelligence-list">{data.staff.map(person => <li key={person.id}><span>{person.name}</span><small>{person.accountStatus}</small></li>)}</ul> : <p className="intelligence-empty">No active staff are assigned to this branch.</p>}</div>:null}<div><SectionHeading id="branch-actions-heading" title="Quick actions" />{quick.length?<div className="intelligence-actions">{quick.map(action => <Link href={action.href} key={action.href}>{action.label} <span aria-hidden="true">→</span></Link>)}</div>:<p className="intelligence-empty">No management actions are available to this account.</p>}</div></section>
+    {data.activity.length||canReadCompliance?<section className="workspace-section" aria-labelledby="branch-activity-heading"><SectionHeading id="branch-activity-heading" title="Recent branch activity" actionHref={`/branch/activity?branchId=${data.branchId}`} actionLabel="View activity" />{data.activity.length ? <ActivityRows rows={data.activity} /> : <p className="intelligence-empty">No branch activity has been recorded yet.</p>}</section>:null}
+    <p className="intelligence-footnote">Administrative branch status is not a legal or compliance determination. Regulated commercial capabilities remain disabled.</p>
+  </>;
+}
+
+export function HeadOfficeExecutiveDashboard({ data, organizationName, organization, canReadOrganization }: { data: HeadOfficeDashboardData; organizationName: string; organization: ReactNode; canReadOrganization: boolean }) {
+  const maxStaff = Math.max(1, ...data.charts.staffByBranch.map(item => item.value));
+  const maxActivity = Math.max(1, ...data.charts.activityByDay.map(item => item.value));
+  return <>
+    <PageHeading eyebrow="Management console · local preview" title="Organisation overview" description={`Live local administration summary for ${organizationName}.`} />
+    <div className="intelligence-generated">Generated <time dateTime={data.generatedAt}>{new Date(data.generatedAt).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short", timeZone:"UTC" })} UTC</time></div>
+    <section className="workspace-section" aria-labelledby="executive-metrics-heading"><SectionHeading id="executive-metrics-heading" title="Management summary" /><MetricGrid metrics={data.metrics} /></section>
+    <section className="workspace-section" aria-labelledby="attention-heading"><SectionHeading id="attention-heading" title="Management attention" actionHref="/head-office/approvals" actionLabel="Open review queue" />{data.attention.length ? <ul className="intelligence-attention">{data.attention.slice(0, 8).map(item => <li key={item.id}><Link href={item.href}><strong>{item.label}</strong><span>{item.detail}</span></Link></li>)}</ul> : <p className="intelligence-empty">No management actions are currently identified from local records.</p>}</section>
+    <section className="workspace-section" aria-labelledby="branch-comparison-heading"><SectionHeading id="branch-comparison-heading" title="Branch comparison" actionHref="/head-office/branches" actionLabel="Open directory" />{data.branches.length ? <div className="intelligence-branch-grid">{data.branches.map(item => <Link className="intelligence-branch" href={`/head-office/branches/${encodeURIComponent(item.id)}`} prefetch={false} key={item.id}><span className="intelligence-branch__title">{item.name}</span><span>{item.administrativeStatus === "active" ? "Administratively active" : "Administratively inactive"}</span><dl><div><dt>Active staff</dt><dd>{item.activeStaff}</dd></div><div><dt>Internal content</dt><dd>{item.content}</dd></div><div><dt>Media</dt><dd>{item.media}</dd></div><div><dt>Pending reviews</dt><dd>{item.pendingReviews}</dd></div></dl></Link>)}</div> : <p className="intelligence-empty">No branch records are configured.</p>}</section>
+    <section className="workspace-section intelligence-chart-grid" aria-label="Organisation visual summaries"><ChartBars title="Active staff by branch" items={data.charts.staffByBranch.map(i => ({ label:i.label, value:i.value, max:maxStaff }))} /><ChartBars title="Administrative activity · seven days" items={data.charts.activityByDay.map(i => ({ label:i.label, value:i.value, max:maxActivity }))} /><ChartBars title="Internal review status" items={data.charts.reviewStatus.map(i => ({ label:i.label, value:i.value, max:Math.max(1,...data.charts.reviewStatus.map(x=>x.value)) }))} /><ChartBars title="Content and media by branch" items={data.charts.contentMediaByBranch.map(i => ({ label:i.label, value:i.content+i.media, max:Math.max(1,...data.charts.contentMediaByBranch.map(x=>x.content+x.media)), suffix:`${i.content} content · ${i.media} media` }))} /><ChartBars title="Upcoming internal dates · 30 days" items={data.charts.deadlines.map(i => ({ label:i.label, value:i.value, max:Math.max(1,...data.charts.deadlines.map(x=>x.value)) }))} /></section>
+    <section className="workspace-section intelligence-columns"><div><SectionHeading id="executive-activity-heading" title="Recent administrative activity" actionHref="/head-office/audit" actionLabel="View audit history" />{data.activity.length ? <ActivityRows rows={data.activity} /> : <p className="intelligence-empty">No administrative activity has been recorded yet.</p>}</div>{canReadOrganization?<div><SectionHeading id="organisation-details-heading" title="Organisation details" actionHref="/head-office/settings" actionLabel="Edit organisation" />{organization}<p className="intelligence-footnote">Internal administration indicators do not mean that the organisation or a branch is legally compliant or authorized to operate.</p></div>:null}</section>
+  </>;
+}
+
+function ActivityRows({ rows }: { rows: HeadOfficeDashboardData["activity"] }) {
+  return <ol className="intelligence-activity">{rows.map(row => <li key={row.id}><span>{row.title}</span><small>{row.detail}{row.branchName !== "Organisation" ? ` · ${row.branchName}` : ""}</small><time dateTime={row.occurredAt}>{new Date(row.occurredAt).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short", timeZone:"UTC" })} UTC</time></li>)}</ol>;
+}
+
+function ChartBars({ title, items }: { title: string; items: readonly { label: string; value: number; max: number; suffix?: string }[] }) {
+  return <section className="intelligence-chart" aria-label={title}><h3>{title}</h3>{items.some(item => item.value > 0) ? <><div className="intelligence-bars" role="img" aria-label={`${title}: ${items.map(item => `${item.label}, ${item.value}`).join("; ")}`}>{items.map((item,index) => <div className="intelligence-bar-row" key={`${item.label}-${index}`}><span>{item.label}</span><div className="intelligence-bar-track"><span style={{ inlineSize: `${Math.max(item.value ? 4 : 0, item.value / item.max * 100)}%` }} /></div><strong>{item.value}</strong></div>)}</div><ul className="visually-hidden">{items.map((item,index) => <li key={`${item.label}-${index}`}>{item.label}: {item.value}{item.suffix ? `, ${item.suffix}` : ""}</li>)}</ul></> : <p className="intelligence-empty">No records for this period.</p>}</section>;
+}
+
+function PageHeading({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
+  return <header className="workspace-page-heading"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{description}</p></header>;
+}
+function SectionHeading({ id, title, actionHref, actionLabel }: { id: string; title: string; actionHref?: string; actionLabel?: string }) {
+  return <div className="workspace-section__heading"><h2 id={id}>{title}</h2>{actionHref && actionLabel ? <Link href={actionHref}>{actionLabel}<span aria-hidden="true">→</span></Link> : null}</div>;
+}
