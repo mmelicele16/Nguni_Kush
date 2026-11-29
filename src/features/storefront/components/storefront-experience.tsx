@@ -2,11 +2,13 @@
 
 import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AccountDialogButton } from "../../../components/account-dialog-button";
 import { AppIcon } from "../../../components/app-icon";
 import { BrandMark } from "../../../components/brand-mark";
 import { StorefrontProductDialog } from "./storefront-product-dialog";
 import type { BranchCatalogue, StorefrontHomeData } from "../domain/models";
+import { useBranchContext } from "../application/branch-context";
 
 interface StorefrontExperienceProps {
   data: StorefrontHomeData;
@@ -14,7 +16,7 @@ interface StorefrontExperienceProps {
 }
 
 export function StorefrontExperience({ data, branchCatalogues }: StorefrontExperienceProps) {
-  const [selectedBranchId, setSelectedBranchId] = useState("");
+  const { selectedBranchId, selectBranch } = useBranchContext(data.branches);
   const [selectedCategoryId, setSelectedCategoryId] = useState("all");
   const [activeProductId, setActiveProductId] = useState<string | null>(null);
   const branchDialog = useRef<HTMLDialogElement>(null);
@@ -41,7 +43,7 @@ export function StorefrontExperience({ data, branchCatalogues }: StorefrontExper
   }
 
   function chooseBranch(branchId: string) {
-    setSelectedBranchId(branchId);
+    selectBranch(branchId);
     closeBranchPicker();
   }
 
@@ -113,7 +115,7 @@ export function StorefrontExperience({ data, branchCatalogues }: StorefrontExper
           <p className="sr-only" role="status" aria-live="polite">{visibleProducts.length === 0 ? "No illustrative studies in this category." : `Showing ${visibleProducts.length} illustrative studies.`}</p>
           {visibleProducts.length ? <div className="product-grid">{visibleProducts.map((product, index) => <article className="product-card" key={product.id}>
             <button className="product-card__open" type="button" onClick={() => setActiveProductId(product.id)} aria-haspopup="dialog" aria-label={`View design study ${product.name}`}>
-              <span className="product-card__art"><Image className="product-card__image" src={product.image.src} alt={product.image.alt} fill sizes="(max-width: 700px) 84vw, (max-width: 1100px) 45vw, 29vw" /><span className="product-card__art-label">{product.image.disclosure}</span><span className="product-card__index">0{index + 1}</span></span>
+              <span className="product-card__art"><Image className="product-card__image" src={product.image.src} alt={product.image.alt} fill loading="lazy" sizes="(max-width: 700px) 84vw, (max-width: 1100px) 45vw, 29vw" /><span className="product-card__art-label">{product.image.disclosure}</span><span className="product-card__index">0{index + 1}</span></span>
               <span className="product-card__content"><span className="product-card__category">{product.categoryLabel} · design study</span><span className="product-card__title">{product.name}</span><span className="product-card__description">{product.description}</span><span className="product-card__detail-link">View visual reference <AppIcon name="arrow" /></span></span>
             </button>
           </article>)}</div> : <div className="customer-empty-state" role="status"><div><h4>No studies in this category</h4><p>Choose another category to see the local design references.</p></div></div>}
@@ -122,7 +124,7 @@ export function StorefrontExperience({ data, branchCatalogues }: StorefrontExper
         <section className="customer-boundary" aria-labelledby="notice-heading"><span className="customer-boundary__icon"><AppIcon name="shield" /></span><div><p className="eyebrow">Local preview boundary</p><h2 id="notice-heading">This experience is not operational.</h2><p>There are no purchases, payments, order acceptance, delivery, collection or commercial advertising. Regulated capabilities remain disabled.</p></div><span className="customer-boundary__tag">Preview only</span></section>
       </main>
 
-      <footer className="customer-footer"><BrandMark className="site-wordmark site-wordmark--footer" href="#top" /><p>Local development preview · placeholder branch context · concept images unverified</p></footer>
+      <footer className="customer-footer"><div><BrandMark className="site-wordmark site-wordmark--footer" href="#top" /><p>Local development preview · placeholder branch context · concept images unverified</p></div><nav className="customer-footer__links" aria-label="Information"><Link href="/about">About</Link><Link href="/branches">Branches</Link><Link href="/contact">Contact</Link><Link href="/faq">FAQ</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/accessibility">Accessibility</Link></nav></footer>
 
       <nav className="customer-mobile-tabs" aria-label="Customer shortcuts">
         <a href="#discover" aria-current="page"><AppIcon name="home" /><span>Explore</span></a>

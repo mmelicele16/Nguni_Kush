@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { secureMutationHeaders } from "./helpers";
 
-test("organisation and branch edits persist and stay in sync across workspaces", async ({ page }, testInfo) => {
+test("organisation and branch edits persist while customer branch labels stay within public fixtures", async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   const workspaceSuffix = testInfo.project.name === "mobile-chromium" ? "mobile" : "desktop";
   const organizationNameValue = `Nguni_Kush ${workspaceSuffix} local preview`;
@@ -33,10 +33,13 @@ test("organisation and branch edits persist and stay in sync across workspaces",
   await page.goto("/");
   await page.getByRole("button", { name: "Choose a preview branch" }).click();
   const branchSheet = page.getByRole("dialog", { name: "Choose a branch" });
-  await expect(branchSheet.getByRole("button", { name: new RegExp(updatedBranchName) })).toHaveCount(1);
+  // Branch administration has no public-display authorization field, so
+  // internal edits must not be projected into the customer directory.
+  await expect(branchSheet.getByRole("button", { name: /Branch 04 · placeholder/ })).toHaveCount(1);
+  await expect(branchSheet.getByRole("button", { name: new RegExp(updatedBranchName) })).toHaveCount(0);
   await expect(page.getByText("Example address entered by the developer")).toHaveCount(0);
-  await branchSheet.getByRole("button", { name: new RegExp(updatedBranchName) }).click();
-  await expect(page.locator(".customer-branch-section")).toContainText(`${updatedBranchName}`);
+  await branchSheet.getByRole("button", { name: /Branch 04 · placeholder/ }).click();
+  await expect(page.locator(".customer-branch-section")).toContainText("Branch 04 · placeholder");
 
   await page.goto("/head-office/audit");
   await expect(page.getByText("Organisation updated")).toBeVisible();

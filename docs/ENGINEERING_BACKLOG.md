@@ -1,24 +1,25 @@
 # Engineering backlog
 
-This is the project backlog for engineering quality follow-ups that do not block the approved local development direction. Items below are known and unverified/open; do not describe them as completed. Resolve them in a scoped task and update this record with evidence.
+This is the project backlog for engineering quality follow-ups that do not block the approved local development direction. Items in Open are known and unverified; do not describe them as completed. Resolved investigations remain recorded below with evidence.
 
 ## Open items
 
 ### UX-01 — Accessibility review of redesigned workspaces
 
-- **Status:** Open; not yet audited.
+- **Status:** Open; Mission 13 verified representative customer keyboard navigation, focus visibility, responsive reflow, and reduced-motion styling. Full assistive-technology and workspace-wide audit remains outstanding.
 - **Scope:** Customer, branch, and head-office surfaces; focus order and return behavior for native dialogs/drawers; keyboard-only completion of navigation and forms; screen-reader labels/announcements; contrast; text resizing and 200% zoom; reduced motion; narrow viewports; and RTL behavior if/when a supported RTL language is selected.
 - **Acceptance:** Document the tools and browser/device used; check representative critical paths in each workspace; fix verified defects; add regression tests for behavioral issues; and record any remaining limitation. Do not claim WCAG conformance without a defined audit scope and evidence.
 
 ### PERF-01 — Illustrative storefront image loading and LCP hint
 
-- **Status:** Open; Next.js development browser output reports an LCP hint for `/development-fixtures/illustrative-product-02.webp`, a path reused in the storefront.
+- **Status:** Open; Mission 13A sets the repeated below-fold product-card image usage to lazy while keeping the hero eager. The Next.js browser LCP hint for `/development-fixtures/illustrative-product-02.webp` still appears in final browser runs, so the underlying hint is unresolved.
+- **Mission 13A evidence:** Full 34-test system-Chrome Playwright run repeatedly emitted the hint. The repeated lazy card use alone did not suppress it. Existing asset sizes were inspected (approximately 76.5–202.9 KB across five WebPs); no claim about measured real-user LCP is made.
 - **Scope:** Review which image is actually above the fold, its rendered dimensions and responsive behavior, priority/eager loading versus lazy loading for below-fold copies, and delivered file size. Avoid eagerly loading every use of the same asset.
 - **Acceptance:** Confirm the rendered LCP element at representative mobile and desktop sizes; set an appropriate loading strategy per use; inspect browser output and production behavior; retain clear illustrative-content labeling. Revisit sizing/compression when approved product photography is supplied.
 
 ### UX-02 — Development indicators and screenshot polish
 
-- **Status:** Open; the framework's development indicator and app local-preview affordances remain visible. Mission 08 full-page browser captures also place fixed workspace navigation over the expanded screenshot content, so those images are not equivalent to a normal viewport capture.
+- **Status:** Open; the framework's development indicator and app local-preview affordances remain visible. Final mobile screenshots show the Next.js development indicator obscuring the Explore tab icon. The full-page capture also extends the viewport and overlays fixed navigation by capture design, but the separate in-viewport footer clearance and link-click assertions passed at 360, 390, and 430 CSS px.
 - **Scope:** Distinguish Next.js tooling from application UI. Keep any required local-only indicator accurate and discreet; ensure development workspace switching is unmistakably a preview convenience and not sign-in or authorization. Determine whether screenshot/review runs should suppress framework tooling using a supported local-only mechanism.
 - **Acceptance:** Review customer, branch, and head-office screenshots at mobile and desktop widths; confirm no indicator obscures app controls or essential content; preserve clear disclosure that data is local development data and workspace switching grants no permissions. Do not remove necessary development disclosure or alter production configuration as part of visual polish.
 
@@ -45,6 +46,14 @@ This is the project backlog for engineering quality follow-ups that do not block
 - **Status:** Open; Visual Studio currently serves existing protected asset bytes to grid thumbnails and previews, without a thumbnail derivative or image CDN.
 - **Scope:** Measure image decoding, memory and transfer volume for a large library of maximum-size local assets. Consider local-generated thumbnails or responsive private variants, while preserving source bytes, media authorization and cache privacy. Review canvas memory behavior on low-memory mobile devices.
 - **Acceptance:** Capture measured transfer/decode behavior for representative files and viewports; size previews without exposing storage keys or public URLs; verify authorization and original-file integrity after any derivative/thumbnail work.
+
+## Resolved investigations
+
+### BUILD-01 — Windows Next.js static-generation EPERM
+
+- **Status:** Resolved as an execution-environment issue; no application build workaround was required.
+- **Evidence (29 November 2026):** Three builds using restricted sandbox writes failed with `EPERM` creating generated `.segments` paths that varied by route and output directory. The same source completed two optimized builds, each generating all 58 static pages, when run with local workspace write access outside that restriction. The first pass also completed a production smoke test; public routes returned 200 and development-only mutation/API paths returned 404. This distinguishes a sandbox filesystem boundary from application build failure; it does not change normal file permissions or install infrastructure.
+- **Operational note:** For this restricted executor, run build with approved local workspace write access and a distinct `NEXT_DIST_DIR`; remove only generated `tsconfig.json` includes afterward. `tsconfig.json` was restored and has no content diff at closure.
 
 ## Workflow
 

@@ -420,6 +420,55 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .workspace-table { min-width: 34rem; }
   .workspace-mobile-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
+
+/* Mission 13 customer information routes share the provisional storefront system. */
+.customer-footer > div { display: grid; gap: .4rem; }
+.customer-footer__links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem .9rem; }
+.customer-footer__links a, .public-info-footer a { color: #485744; font-size: .72rem; text-decoration-thickness: .08em; text-underline-offset: .18em; }
+.public-info-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+.public-info-header { display: flex; min-height: 5rem; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--color-line); }
+.public-info-header nav, .public-info-footer { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.2rem; }
+.public-info-header nav a, .public-info-home { color: #485744; font-size: .78rem; font-weight: 650; text-decoration: none; }
+.public-info-home { padding: .55rem .75rem; border: 1px solid var(--color-line); border-radius: .55rem; }
+.public-info-main { width: min(100%, 54rem); flex: 1; margin-inline: auto; padding-block: clamp(2rem, 7vw, 5rem); }
+.public-info-main > h1 { max-width: 16ch; margin: .2rem 0 1.4rem; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.04; }
+.public-info-content { color: var(--color-ink-soft); }
+.public-info-lead { max-width: 48rem; margin-block: 0 1rem; }
+.public-info-disclosure { margin-top: 2.5rem; padding-top: .9rem; border-top: 1px solid var(--color-line); color: var(--color-ink-muted); font-size: .75rem; }
+.public-pending { padding: 1.1rem; border: 1px solid var(--color-line); border-radius: .85rem; background: var(--color-surface); }
+.public-pending h2, .public-faq h2 { margin: .15rem 0 .35rem; color: var(--color-ink); font-size: 1rem; }
+.public-pending p, .public-faq p { margin: .25rem 0; font-size: .88rem; }
+.public-faq { display: grid; gap: .75rem; }
+.public-faq section { padding: .9rem 0; border-bottom: 1px solid var(--color-line); }
+.public-faq a { color: var(--color-forest); }
+.public-branch-list { display: grid; gap: .55rem; margin: 1rem 0; padding: 0; list-style: none; }
+.public-branch-list li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .8rem; border: 1px solid var(--color-line); border-radius: .75rem; background: var(--color-surface); }
+.public-branch-list__number { display: grid; width: 2.25rem; aspect-ratio: 1; place-items: center; border-radius: .6rem; background: #e9ece3; color: var(--color-forest); font-size: .72rem; font-weight: 700; }
+.public-branch-list h2 { margin: 0; color: var(--color-ink); font-size: .9rem; }
+.public-branch-list p { margin: .15rem 0 0; color: var(--color-ink-muted); font-size: .72rem; }
+.public-branch-list a { color: var(--color-forest); font-size: .75rem; font-weight: 700; text-underline-offset: .2em; }
+.public-info-footer { justify-content: center; padding-block: 1rem; border-top: 1px solid var(--color-line); }
+@media (max-width: 47rem) { .public-info-shell { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); } }
+@media (max-width: 47rem) {
+  .customer-footer__links { justify-content: flex-start; }
+  .public-info-header { min-height: 4rem; }
+  .public-info-header nav { display: none; }
+  .public-info-main { padding-block: 1.75rem 2rem; }
+  .public-branch-list li { grid-template-columns: 2.25rem minmax(0, 1fr); }
+  .public-branch-list a { grid-column: 2; }
+  .branch-sheet { inset: auto 0 0; top: auto; }
+}
+@media (min-width: 48rem) {
+  .branch-sheet { inset: 50% auto auto 50%; width: min(34rem, calc(100vw - 3rem)); max-height: min(82dvh, 48rem); transform: translate(-50%, -50%); border: 1px solid #e0e3db; border-radius: 1rem; padding: 1.1rem 1.2rem 1.2rem; box-shadow: 0 20px 70px rgb(19 36 26 / 25%); }
+  .branch-sheet__handle { display: none; }
+}
+@media (max-width: 47rem) {
+  .customer-hero__copy h1 { font-size: clamp(2.2rem, 9vw, 3.25rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
 @media (max-width: 23rem) {
   .customer-header__inner { gap: .2rem; }
   .customer-header__inner .site-wordmark { width: 4.8rem; }

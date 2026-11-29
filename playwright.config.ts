@@ -12,6 +12,7 @@ const baseURL = `http://127.0.0.1:${e2ePort}`;
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  outputDir: process.env.PLAYWRIGHT_OUTPUT_DIR ?? "test-results",
   workers: 1,
   timeout: 30_000,
   globalTimeout: 180_000,
@@ -31,12 +32,14 @@ export default defineConfig({
       dependencies: ["local-auth-setup"],
       use: { ...devices["Desktop Chrome"], storageState: ".local/e2e-auth-state.json" },
     },
-    { name: "mobile-chromium", testMatch: ["branch-selection.spec.ts", "mission08-staff.spec.ts", "mission09-governance.spec.ts", "mission10-reporting.spec.ts", "mission11-product-information.spec.ts", "mission12-visual-studio.spec.ts"], dependencies: ["local-auth-setup"], use: { ...devices["Pixel 7"], storageState: ".local/e2e-auth-state.json" } },
+    { name: "mobile-chromium", testMatch: ["branch-selection.spec.ts", "mission13-customer-experience.spec.ts", "mission08-staff.spec.ts", "mission09-governance.spec.ts", "mission10-reporting.spec.ts", "mission11-product-information.spec.ts", "mission12-visual-studio.spec.ts"], dependencies: ["local-auth-setup"], use: { ...devices["Pixel 7"], storageState: ".local/e2e-auth-state.json" } },
   ],
   webServer: {
     command: `node scripts/start-e2e-server.mjs --hostname 127.0.0.1 --port ${e2ePort}`,
     url: baseURL,
-    reuseExistingServer: false,
+    // Reuse is opt-in so a verification run can target a separately started,
+    // explicitly isolated local server without ever trusting an unknown one.
+    reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === "1",
     timeout: 45_000,
   },
 });

@@ -382,3 +382,38 @@ The original brief contains 22 individually numbered acceptance criteria. The ea
 | 22 | Regulated commercial gates remain disabled | Regulated capability helper has no runtime override and always returns false | Existing compliance unit/API tests iterate all registered gates and assert false — PASS |
 
 **Closure verification:** targeted tests added for restart persistence, dimension/configured-pixel limits, cross-branch file scope, permission revocation, anonymous access and production-mode media retrieval passed (4 files, 10 tests). TypeScript passed. The prior Mission 12 full Playwright suite passed 26/26; production build passed; lint passed before these test-only additions. Git staging/commit validation is recorded in the Mission 12 local checkpoint report when performed.
+
+## Mission 13 — Customer experience and presentation readiness
+
+The original brief's 22 criteria are retained individually below and mapped to the implementation and current verification. Native browser UI zoom was not controlled by the available runner, so criterion 17 remains **NOT VERIFIED**; responsive reflow and a CSS zoom proxy do not substitute for browser-native zoom.
+
+| # | Acceptance criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | Customer home experience renders correctly | PASS | Desktop/mobile screenshots and customer experience Playwright assertions |
+| 2 | Customer navigation works | PASS | Playwright follows home navigation and public information links |
+| 3 | Mobile navigation works without overlap | PASS | Deterministic Playwright clearance and click assertions pass on home and About at 360×640, 390×844, and 430×900; full-page screenshots themselves expand the viewport and therefore overlay fixed navigation by capture design |
+| 4 | Desktop navigation works | PASS | Playwright navigation across public pages and branch directory/detail |
+| 5 | Branch selection works | PASS | Deterministic picker test selects a placeholder and verifies selected UI state |
+| 6 | Selected branch context persists | PASS | Local-storage browser reload test and component regression; only known fixture identifiers are accepted |
+| 7 | Branch information displays only permitted information | PASS | Public branch route reads generic fixture projection; internal branch records are not projected; route exposure test |
+| 8 | Missing branch information is handled accurately | PASS | Branch directory/detail label information unconfigured and do not invent address/hours/contact |
+| 9 | Corporate information pages are accessible | PASS | About, branches, contact, privacy, terms, accessibility and FAQ routes render and navigate in browser checks |
+| 10 | Unapproved legal content is not represented as final | PASS | Legal/info pages explicitly remain unpublished pending approved client copy |
+| 11 | Public routes do not expose internal records | PASS | Anonymous route checks plus management workflow assertion that edits do not leak to storefront absent explicit display authorization |
+| 12 | Protected media remains inaccessible to unauthorized users | PASS | Browser clears cookies and verifies anonymous protected media/API denial |
+| 13 | Loading, empty and error states work | PASS | Existing app loading/error boundaries and customer empty/unconfigured catalogue states verified in source/browser review |
+| 14 | Keyboard navigation works | PASS | Playwright verifies skip link, keyboard-operated native branch dialog, Escape and focus restoration |
+| 15 | Focus indicators are visible | PASS | Shared `:focus-visible` rule retained; keyboard focus screenshot and visible outline reviewed |
+| 16 | Responsive layouts work at specified widths | PASS | Desktop/mobile Chromium checks at 360, 390, 430, 768, 1024, 1440 and 1920 CSS px assert no horizontal overflow |
+| 17 | Browser zoom does not make critical controls unusable | NOT VERIFIED | Native browser zoom could not be operated: the provided Windows computer-use runtime failed initialization twice (`failed to write kernel assets`, OS error 3). A 200% CSS `zoom` proxy and narrow CSS viewport check ran, but they are not equivalent evidence. Manual check: in Chrome open `/`, `/branches`, and a management form; press Ctrl+0, Ctrl++ twice (200%), then complete branch selection and keyboard navigation, inspect form controls and tables at phone/desktop widths, and confirm no clipped controls or horizontal page overflow. Record browser/version and screenshots before marking PASS. |
+| 18 | Customer-facing performance defects are addressed or documented | PASS (documented) | `docs/ENGINEERING_BACKLOG.md` records the reproduced LCP hint and unresolved hydration injection with supporting observations; no unverified workaround applied |
+| 19 | Existing management workspaces remain functional | PASS | Full desktop/mobile Playwright regression: 34 passed, 0 failed |
+| 20 | Demonstration walkthrough works using authorized local accounts | PASS | `docs/MISSION_13_DEMONSTRATION.md` describes local account/bootstrap path; suite setup uses authorized local identity and no default credentials |
+| 21 | Development endpoints remain unavailable in production mode | PASS | Full Playwright regression retains production-mode API/media restrictions |
+| 22 | All regulated commercial capability gates remain disabled | PASS | Full Playwright regression and existing fail-closed capability tests; no commercial workflow added |
+
+### Mission 13 verification record
+
+**Verification record (29 November 2026, Mission 13A closure):** `npm run typecheck` passed; `npm run lint` passed after excluding isolated generated Next output directories; `npm test -- --reporter=dot` passed (24 files, 119 tests); the final full `npm run test:e2e -- --global-timeout=600000 --timeout=120000 --reporter=list` passed (34 passed, 0 failed, 9.9 minutes) with installed system Chrome. A first run with Playwright-managed Chromium failed before tests because its executable was not installed; no browser download was performed. The final suite includes the deterministic mobile footer clearance and link-click assertion at 360, 390 and 430 CSS px and passed. Two clean optimized production builds in distinct fresh directories each generated all 58 static pages successfully. Earlier sandboxed builds failed with EPERM at varying generated segment paths, while clean elevated local builds passed twice; evidence points to execution sandbox write restrictions rather than an application defect. Production smoke on the first successful build returned 200 for `/`, `/about`, `/branches`, and a placeholder branch detail; development-only management, media, governance, and reporting API routes returned 404 in production. `tsconfig.json` was restored after Next.js added generated output type paths. `git diff --check` passed after reconciliation. Native 200% browser zoom remains NOT VERIFIED; see criterion 17 manual steps. No external service was used.
+
+The final suite preserved 24 screenshots with traces and report data under ignored `.local/mission13a-full-chrome-artifacts-20261129/`, including storefront desktop/mobile, branch picker, branch directory/detail, public information pages, and mobile navigation. Representative captures were visually reviewed. The mobile full-page capture expands the page canvas and shows the fixed navigation overlaying content at the screenshot's bottom; this is a capture artifact and the in-viewport footer clearance/click check passes. The Next.js development indicator is visible over the mobile Explore tab in the screenshot and remains tracked as UX-02. Public corporate/legal content remains unpublished pending client approval; this does not authorize internal data exposure or commercial workflow activation.
