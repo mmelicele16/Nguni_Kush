@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { secureMutationHeaders } from "./helpers";
+import { createInternalReviewer, openReviewerSession, secureMutationHeaders } from "./helpers";
 import { deflateSync } from "node:zlib";
 
 function onePixelPng(): Buffer {
@@ -17,7 +17,7 @@ function onePixelPng(): Buffer {
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]), chunk("IHDR", header), chunk("IDAT", deflateSync(Buffer.from([0, 229, 223, 205, 255]))), chunk("IEND", Buffer.alloc(0))]);
 }
 
-test("internal drafts, media upload, review and Visual Studio stay local and private", async ({ page }, testInfo) => {
+test("internal drafts, media upload, review and Visual Studio stay local and private", async ({ page, browser }, testInfo) => {
   test.setTimeout(60_000);
   await page.goto("/head-office/content");
   await expect(page.getByRole("heading", { name: "Internal content" })).toBeVisible();
@@ -48,14 +48,14 @@ test("internal drafts, media upload, review and Visual Studio stay local and pri
   await expect(page.locator(".media-grid--list")).toBeVisible();
   await page.getByRole("button", { name: "Grid" }).click();
   await uploadForm.getByRole("button", { name: "Save internal image" }).click();
-  await expect(page.getByRole("status")).toContainText("saved to local development storage");
+  await expect(page.locator(".content-workspace__feedback--success")).toContainText("saved to local development storage");
   await expect(page.getByText("Original filename").locator(".." )).toContainText("development-pixel.png");
-  page.once("dialog", (dialog) => dialog.accept("Internal source review only"));
-  const reviewResponse = page.waitForResponse((response) => response.url().endsWith("/review") && response.request().method() === "POST", { timeout: 15_000 });
-  await page.getByRole("button", { name: "Approved for internal use" }).click();
-  const reviewResult = await reviewResponse;
-  expect(reviewResult.ok(), `Internal review API returned ${reviewResult.status()}: ${await reviewResult.text()}`).toBeTruthy();
-  await expect(page.getByRole("status")).toContainText("not public or commercial approval", { timeout: 10_000 });
+  const credentials=await createInternalReviewer(page,testInfo.project.name);const mediaTile=page.locator(".media-tile").filter({hasText:`Local image ${testInfo.project.name}`});await mediaTile.click();
+  const assign=await page.request.post(`/api/dev/management/media/${(await page.request.get("/api/dev/management/media").then(r=>r.json()) as {media:Array<{id:string;title:string}>}).media.find(m=>m.title===`Local image ${testInfo.project.name}`)!.id}/review`,{headers:{...(await secureMutationHeaders(page)),"content-type":"application/json"},data:{action:"assign",reviewerId:(await page.request.get("/api/dev/management/media").then(r=>r.json()) as {reviewers:Array<{id:string;displayName:string}>}).reviewers.find(r=>r.displayName.startsWith("Synthetic reviewer"))!.id}});expect(assign.ok(),await assign.text()).toBeTruthy();
+  const mediaId=(await page.request.get("/api/dev/management/media").then(r=>r.json()) as {media:Array<{id:string;title:string}>}).media.find(m=>m.title===`Local image ${testInfo.project.name}`)!.id;
+  const submit=await page.request.post(`/api/dev/management/media/${mediaId}/review`,{headers:{...(await secureMutationHeaders(page)),"content-type":"application/json"},data:{action:"submit"}});expect(submit.ok(),await submit.text()).toBeTruthy();
+  const reviewer=await openReviewerSession(browser,new URL(page.url()).origin,credentials);const result=await reviewer.page.request.post(`/api/dev/management/media/${mediaId}/review`,{headers:{...(await secureMutationHeaders(reviewer.page)),"content-type":"application/json"},data:{action:"approved_internal",note:"Internal source review only"}});expect(result.ok(),await result.text()).toBeTruthy();await reviewer.context.close();
+  await page.reload();await page.locator(".media-tile").filter({hasText:`Local image ${testInfo.project.name}`}).click();await expect(page.locator(".media-detail")).toContainText("Approved for internal use");
   await page.getByRole("button", { name: "Archive" }).click();
   await expect(page.getByRole("heading", { name: "Select an image" })).toBeVisible();
   await page.getByLabel("Include archived").check();
@@ -73,7 +73,7 @@ test("internal drafts, media upload, review and Visual Studio stay local and pri
   await studioUpload.getByLabel("New version / replacement candidate source (optional)").selectOption({ label: `Local image ${testInfo.project.name} · development-pixel.png` });
   await studioUpload.locator('input[type="file"]').setInputFiles({ name: "derived-pixel.png", mimeType: "image/png", buffer: onePixelPng() });
   await studioUpload.getByRole("button", { name: "Save internal image" }).click();
-  await expect(page.getByRole("status")).toContainText("saved to local development storage");
+  await expect(page.locator(".content-workspace__feedback--success")).toContainText("saved to local development storage");
   await expect(page.locator(".visual-studio-compare figure")).toHaveCount(2);
   await expect(page.getByText("No AI image service is connected.")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });

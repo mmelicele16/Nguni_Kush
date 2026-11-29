@@ -34,6 +34,18 @@ This is the project backlog for engineering quality follow-ups that do not block
 - **Evidence:** Mission 09A produces a valid synthetic one-page PDF; the protected route returns `application/pdf`, inline disposition, and `nosniff`, and the browser test verifies the preview iframe is present on desktop and mobile. Headless Chrome's captured iframe surface did not paint readable PDF content. The secure download fallback works. Image previews render in the same dialog.
 - **Acceptance:** Test the preview in a regular supported browser and at mobile/desktop widths; verify visible content, loading/error behavior, access denial, and keyboard navigation. If the browser viewer limitation persists, provide an accessible replacement preview or make the fallback explicit without relaxing file authorization.
 
+### UX-03 — Audit Visual Studio editor accessibility and mobile interaction
+
+- **Status:** Open; Mission 12 includes labeled native controls, a named canvas preview, keyboard-operable buttons, and responsive controls, but this is not a full accessibility audit.
+- **Scope:** Test keyboard-only operation and screen-reader announcements for the canvas preview, crop/adjustment controls, collection forms, asset review decisions, unsaved-edit confirmation, comparison labels, and version selection. Review control ordering and touch target size at narrow widths and 200% zoom. The canvas does not provide direct manipulation or pinch zoom; numeric crop/resize controls are the current fallback.
+- **Acceptance:** Complete representative desktop and mobile screen-reader/keyboard flows, record browser and assistive technology, address verified defects, and avoid claiming conformance without a defined audit.
+
+### PERF-02 — Provide appropriately sized protected media previews
+
+- **Status:** Open; Visual Studio currently serves existing protected asset bytes to grid thumbnails and previews, without a thumbnail derivative or image CDN.
+- **Scope:** Measure image decoding, memory and transfer volume for a large library of maximum-size local assets. Consider local-generated thumbnails or responsive private variants, while preserving source bytes, media authorization and cache privacy. Review canvas memory behavior on low-memory mobile devices.
+- **Acceptance:** Capture measured transfer/decode behavior for representative files and viewports; size previews without exposing storage keys or public URLs; verify authorization and original-file integrity after any derivative/thumbnail work.
+
 ## Workflow
 
 - New engineering follow-ups should have an identifier, state, scope, and observable acceptance condition.

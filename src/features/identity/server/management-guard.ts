@@ -11,6 +11,7 @@ async function getBranchScope(path: string, request: Request): Promise<string | 
   if (resource === "activity") return new URL(request.url).searchParams.get("branchId");
     if (resource === "content" && parts[managementIndex + 2] === "categories") return null;
   if (resource === "content" || resource === "media") {
+    if (resource === "media" && ["collections","quality"].includes(parts[managementIndex + 2] ?? "")) return null;
     const queryBranch = new URL(request.url).searchParams.get("branchId"); if (queryBranch) return queryBranch;
     if (resource === "content" && parts[managementIndex + 2] && parts[managementIndex + 2] !== "categories") {
       const row = db.prepare("SELECT branch_id FROM internal_content_records WHERE id=?").get(parts[managementIndex + 2]) as {branch_id:string|null}|undefined; return row?.branch_id ?? null;
@@ -51,6 +52,7 @@ export async function authorizeManagementApi(request: Request): Promise<Response
   if (!permission) return Response.json({ message: "This operation is not available." }, { status: 404 });
   if (!(["GET", "HEAD", "OPTIONS"].includes(request.method)) && !validateCsrf(request)) return Response.json({ message: "The local security token is missing or invalid. Refresh and retry." }, { status: 403 });
   const path=new URL(request.url).pathname; const categoryScope=path.includes("/content/categories");
+  const organizationMediaConfig=path.includes("/media/collections")||path.includes("/media/quality");
   const currentBranchId = await getBranchScope(path, request);
   let access = await isAuthenticatedAndAllowed(request, permission, currentBranchId, !categoryScope);
   if(access.response)return access.response;
@@ -62,6 +64,7 @@ export async function authorizeManagementApi(request: Request): Promise<Response
     } catch { /* Payload validation remains the route's responsibility. */ }
   }
   if(path.endsWith("/organization")&&!hasHeadOfficeScope(access.principal!))return Response.json({message:"Head-office scope is required."},{status:403});
+  if(organizationMediaConfig&&!hasHeadOfficeScope(access.principal!))return Response.json({message:"Head-office scope is required to manage shared media collections and quality rules."},{status:403});
   if(categoryScope&&request.method!=="GET"&&!hasHeadOfficeScope(access.principal!))return Response.json({message:"Head-office scope is required to manage shared categories."},{status:403});
   return null;
 }

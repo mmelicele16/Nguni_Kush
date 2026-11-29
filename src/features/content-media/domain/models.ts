@@ -101,12 +101,22 @@ export interface ManagedMedia {
   readonly reviewNote: string;
   readonly reviewer: string;
   readonly sourceMediaId: string | null;
+  readonly versionNumber?: number;
   readonly sourceMediaTitle: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly archivedAt: string | null;
   readonly statusBeforeArchive: Exclude<MediaReviewStatus, "archived"> | null;
   readonly revisions: readonly MediaRevision[];
+  readonly contentSha256?: string;
+  readonly hasTransparency?: boolean;
+  readonly transformationMetadata?: Readonly<Record<string, unknown>> | null;
+  readonly duplicateCount?: number;
+  readonly collectionIds?: readonly string[];
+  readonly assignedReviewerIdentityId?:string|null;
+  readonly submittedByIdentityId?:string|null;
+  readonly reviewEvents?:readonly MediaReviewEvent[];
+  readonly usageReferences?:readonly {type:"product-information"|"internal-content";id:string;title:string}[];
 }
 
 export interface MediaMetadataInput {
@@ -129,6 +139,9 @@ export interface MediaUploadInput extends MediaMetadataInput {
   readonly width: number;
   readonly height: number;
   readonly storageKey: string;
+  readonly contentSha256?: string;
+  readonly hasTransparency?: boolean;
+  readonly transformationMetadata?: Readonly<Record<string, unknown>> | null;
 }
 
 export interface MediaReviewInput {
@@ -143,7 +156,18 @@ export interface MediaQuery {
   readonly provenance?: MediaProvenance;
   readonly reviewStatus?: MediaReviewStatus;
   readonly includeArchived?: boolean;
+  readonly collectionId?: string;
 }
+
+export interface MediaCollection {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly archived: boolean;
+  readonly assetCount: number;
+}
+export interface MediaQualitySettings { readonly maxFileBytes:number; readonly maxWidth:number; readonly maxHeight:number; readonly maxPixels:number; readonly requiredMetadata:readonly ("title"|"description"|"altText"|"sourceInformation"|"ownershipInformation")[]; }
+export interface MediaReviewEvent { readonly action:string; readonly fromStatus:MediaReviewStatus; readonly toStatus:MediaReviewStatus; readonly reviewerIdentityId:string|null; readonly note:string; readonly actorIdentityId:string|null; readonly occurredAt:string; }
 
 export interface ContentMediaDataSource {
   listCategories(includeArchived?: boolean): Promise<readonly ContentCategory[]>;
@@ -161,4 +185,14 @@ export interface ContentMediaDataSource {
   updateMedia(id: string, input: MediaMetadataInput, actor?: string): Promise<ManagedMedia | null>;
   reviewMedia(id: string, input: MediaReviewInput, actor?: string): Promise<ManagedMedia | null>;
   setMediaArchived(id: string, archived: boolean, actor?: string): Promise<ManagedMedia | null>;
+  listCollections(includeArchived?: boolean): Promise<readonly MediaCollection[]>;
+  saveCollection(input: { readonly id?: string; readonly name: string; readonly description: string }, actor?: string): Promise<MediaCollection>;
+  setCollectionArchived(id: string, archived: boolean, actor?: string): Promise<MediaCollection | null>;
+  setMediaCollections(mediaId: string, collectionIds: readonly string[], actor?: string): Promise<ManagedMedia | null>;
+  getQualitySettings():Promise<MediaQualitySettings>;
+  saveQualitySettings(settings:MediaQualitySettings,actor?:string):Promise<MediaQualitySettings>;
+  listMediaReviewers():Promise<readonly {id:string;displayName:string}[]>;
+  assignMediaReviewer(id:string,reviewerId:string,actorId:string,actorLabel:string):Promise<ManagedMedia|null>;
+  submitMediaForReview(id:string,actorId:string,actorLabel:string):Promise<ManagedMedia|null>;
+  decideMediaReview(id:string,action:"changes_requested"|"approved_internal"|"rejected",note:string,actorId:string,actorLabel:string):Promise<ManagedMedia|null>;
 }

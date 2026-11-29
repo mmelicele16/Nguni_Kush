@@ -31,7 +31,7 @@ export default defineConfig({
       dependencies: ["local-auth-setup"],
       use: { ...devices["Desktop Chrome"], storageState: ".local/e2e-auth-state.json" },
     },
-    { name: "mobile-chromium", testMatch: ["branch-selection.spec.ts", "mission08-staff.spec.ts", "mission09-governance.spec.ts", "mission10-reporting.spec.ts", "mission11-product-information.spec.ts"], dependencies: ["local-auth-setup"], use: { ...devices["Pixel 7"], storageState: ".local/e2e-auth-state.json" } },
+    { name: "mobile-chromium", testMatch: ["branch-selection.spec.ts", "mission08-staff.spec.ts", "mission09-governance.spec.ts", "mission10-reporting.spec.ts", "mission11-product-information.spec.ts", "mission12-visual-studio.spec.ts"], dependencies: ["local-auth-setup"], use: { ...devices["Pixel 7"], storageState: ".local/e2e-auth-state.json" } },
   ],
   webServer: {
     command: `node scripts/start-e2e-server.mjs --hostname 127.0.0.1 --port ${e2ePort}`,

@@ -1,8 +1,9 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { ContentMediaReferenceError, SqliteContentMediaDataSource } from "@/data/sqlite/sqlite-content-media-data-source";
 import { LocalMediaFileStorage } from "@/data/sqlite/local-media-file-storage";
 import { ImageValidationError, inspectImage, MAX_IMAGE_BYTES } from "@/features/content-media/domain/image-validation";
 import { validateMediaMetadata } from "@/features/content-media/domain/validation";
+import { validateImageTransformationMetadata } from "@/features/content-media/domain/validation";
 import type { ContentMediaDataSource, MediaUploadInput } from "@/features/content-media/domain/models";
 export { isDevelopmentManagementAvailable } from "@/server/management";
 
@@ -38,7 +39,7 @@ export async function getDevelopmentMediaFile(id: string) {
 }
 
 export async function uploadDevelopmentMedia(form: FormData, actor?: string): Promise<Awaited<ReturnType<SqliteContentMediaDataSource["createMedia"]>>> {
-  const allowed = new Set(["file", "title", "description", "altText", "scope", "branchId", "sourceInformation", "ownershipInformation", "provenance", "sourceMediaId"]);
+  const allowed = new Set(["file", "title", "description", "altText", "scope", "branchId", "sourceInformation", "ownershipInformation", "provenance", "sourceMediaId", "transformationMetadata"]);
   for (const key of new Set(form.keys())) {
     if (!allowed.has(key)) throw new MediaUploadRequestError("This upload field is not accepted.", key);
     if (form.getAll(key).length !== 1) throw new MediaUploadRequestError("Provide each upload field once.", key);
@@ -57,6 +58,12 @@ export async function uploadDevelopmentMedia(form: FormData, actor?: string): Pr
   const scope = stringValue("scope");
   const branchValue = stringValue("branchId");
   const sourceValue = stringValue("sourceMediaId");
+  const transformationValue = form.get("transformationMetadata");
+  let transformationMetadata: Readonly<Record<string,unknown>> = {};
+  if(transformationValue!==null){
+    if(typeof transformationValue!=="string"||transformationValue.length>4000)throw new MediaUploadRequestError("Transformation metadata is invalid.","transformationMetadata");
+    let parsed:unknown;try{parsed=JSON.parse(transformationValue);}catch{throw new MediaUploadRequestError("Transformation metadata must be valid JSON.","transformationMetadata");}const checked=validateImageTransformationMetadata(parsed);if(!checked.value)throw new MediaUploadRequestError("Transformation metadata is invalid: "+checked.issues.map(i=>i.field).join(", "),"transformationMetadata");transformationMetadata={...checked.value};
+  }
   const payload = {
     title: stringValue("title"),
     description: stringValue("description"),
@@ -78,6 +85,9 @@ export async function uploadDevelopmentMedia(form: FormData, actor?: string): Pr
     if (error instanceof ImageValidationError) throw new MediaUploadRequestError(error.message);
     throw error;
   }
+  const quality=await getContentMediaDataSource().getQualitySettings();
+  if(bytes.byteLength>quality.maxFileBytes||image.width>quality.maxWidth||image.height>quality.maxHeight||image.width*image.height>quality.maxPixels)throw new MediaUploadRequestError("Image exceeds the configured internal technical limits.");
+  const outputMetadata=transformationMetadata as {width?:number;height?:number};if((outputMetadata.width!==undefined&&outputMetadata.width!==image.width)||(outputMetadata.height!==undefined&&outputMetadata.height!==image.height))throw new MediaUploadRequestError("The encoded derivative dimensions do not match its transformation metadata.","transformationMetadata");
   if (fileEntry.type && fileEntry.type !== image.mimeType) throw new MediaUploadRequestError("The declared file type does not match the image signature.");
 
   const id = randomUUID();
@@ -92,6 +102,9 @@ export async function uploadDevelopmentMedia(form: FormData, actor?: string): Pr
     width: image.width,
     height: image.height,
     storageKey,
+    contentSha256:createHash("sha256").update(bytes).digest("hex"),
+    hasTransparency:image.hasTransparency,
+    transformationMetadata,
   };
   try {
     return await getContentMediaDataSource().createMedia(input, actor);

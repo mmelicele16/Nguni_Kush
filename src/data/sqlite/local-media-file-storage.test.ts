@@ -21,6 +21,15 @@ describe("local media file storage", () => {
     expect(existsSync(join(directory, key))).toBe(false);
   });
 
+  it("keeps derivative bytes available when the local storage adapter is reopened", () => {
+    const directory = mkdtempSync(join(tmpdir(), "nguni-kush-media-reopen-")); directories.push(directory);
+    const id = "22222222-2222-4222-8222-222222222222";
+    const bytes = Buffer.from("synthetic derivative bytes");
+    const key = new LocalMediaFileStorage(directory).store(id, { mimeType: "image/png", extension: "png", width: 4, height: 3 }, bytes);
+
+    expect(new LocalMediaFileStorage(directory).read(key)).toEqual(bytes);
+  });
+
   it("rejects unsafe IDs and traversal storage keys", () => {
     const directory = mkdtempSync(join(tmpdir(), "nguni-kush-media-")); directories.push(directory);
     const storage = new LocalMediaFileStorage(directory);

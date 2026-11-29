@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { deflateSync } from "node:zlib";
-import { secureMutationHeaders } from "./helpers";
+import { createInternalReviewer, openReviewerSession, secureMutationHeaders } from "./helpers";
 
 function onePixelPng(): Buffer {
   const crc32 = (bytes: Buffer) => { let crc = 0xffffffff; for (const byte of bytes) { crc ^= byte; for (let i = 0; i < 8; i += 1) crc = (crc & 1) ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1; } return (crc ^ 0xffffffff) >>> 0; };
@@ -9,7 +9,7 @@ function onePixelPng(): Buffer {
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]), chunk("IHDR", header), chunk("IDAT", deflateSync(Buffer.from([0,229,223,205,255]))), chunk("IEND", Buffer.alloc(0))]);
 }
 
-test("internal product information workspace supports draft, classification, association and responsive detail", async ({ page }, testInfo) => {
+test("internal product information workspace supports draft, classification, association and responsive detail", async ({ page,browser }, testInfo) => {
   test.setTimeout(60_000);
   page.on("pageerror", (error) => console.error("Mission 11 browser error:", error.message));
   const suffix = `${testInfo.project.name}-${testInfo.workerIndex}`;
@@ -24,8 +24,9 @@ test("internal product information workspace supports draft, classification, ass
   } });
   expect(mediaUpload.status(), await mediaUpload.text()).toBe(201);
   const uploaded = await mediaUpload.json() as { media: { id: string } };
-  const mediaReview = await page.request.post(`/api/dev/management/media/${uploaded.media.id}/review`, { headers: { ...(await secureMutationHeaders(page)), "content-type": "application/json" }, data: { status: "approved_internal", note: "Synthetic-only automated test media." } });
-  expect(mediaReview.ok(), await mediaReview.text()).toBeTruthy();
+  const reviewerCredentials=await createInternalReviewer(page,suffix);const list=await page.request.get("/api/dev/management/media");const reviewer=(await list.json() as {reviewers:Array<{id:string;displayName:string}>}).reviewers.find(item=>item.displayName===`Synthetic reviewer ${suffix}`);expect(reviewer).toBeTruthy();const reviewHeaders={...(await secureMutationHeaders(page)),"content-type":"application/json"};
+  const assigned=await page.request.post(`/api/dev/management/media/${uploaded.media.id}/review`,{headers:reviewHeaders,data:{action:"assign",reviewerId:reviewer!.id}});expect(assigned.ok(),await assigned.text()).toBeTruthy();const submitted=await page.request.post(`/api/dev/management/media/${uploaded.media.id}/review`,{headers:reviewHeaders,data:{action:"submit"}});expect(submitted.ok(),await submitted.text()).toBeTruthy();
+  const reviewerSession=await openReviewerSession(browser,new URL(page.url()).origin,reviewerCredentials);const accepted=await reviewerSession.page.request.post(`/api/dev/management/media/${uploaded.media.id}/review`,{headers:{...(await secureMutationHeaders(reviewerSession.page)),"content-type":"application/json"},data:{action:"approved_internal",note:"Synthetic-only automated test media."}});expect(accepted.ok(),await accepted.text()).toBeTruthy();await reviewerSession.context.close();
 
   await expect(page.getByRole("heading", { name: "Product information", level: 1 })).toBeVisible();
   await page.screenshot({ path: `test-results/mission11-pim-empty-${suffix}.png` });

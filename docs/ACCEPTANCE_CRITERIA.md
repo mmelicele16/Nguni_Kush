@@ -307,3 +307,78 @@ Mission 11's final evidence and PASS/FAIL results are appended after verificatio
 **Reviewed local captures:** `test-results/mission11-pim-empty-desktop-chromium-1.png`, `mission11-pim-classification-desktop-chromium-1.png`, `mission11-pim-editor-desktop-chromium-1.png`, `mission11-pim-detail-desktop-chromium-1.png`, `mission11-pim-media-association-desktop-chromium-1.png`, `mission11-pim-review-desktop-chromium-1.png`, plus corresponding `*-mobile-chromium-2.png` captures and `mission11-pim-branch-reference-desktop.png` / `mission11-pim-branch-reference-mobile.png`. These are ignored local artifacts. The mobile media, detail, and review captures were visually checked; the development framework issue indicator remains visible and is tracked as UX-02.
 
 No production authentication, PostgreSQL/RLS, legal permission, product catalogue, pricing, public imagery, or commercial workflow is approved or implemented by this mission.
+
+## Mission 12 — Visual Studio and digital asset management
+
+| # | Acceptance criterion | Evidence expected |
+|---|---|---|
+| 1 | Authorized head-office users open the protected Visual Studio; asset metadata and file bytes require the existing identity, permission and branch-scope checks | Protected route and file-retrieval API tests |
+| 2 | Asset grid/list, search, branch/scope, provenance, status and collection filters work; collections can be created, associated, archived and restored | Media workspace Playwright and SQLite adapter tests |
+| 3 | Metadata shows dimensions, aspect ratio, byte size, format, transparency hint, date, provenance, missing descriptive data, exact-byte duplicates, internal review, source relationship and usage references | Browser checks and persisted media contract tests |
+| 4 | Browser-native crop, resize, rotate, flip, aspect presets, brightness, contrast and saturation preview; new derivatives record transformation metadata | Desktop/mobile editor Playwright and strict transformation validation tests |
+| 5 | Derivative creation never overwrites the original; original bytes and hash remain unchanged; source relationships reject invalid/circular references | Original-byte integrity E2E and SQLite relationship tests |
+| 6 | Original and derivative versions have stable family numbering, timestamps, creator identity, navigable history, and side-by-side comparison; previous accepted internal media remains selectable in product information | SQLite version calculation, comparison/history screenshot, existing PIM media workflow |
+| 7 | Supported image signatures and technical limits are enforced; malformed files, mismatched transformed dimensions, and invalid transformation metadata are rejected before persistence | Image validation/unit and upload-security Playwright tests |
+| 8 | Hash-based duplicate detection works without implying rights or approval; no fabricated quality score is presented | SQLite hash test and media detail UI review |
+| 9 | Internal asset review supports assignment, submission, comments, changes requested, internal acceptance, revised submission, rejection and immutable history; self-approval is denied | Review API and adapter workflow tests |
+| 10 | Product-information media associations remain protected and internal; archived assets do not become public; usage references do not publish the file | Existing PIM association and access-scope tests |
+| 11 | Collection, technical-setting, metadata, derivative and review mutations produce attributable audit records | SQLite audit assertion and API workflow tests |
+| 12 | Desktop and mobile asset-library and editor flows remain usable, keyboard controls are labeled, and mobile has no horizontal overflow | Responsive browser assertions and screenshots at 390 px / desktop |
+| 13 | Existing application workflows pass browser regression; development APIs remain unavailable outside development mode; all regulated commercial gates stay disabled | Full Playwright regression and existing compliance gate tests |
+| 14 | Local-only operation remains intact; no external image processor, AI image generator, hosted storage, or public asset route is added | Route/dependency review and production build |
+
+Mission 12 final evidence and PASS/FAIL results are appended after final verification. Local screenshots and E2E database/files are ignored artifacts under `test-results/` and `.local/`; test imagery is generated synthetic content only.
+
+### Mission 12 verification record (29 November 2026)
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | Protected Visual Studio and media bytes require authorized local identity | PASS | Full desktop/mobile Playwright regression; existing protected media route and management guard coverage |
+| 2 | Search, metadata filters and collection workflows persist | PASS | Mission 12 browser flow creates/associates a collection; SQLite persistence and reopen tests cover saved collection membership |
+| 3 | Metadata, provenance, duplicate and usage information is visible | PASS | Mission 12 detail UI and hash-based duplicate browser assertion; persisted contract tests cover technical metadata |
+| 4 | Canvas edits create a derivative with recorded transforms | PASS | Desktop/mobile browser flow applies adjustments and creates a derivative; strict transform validation unit tests |
+| 5 | Derivatives preserve original bytes and invalid source relationships are denied | PASS | E2E compares original bytes before/after derivative creation; SQLite relationship tests cover source lineage |
+| 6 | Version family history and side-by-side comparison work | PASS | Stable family version numbering in SQLite; desktop and mobile comparison/history screenshots |
+| 7 | Image signatures, dimensions and transform metadata are validated before persistence | PASS | Image-validation unit tests and browser upload cases reject invalid signatures and malformed transform data |
+| 8 | Exact-byte duplicates are detected without claiming rights or quality | PASS | Browser duplicate-count assertion; interface labels hash similarity only and does not calculate a quality score |
+| 9 | Assigned internal review enforces separation of duties and keeps history | PASS | Browser workflow covers assignment, submission, self-approval denial, second-reviewer approval; append-only review-event tests |
+| 10 | Internal PIM associations remain private and do not publish media | PASS | Existing Mission 11 association/access tests plus protected media route and development-only endpoint checks |
+| 11 | Metadata, collection, quality-setting, derivative and review changes are auditable | PASS | SQLite transactional audit assertions and review event history tests |
+| 12 | Library/editor workflows remain usable on desktop and mobile without horizontal overflow | PASS | Full Playwright run includes responsive checks; Mission 12 desktop/mobile captures reviewed |
+| 13 | Existing workflows pass regression and commercial gates remain disabled | PASS | Full Playwright suite: 26/26; full Vitest suite: 22 files, 113 tests; compliance suite included |
+| 14 | Mission remains local-only with no AI generation, hosted storage or public asset route | PASS | Dependency and route review; production build completed; no external service was configured |
+
+**Final verification:** `npm run typecheck` passed; `npm run lint` passed; `npm test -- --reporter=dot` passed (22 files, 113 tests); full Playwright passed 26/26 in 4.3 minutes across desktop and mobile Chromium; `$env:NEXT_DIST_DIR='.next-build-m12-verified'; npm run build` passed. `git diff --check` passed. Browser logs still show the previously documented injected `caret-color: transparent` hydration mismatch (HYD-01) and the illustrative storefront image LCP hint (PERF-01); these did not fail browser checks. Responsive screenshots are local, ignored test artifacts under `test-results/`, including `mission12-asset-library-desktop-desktop-chromium.png`, `mission12-image-editor-desktop-desktop-chromium.png`, `mission12-version-comparison-desktop-desktop-chromium.png`, `mission12-version-history-desktop-desktop-chromium.png`, and `mission12-review-workflow-desktop-desktop-chromium.png`, with corresponding mobile project captures.
+
+**Limitations:** local-only development data and synthetic test images; no AI image generation, malware scanning, rights verification, pixel-level transparency inspection, production storage, or production authorization. The editor uses browser Canvas and creates PNG derivatives. Accessibility review and private image-preview performance remain in the engineering backlog. This mission does not activate commercial or regulated features.
+
+### Original Mission 12 criteria reconciliation
+
+The original brief contains 22 individually numbered acceptance criteria. The earlier 14-row Mission 12 summary grouped some of those requirements; the rows below preserve each original criterion and point to implementation plus existing or targeted verification.
+
+| Original # | Original requirement | Implementation | Verification / result |
+|---|---|---|---|
+| 1 | Authorized users can access Visual Studio | Protected `/head-office/visual-studio` workspace and management guard | Mission 12 desktop/mobile Playwright login and authorized reviewer flow — PASS |
+| 2 | Search and filtering work | Search, scope, provenance, review state, collection and archived filters in media workspace/API | Mission 12 browser flow and existing media list API coverage — PASS |
+| 3 | Collections persist | Migration 008 collections and memberships in existing media database | SQLite reopen test verifies saved collection and asset membership — PASS |
+| 4 | Supported transformations work | Canvas crop/resize, rotation, flips, aspect presets, brightness, contrast, saturation, reset and preview in `visual-studio-editor.tsx` | Browser flow exercises aspect ratio, brightness and rotation; controls and transform contract cover remaining operations — PASS |
+| 5 | Original files remain unchanged | Derivative upload uses a new media ID/storage key and records source relationship | Playwright compares SHA-256 of original bytes before and after editing — PASS |
+| 6 | Derivatives persist after restart | SQLite metadata and local media bytes are stored separately under stable local paths | Targeted SQLite and file-storage reopen test verifies derivative record, lineage, version 2, original bytes and derivative bytes after reopening both adapters — PASS |
+| 7 | Derivative relationships are valid | Adapter permits a derivative to reference an original in the same scope; derived-from-derived, self and cross-scope references are rejected | SQLite adapter relationship tests plus Playwright persisted lineage assertion — PASS |
+| 8 | Invalid image files are rejected | Server validates image signature, structural chunks, metadata and MIME agreement before storage | Existing invalid-image Playwright test checks 400 and unchanged media count — PASS |
+| 9 | Processing limits are enforced | Hard 10 MiB, 12,000 px/side and 40 MP caps plus persisted configurable limits checked before media persistence | Targeted domain tests exceed both dimension caps; targeted server upload test lowers configured pixel limit and proves rejection with no record creation — PASS |
+| 10 | Duplicate detection works | SHA-256 duplicate count in protected internal metadata | Mission 12 Playwright uploads identical synthetic bytes and observes duplicate detection — PASS |
+| 11 | Original/derivative comparison works | Protected side-by-side version comparison and family history | Mission 12 Playwright asserts both comparison figures and captures comparison/history views — PASS |
+| 12 | Asset review workflows work | Assignment, submission, comments, requested changes, internal acceptance, rejection and append-only events | Mission 12 workflow plus prior media review browser/unit tests — PASS |
+| 13 | Self-approval is rejected | Submitter identity and assigned reviewer checked in adapter/API | Mission 12 Playwright receives 409 for self-approval; SQLite test rejects author review — PASS |
+| 14 | Unauthorized retrieval is rejected | File route authorizes `media.read` and retrieves files only through server storage | Targeted file-route test asserts anonymous 401 — PASS |
+| 15 | Cross-branch restrictions are enforced | Management guard checks media row's branch for each protected request | Targeted branch 01 / branch 02 file-route test asserts allowed 200 and out-of-scope 403 — PASS |
+| 16 | PIM associations remain valid | Existing PIM media relationship accepts approved internal organisation media only | Mission 11 PIM tests and browser workflow remain in full regression — PASS |
+| 17 | Archived assets behave consistently | Archive/restore status and revisions are persisted; derivative archive does not archive its original | Existing media browser archive/restore plus targeted adapter archive/restore assertions — PASS |
+| 18 | Sensitive mutations are audited | Collection, metadata, settings, derivative and review writes emit attributed audit/review events transactionally | SQLite tests verify event counts and review history, including reopen persistence — PASS |
+| 19 | Desktop/mobile workflows are usable | Responsive grid, editor, inspection and review controls follow approved design system | Mission 12 desktop/mobile browser screenshots and no-horizontal-overflow assertion — PASS |
+| 20 | Existing workflows pass regression | Existing workspaces and management modules remain in the Playwright suite | Full Playwright regression previously passed 26/26; targeted tests after added coverage pass 10/10 — PASS |
+| 21 | Development endpoints are unavailable in production | Media, collections, quality and review routes guard local development mode | Targeted media-file endpoint returns 404 under production mode; related route handlers apply the same development guard — PASS |
+| 22 | Regulated commercial gates remain disabled | Regulated capability helper has no runtime override and always returns false | Existing compliance unit/API tests iterate all registered gates and assert false — PASS |
+
+**Closure verification:** targeted tests added for restart persistence, dimension/configured-pixel limits, cross-branch file scope, permission revocation, anonymous access and production-mode media retrieval passed (4 files, 10 tests). TypeScript passed. The prior Mission 12 full Playwright suite passed 26/26; production build passed; lint passed before these test-only additions. Git staging/commit validation is recorded in the Mission 12 local checkpoint report when performed.

@@ -10,6 +10,8 @@ import type {
   InternalContentRecord,
   ManagedMedia,
   MediaMetadataInput,
+  MediaCollection,
+  MediaQualitySettings,
   MediaQuery,
   MediaReviewInput,
   MediaRevision,
@@ -34,6 +36,8 @@ type MediaRow = {
   provenance: ManagedMedia["provenance"]; review_status: ManagedMedia["reviewStatus"]; status_before_archive: ManagedMedia["reviewStatus"] | null;
   review_note: string; reviewer: string; source_media_id: string | null; source_media_title: string | null;
   created_at: string; updated_at: string; archived_at: string | null;
+  content_sha256: string | null; has_transparency: number; transformation_json: string;
+  assigned_reviewer_identity_id:string|null;submitted_by_identity_id:string|null;
 };
 type MediaRevisionRow = { id: number; media_id: string; revision_number: number; action: string; actor: string; occurred_at: string; review_note: string; snapshot_json: string };
 
@@ -149,6 +153,43 @@ export class SqliteContentMediaDataSource implements ContentMediaDataSource {
     return rows.map((row) => this.mapMedia(row));
   }
 
+  async listCollections(includeArchived = false): Promise<readonly MediaCollection[]> {
+    const rows = this.database.prepare(`SELECT c.*,COUNT(i.media_id) asset_count FROM media_collections c LEFT JOIN media_collection_items i ON i.collection_id=c.id${includeArchived ? "" : " WHERE c.archived_at IS NULL"} GROUP BY c.id ORDER BY c.name COLLATE NOCASE`).all() as Array<{id:string;name:string;description:string;archived_at:string|null;asset_count:number}>;
+    return rows.map(row => ({id:row.id,name:row.name,description:row.description,archived:row.archived_at!==null,assetCount:Number(row.asset_count)}));
+  }
+
+  async saveCollection(input: {id?:string;name:string;description:string}, actor = localUser): Promise<MediaCollection> {
+    const now = new Date().toISOString(); const id = input.id ?? randomUUID();
+    this.transaction(() => {
+      if (input.id) this.database.prepare("UPDATE media_collections SET name=?,description=?,updated_at=? WHERE id=? AND archived_at IS NULL").run(input.name,input.description,now,id);
+      else this.database.prepare("INSERT INTO media_collections(id,name,description,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(id,input.name,input.description,actor,now,now);
+      this.audit("organization",organizationId,input.id?"media.collection_updated":"media.collection_created",{id,name:input.name},actor);
+    });
+    const found=(await this.listCollections(true)).find(c=>c.id===id); if(!found) throw new ContentMediaReferenceError("The collection is unavailable or archived."); return found;
+  }
+
+  async setCollectionArchived(id:string, archived:boolean, actor=localUser):Promise<MediaCollection|null> {
+    const existing=(await this.listCollections(true)).find(c=>c.id===id); if(!existing)return null; if(existing.archived===archived)return existing;
+    this.transaction(()=>{this.database.prepare("UPDATE media_collections SET archived_at=?,updated_at=? WHERE id=?").run(archived?new Date().toISOString():null,new Date().toISOString(),id);this.audit("organization",organizationId,archived?"media.collection_archived":"media.collection_restored",{id,name:existing.name},actor);});
+    return (await this.listCollections(true)).find(c=>c.id===id)??null;
+  }
+
+  async setMediaCollections(mediaId:string, collectionIds:readonly string[], actor=localUser):Promise<ManagedMedia|null> {
+    const media=await this.getMedia(mediaId); if(!media||media.reviewStatus==="archived")return null;
+    const unique=[...new Set(collectionIds)]; if(unique.length!==collectionIds.length||unique.length>50)throw new ContentMediaReferenceError("Choose valid unique collections.");
+    const now=new Date().toISOString();
+    this.transaction(()=>{for(const id of unique)if(!this.database.prepare("SELECT 1 FROM media_collections WHERE id=? AND archived_at IS NULL").get(id))throw new ContentMediaReferenceError("Choose an active collection.");this.database.prepare("DELETE FROM media_collection_items WHERE media_id=?").run(mediaId);for(const id of unique)this.database.prepare("INSERT INTO media_collection_items(collection_id,media_id,created_at) VALUES(?,?,?)").run(id,mediaId,now);this.auditMedia(media.scope,media.branchId,"media.collections_updated",{collectionIds:unique},actor);});
+    return this.getMedia(mediaId);
+  }
+
+  async getQualitySettings():Promise<MediaQualitySettings>{const row=this.database.prepare("SELECT * FROM media_quality_settings WHERE id=1").get() as {max_file_bytes:number;max_width:number;max_height:number;max_pixels:number;required_metadata_json:string};return{maxFileBytes:row.max_file_bytes,maxWidth:row.max_width,maxHeight:row.max_height,maxPixels:row.max_pixels,requiredMetadata:JSON.parse(row.required_metadata_json) as MediaQualitySettings["requiredMetadata"]};}
+  async saveQualitySettings(settings:MediaQualitySettings,actor=localUser):Promise<MediaQualitySettings>{const now=new Date().toISOString();this.transaction(()=>{this.database.prepare("UPDATE media_quality_settings SET max_file_bytes=?,max_width=?,max_height=?,max_pixels=?,required_metadata_json=?,updated_at=? WHERE id=1").run(settings.maxFileBytes,settings.maxWidth,settings.maxHeight,settings.maxPixels,JSON.stringify(settings.requiredMetadata),now);this.audit("organization",organizationId,"media.quality_settings_updated",settings,actor);});return this.getQualitySettings();}
+
+  async listMediaReviewers(){return this.database.prepare("SELECT DISTINCT i.id,COALESCE(s.display_name,i.username) displayName FROM local_identities i LEFT JOIN staff_members s ON s.id=i.staff_id JOIN identity_role_assignments a ON a.identity_id=i.id JOIN role_permissions rp ON rp.role_id=a.role_id WHERE i.status='active' AND rp.permission_id='media.review' ORDER BY displayName").all() as Array<{id:string;displayName:string}>;}
+  async assignMediaReviewer(id:string,reviewerId:string,actorId:string,actorLabel:string){const item=await this.getMedia(id);if(!item||item.reviewStatus==="archived")return null;const reviewer=this.database.prepare("SELECT 1 FROM local_identities i JOIN identity_role_assignments a ON a.identity_id=i.id JOIN role_permissions rp ON rp.role_id=a.role_id WHERE i.id=? AND i.status='active' AND rp.permission_id='media.review'").get(reviewerId);if(!reviewer)throw new ContentMediaReferenceError("Choose an active identity with internal media review permission.");const now=new Date().toISOString();this.transaction(()=>{this.database.prepare("UPDATE media_assets SET assigned_reviewer_identity_id=?,updated_at=? WHERE id=?").run(reviewerId,now,id);this.database.prepare("INSERT INTO media_review_events(media_id,actor_identity_id,action,from_status,to_status,reviewer_identity_id,note,occurred_at) VALUES(?,?,'assigned',?,?,?,'',?)").run(id,actorId,item.reviewStatus,item.reviewStatus,reviewerId,now);this.writeMediaRevision(id,"reviewer_assigned",mediaSnapshot(item,item.reviewStatus),"",actorLabel);this.auditMedia(item.scope,item.branchId,"media.reviewer_assigned",{reviewerIdentityId:reviewerId},actorLabel);});return this.getMedia(id);}
+  async submitMediaForReview(id:string,actorId:string,actorLabel:string){const item=await this.getMedia(id);if(!item||item.reviewStatus==="archived")return null;const reviewerId=item.assignedReviewerIdentityId;if(!reviewerId)throw new ContentMediaReferenceError("Assign an internal reviewer before submitting this asset.");if(!["draft","changes_requested","rejected"].includes(item.reviewStatus))throw new ContentMediaReferenceError("Only draft, changes-requested, or rejected assets can be submitted.");const now=new Date().toISOString();this.transaction(()=>{this.database.prepare("UPDATE media_assets SET review_status='pending_review',submitted_by_identity_id=?,review_note='',updated_at=? WHERE id=?").run(actorId,now,id);this.database.prepare("INSERT INTO media_review_events(media_id,actor_identity_id,action,from_status,to_status,reviewer_identity_id,note,occurred_at) VALUES(?,?,'submitted',?,'pending_review',?,'',?)").run(id,actorId,item.reviewStatus,reviewerId,now);this.writeMediaRevision(id,"submitted_for_review",mediaSnapshot(item,"pending_review"),"",actorLabel);this.auditMedia(item.scope,item.branchId,"media.submitted_for_review",{reviewStatus:{before:item.reviewStatus,after:"pending_review"},reviewerId},actorLabel);});return this.getMedia(id);}
+  async decideMediaReview(id:string,action:"changes_requested"|"approved_internal"|"rejected",note:string,actorId:string,actorLabel:string){const item=await this.getMedia(id);if(!item||item.reviewStatus!=="pending_review")return null;if(item.assignedReviewerIdentityId!==actorId)throw new ContentMediaReferenceError("Only the assigned reviewer may decide this submission.");if(item.submittedByIdentityId===actorId)throw new ContentMediaReferenceError("The submitter cannot review their own asset.");const now=new Date().toISOString();this.transaction(()=>{this.database.prepare("UPDATE media_assets SET review_status=?,review_note=?,reviewer=?,updated_at=? WHERE id=? AND review_status='pending_review'").run(action,note,actorLabel,now,id);this.database.prepare("INSERT INTO media_review_events(media_id,actor_identity_id,action,from_status,to_status,reviewer_identity_id,note,occurred_at) VALUES(?,?,?,?,?,?,?,?)").run(id,actorId,action,item.reviewStatus,action,actorId,note,now);this.writeMediaRevision(id,"reviewed",mediaSnapshot(item,action),note,actorLabel);this.auditMedia(item.scope,item.branchId,"media.reviewed",{reviewStatus:{before:item.reviewStatus,after:action},reviewNote:{before:item.reviewNote,after:note}},actorLabel);});return this.getMedia(id);}
+
   async getMedia(id: string): Promise<ManagedMedia | null> {
     const row = this.database.prepare(`${mediaSelect} WHERE m.id = ?`).get(id) as MediaRow | undefined;
     return row ? this.mapMedia(row) : null;
@@ -167,11 +208,11 @@ export class SqliteContentMediaDataSource implements ContentMediaDataSource {
       this.database.prepare(`INSERT INTO media_assets (
         id, storage_key, original_filename, mime_type, size_bytes, width, height, title, description, alt_text,
         scope, branch_id, source_information, ownership_information, provenance, review_status, status_before_archive,
-        review_note, reviewer, source_media_id, created_at, updated_at, archived_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', NULL, '', '', ?, ?, ?, NULL)`)
+        review_note, reviewer, source_media_id, created_at, updated_at, archived_at, content_sha256, has_transparency, transformation_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', NULL, '', '', ?, ?, ?, NULL, ?, ?, ?)`)
         .run(input.id, input.storageKey, input.originalFilename, input.mimeType, input.sizeBytes, input.width, input.height, input.title, input.description, input.altText,
-          input.scope, input.branchId, input.sourceInformation, input.ownershipInformation, input.provenance, input.sourceMediaId, now, now);
-      const after = mediaSnapshot(input, "draft");
+          input.scope, input.branchId, input.sourceInformation, input.ownershipInformation, input.provenance, input.sourceMediaId, now, now, input.contentSha256??null, input.hasTransparency?1:0, JSON.stringify(input.transformationMetadata??{}));
+      const after = { ...mediaSnapshot(input, "draft"), contentSha256:input.contentSha256??null, hasTransparency:input.hasTransparency??false, transformationMetadata:input.transformationMetadata??{} };
       this.writeMediaRevision(input.id, "uploaded", after, "", actor);
       this.auditMedia(input.scope, input.branchId, "media.uploaded", { media: { before: null, after } }, actor);
     });
@@ -255,9 +296,19 @@ export class SqliteContentMediaDataSource implements ContentMediaDataSource {
       title: row.title, description: row.description, altText: row.alt_text, scope: row.scope, branchId: row.branch_id,
       sourceInformation: row.source_information, ownershipInformation: row.ownership_information, provenance: row.provenance,
       reviewStatus: row.review_status, reviewNote: row.review_note, reviewer: row.reviewer, sourceMediaId: row.source_media_id,
+      versionNumber: row.source_media_id ? 1 + Number((this.database.prepare("SELECT COUNT(*) AS n FROM media_assets WHERE source_media_id=? AND (created_at<? OR (created_at=? AND id<=?))").get(row.source_media_id,row.created_at,row.created_at,row.id) as {n:number}).n) : 1,
       sourceMediaTitle: row.source_media_title, createdAt: row.created_at, updatedAt: row.updated_at, archivedAt: row.archived_at,
       statusBeforeArchive: row.status_before_archive === "archived" ? null : row.status_before_archive,
       revisions: revisions.map(mapMediaRevision),
+      contentSha256: row.content_sha256 ?? undefined,
+      hasTransparency: Boolean(row.has_transparency),
+      transformationMetadata: JSON.parse(row.transformation_json || "{}") as Record<string, unknown>,
+      duplicateCount: row.content_sha256 ? Number((this.database.prepare("SELECT COUNT(*) AS n FROM media_assets WHERE content_sha256=?").get(row.content_sha256) as {n:number}).n) : 1,
+      collectionIds: (this.database.prepare("SELECT collection_id FROM media_collection_items WHERE media_id=? ORDER BY collection_id").all(row.id) as Array<{collection_id:string}>).map(item=>item.collection_id),
+      assignedReviewerIdentityId:row.assigned_reviewer_identity_id,
+      submittedByIdentityId:row.submitted_by_identity_id,
+      reviewEvents:(this.database.prepare("SELECT action,from_status,to_status,reviewer_identity_id,note,actor_identity_id,occurred_at FROM media_review_events WHERE media_id=? ORDER BY id").all(row.id) as Array<{action:string;from_status:string;to_status:string;reviewer_identity_id:string|null;note:string;actor_identity_id:string|null;occurred_at:string}>).map(event=>({action:event.action,fromStatus:event.from_status as ManagedMedia["reviewStatus"],toStatus:event.to_status as ManagedMedia["reviewStatus"],reviewerIdentityId:event.reviewer_identity_id,note:event.note,actorIdentityId:event.actor_identity_id,occurredAt:event.occurred_at})),
+      usageReferences:(this.database.prepare("SELECT p.id,p.display_name title FROM product_information_media pm JOIN product_information_records p ON p.id=pm.record_id WHERE pm.media_id=? AND p.status<>'archived'").all(row.id) as Array<{id:string;title:string}>).map(ref=>({type:"product-information" as const,...ref})),
     };
   }
 
@@ -333,7 +384,7 @@ function buildContentFilter(query: ContentQuery): { where: string; parameters: u
     conditions.push("(c.title LIKE ? ESCAPE '\\' OR c.body LIKE ? ESCAPE '\\' OR EXISTS (SELECT 1 FROM internal_content_tags t WHERE t.record_id = c.id AND t.tag LIKE ? ESCAPE '\\'))");
     parameters.push(needle, needle, needle);
   }
-  return { where: conditions.join(" AND "), parameters };
+    return { where: conditions.join(" AND "), parameters };
 }
 
 function buildMediaFilter(query: MediaQuery): { where: string; parameters: unknown[] } {
@@ -343,6 +394,7 @@ function buildMediaFilter(query: MediaQuery): { where: string; parameters: unkno
   if (query.branchId) { conditions.push("m.branch_id = ?"); parameters.push(query.branchId); }
   if (query.provenance) { conditions.push("m.provenance = ?"); parameters.push(query.provenance); }
   if (query.reviewStatus) { conditions.push("m.review_status = ?"); parameters.push(query.reviewStatus); }
+  if (query.collectionId) { conditions.push("EXISTS (SELECT 1 FROM media_collection_items ci WHERE ci.media_id=m.id AND ci.collection_id=?)"); parameters.push(query.collectionId); }
   if (query.search) {
     const needle = `%${escapeLike(query.search)}%`;
     conditions.push("(m.title LIKE ? ESCAPE '\\' OR m.description LIKE ? ESCAPE '\\' OR m.alt_text LIKE ? ESCAPE '\\' OR m.original_filename LIKE ? ESCAPE '\\')");

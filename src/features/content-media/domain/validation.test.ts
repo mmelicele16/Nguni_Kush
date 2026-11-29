@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { validateArchiveInput, validateCategoryInput, validateContentInput, validateMediaMetadata, validateMediaReview } from "./validation";
+import { validateArchiveInput, validateCategoryInput, validateContentInput, validateImageTransformationMetadata, validateMediaMetadata, validateMediaReview } from "./validation";
 
 describe("internal content and media validation", () => {
+  it("accepts bounded image transformations and rejects malformed or unsafe metadata",()=>{
+    const transform={rotateDegrees:90,flipX:false,flipY:true,brightness:100,contrast:110,saturation:95,width:800,height:600,aspectPreset:"4:3",crop:{left:0,top:0,right:100,bottom:100}};
+    expect(validateImageTransformationMetadata(transform).value).toEqual(transform);
+    expect(validateImageTransformationMetadata({...transform,width:9000,height:9000}).value).toBeUndefined();
+    expect(validateImageTransformationMetadata({...transform,crop:{...transform.crop,left:{bad:true}}}).value).toBeUndefined();
+    expect(validateImageTransformationMetadata({...transform,unexpected:"value"}).value).toBeUndefined();
+  });
   it("requires explicit branch, category and text fields and accepts deliberate empty optionals", () => {
     expect(validateCategoryInput({ name: "Updates" }).value).toEqual({ name: "Updates" });
     expect(validateContentInput({ scope: "organization", branchId: null, title: "Draft title", body: "", categoryId: null, tags: [] }).value).toMatchObject({ body: "", tags: [] });

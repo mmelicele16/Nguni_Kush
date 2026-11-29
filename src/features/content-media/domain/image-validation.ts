@@ -4,7 +4,9 @@ export interface VerifiedImage {
   readonly extension: "jpg" | "png" | "webp";
   readonly width: number;
   readonly height: number;
+  readonly hasTransparency?: boolean;
 }
+type ImageDimensions = Omit<VerifiedImage,"hasTransparency">;
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const MAX_IMAGE_DIMENSION = 12_000;
@@ -29,10 +31,17 @@ export function inspectImage(bytes: Uint8Array): VerifiedImage {
   if (dimensions.width > MAX_IMAGE_DIMENSION || dimensions.height > MAX_IMAGE_DIMENSION || dimensions.width * dimensions.height > MAX_IMAGE_PIXELS) {
     throw new ImageValidationError("Image dimensions must be at most 12,000 pixels per side and 40 megapixels total.");
   }
-  return dimensions;
+  return { ...dimensions, hasTransparency: isImageTransparent(bytes, dimensions.mimeType) };
 }
 
-function readPng(bytes: Uint8Array): VerifiedImage | null {
+function isImageTransparent(bytes:Uint8Array,mime:VerifiedImageType):boolean {
+  if(mime==="image/png") return [4,6].includes(bytes[25]??-1) || containsAscii(bytes,"tRNS");
+  if(mime==="image/webp") { for(let i=12;i+16<=bytes.length;i++){if(ascii(bytes,i,4)==="VP8X")return (bytes[i+8]&0x10)!==0;} }
+  return false;
+}
+function containsAscii(bytes:Uint8Array,text:string){const needle=[...text].map(c=>c.charCodeAt(0));outer:for(let i=0;i<=bytes.length-needle.length;i++){for(let j=0;j<needle.length;j++)if(bytes[i+j]!==needle[j])continue outer;return true;}return false;}
+
+function readPng(bytes: Uint8Array): ImageDimensions | null {
   const signature = [137, 80, 78, 71, 13, 10, 26, 10];
   if (bytes.length < 8 || !signature.every((value, index) => bytes[index] === value)) return null;
   if (bytes.length < 45) throw new ImageValidationError("The PNG file is truncated.");
@@ -73,7 +82,7 @@ function readPng(bytes: Uint8Array): VerifiedImage | null {
   return { mimeType: "image/png", extension: "png", width, height };
 }
 
-function readJpeg(bytes: Uint8Array): VerifiedImage | null {
+function readJpeg(bytes: Uint8Array): ImageDimensions | null {
   if (bytes.length < 16 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes.at(-2) !== 0xff || bytes.at(-1) !== 0xd9) return null;
   let offset = 2;
   let dimensions: { width: number; height: number } | undefined;
@@ -101,7 +110,7 @@ function readJpeg(bytes: Uint8Array): VerifiedImage | null {
   return { mimeType: "image/jpeg", extension: "jpg", ...dimensions };
 }
 
-function readWebp(bytes: Uint8Array): VerifiedImage | null {
+function readWebp(bytes: Uint8Array): ImageDimensions | null {
   if (bytes.length < 30 || ascii(bytes, 0, 4) !== "RIFF" || ascii(bytes, 8, 4) !== "WEBP") return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (view.getUint32(4, true) + 8 !== bytes.length) throw new ImageValidationError("The WebP container length is invalid.");

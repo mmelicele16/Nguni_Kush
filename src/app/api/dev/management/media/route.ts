@@ -5,6 +5,8 @@ import { mediaProvenanceValues, mediaReviewValues } from "@/features/content-med
 import { getContentMediaDataSource, isDevelopmentManagementAvailable, MediaUploadRequestError, uploadDevelopmentMedia } from "@/server/content-media";
 import type { ContentScope, MediaProvenance, MediaReviewStatus } from "@/features/content-media/domain/models";
 import { MAX_IMAGE_BYTES } from "@/features/content-media/domain/image-validation";
+import { getRequestPrincipal } from "@/features/identity/server/local-auth";
+import { hasHeadOfficeScope } from "@/features/identity/domain/permissions";
 
 const unavailable = () => NextResponse.json({ message: "Local development media endpoints are unavailable." }, { status: 404 });
 
@@ -21,6 +23,7 @@ export async function GET(request: Request) {
   if (rawProvenance && !mediaProvenanceValues.includes(rawProvenance as MediaProvenance)) return NextResponse.json({ message: "Choose a supported provenance filter." }, { status: 400 });
   if (rawStatus && !mediaReviewValues.includes(rawStatus as MediaReviewStatus)) return NextResponse.json({ message: "Choose a supported review filter." }, { status: 400 });
   try {
+    const principal=await getRequestPrincipal(request);
     return NextResponse.json({ media: await getContentMediaDataSource().listMedia({
       search: query.get("search") ?? undefined,
       scope,
@@ -28,7 +31,8 @@ export async function GET(request: Request) {
       provenance: rawProvenance as MediaProvenance | null ?? undefined,
       reviewStatus: rawStatus as MediaReviewStatus | null ?? undefined,
       includeArchived: query.get("includeArchived") === "true",
-    }) }, { headers: { "Cache-Control": "private, no-store" } });
+      collectionId: query.get("collectionId") ?? undefined,
+    }), collections: principal&&hasHeadOfficeScope(principal)?await getContentMediaDataSource().listCollections(true):[], qualitySettings: principal&&hasHeadOfficeScope(principal)?await getContentMediaDataSource().getQualitySettings():null, reviewers: principal&&hasHeadOfficeScope(principal)?await getContentMediaDataSource().listMediaReviewers():[] }, { headers: { "Cache-Control": "private, no-store" } });
   } catch { return NextResponse.json({ message: "Could not load local media records." }, { status: 500 }); }
 }
 
