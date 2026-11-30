@@ -82,7 +82,17 @@ Verification was performed locally on 29 November 2026. No hosted services or ex
 
 ### Local startup and route entry points
 
-Run `npm run db:seed`, start the app with `npm run dev`, and open `http://localhost:3000/`. For disposable development identities, set `NODE_ENV=development` and run `npm run db:provision-local`; capture each generated one-time password privately and clear terminal scrollback. The provisioner skips existing accounts and does not reveal or reset their passwords.
+Run `npm run db:seed`, start the app with `npm run dev`, and open the local URL printed by Next.js (normally `http://localhost:3000/`). For disposable development identities, set `NODE_ENV=development` and run `npm run db:provision-local`. New credentials are placed in a DPAPI-protected, Git-ignored `.local/local-dev-credentials.dpapi.json` bundle that is ACL-restricted to the current Windows user. Run `npm run db:retrieve-credentials` once in a private local PowerShell terminal to display and remove the bundle. Existing accounts are skipped without password or role changes. The credentials cannot be recovered after the one-time retrieval; existing account passwords are never stored.
+
+### Mission 13B.1 verification addendum
+
+- Added a customer-facing sign-in link and an authenticated customer account dialog with account profile, workspace selector, and sign-out actions. Management account dialogs already expose those controls; sign-out now uses Next client navigation and reports failures accessibly.
+- `/admin` now links to real in-page account/role sections rather than restricted head-office destinations. Head-office branch detail has an explicit loading boundary.
+- The local development provisioner creates the requested five identities only when absent. It assigns server-enforced provisional roles: customer preview; read-only auditor for client review; branch operator assigned only to `development-branch-01`; system administrator; and head-office administrator. These identities are local development fixtures, not production identity or role decisions.
+- System Chrome verified all five accounts: sign-in, assigned landing route, account profile, session after reload, inaccessible workspace direct URLs, and sign-out. Invalid credentials were rejected with HTTP 401. Unauthenticated protected URLs redirect to local sign-in; access-denied authenticated pages render the exact Next.js not-found screen with no workspace content. The 200 response status on streamed not-found screens reflects the app's Suspense/streaming behavior and does not disclose the protected workspace.
+- Targeted Playwright results: internal draft/media archive flow **PASS**; public information flow **PASS**; head-office branch directory/detail navigation and update **PASS** when rerun alone. The first combined run timed out waiting for the branch-save success message while the isolated test database showed the update had committed; the bounded isolated rerun completed normally. No test assertions or retries were changed.
+- System Chrome screenshots from authenticated journeys are in the ignored local `test-results/mission13b1/screenshots/` folder. They cover customer preview, branch workspace, client reviewer, head-office administrator, and system administration.
+- The existing unit suite verifies disabled identity rejection and active-session invalidation. Full local quality checks and exact invocation results are recorded in the [Mission 13B.1 implementation report](MISSION_13B1_IMPLEMENTATION.md).
 
 | Experience | Route |
 |---|---|

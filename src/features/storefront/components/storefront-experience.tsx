@@ -61,6 +61,7 @@ export function StorefrontExperience({ data, branchCatalogues }: StorefrontExper
             <Link href="/about">About</Link>
           </nav>
           <div className="customer-header__actions">
+            <Link className="customer-signin-entry" href="/sign-in">Sign in</Link>
             <AccountDialogButton />
           </div>
         </div>

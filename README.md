@@ -10,7 +10,7 @@ Nguni_Kush is being developed locally as a customer-facing storefront and, over 
 - Local neutral-merchandise inventory test records use a separate domain contract and SQLite adapter. All four branch ledgers begin at zero; test quantities are persisted movements, not actual stock.
 - Fixture branches, categories, and products are placeholders for UI and test development only. They do not represent the real business or actual inventory.
 - PostgreSQL and Supabase are deferred, optional future backend decisions. No hosted database, container runtime, or external service is needed.
-- Git is initialized locally on `main`; there is no remote. No production credentials or services are configured.
+- Git is initialized locally on `main` with the project owner's GitHub repository configured as `origin`. No production credentials or services are configured. Routine synchronization follows [`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md); this does not include deployment.
 - Cannabis-related commercial functions remain disabled. This preview does not support purchases, payments, order acceptance, delivery, collection, or commercial advertising.
 
 ## Requirements
@@ -61,7 +61,11 @@ $env:NODE_ENV = 'development'
 npm run db:provision-local
 ```
 
-It skips existing usernames without changing passwords or roles, hashes passwords with scrypt, and prints newly generated credentials once to the terminal. Copy them to a private password manager and clear terminal scrollback. It does not persist plaintext passwords. Proposed role mapping is documented in [`docs/MISSION_13B_IMPLEMENTATION.md`](docs/MISSION_13B_IMPLEMENTATION.md); `client@...` is a provisional read-only auditor with access to synthetic head-office records, and should not be shared outside this local machine. No credential values are committed or included in the app.
+It skips existing usernames without changing passwords or roles, hashes passwords with scrypt, and saves newly generated credentials to a protected one-time local bundle. It does not persist plaintext passwords. Proposed role mapping is documented in [`docs/MISSION_13B_IMPLEMENTATION.md`](docs/MISSION_13B_IMPLEMENTATION.md); `client@...` is a provisional read-only auditor with access to synthetic head-office records, and should not be shared outside this local machine. No credential values are committed or included in the app.
+
+New passwords are protected for the current Windows user with DPAPI and stored in the Git-ignored `.local/local-dev-credentials.dpapi.json` file. To display newly generated passwords once in a private local PowerShell terminal, run `npm run db:retrieve-credentials`; this removes the encrypted bundle after retrieval. Existing account passwords are never stored or recoverable, and the provisioner never resets them. Do not record the displayed passwords in project files, screenshots, or chat.
+
+See the [Mission 13B.1 implementation report](docs/MISSION_13B1_IMPLEMENTATION.md) for the local account matrix, verified routes, screenshots, and actual test outcomes.
 
 ## Checks
 

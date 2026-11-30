@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:seed": "node scripts/seed-local-db.mjs",
-    "db:provision-local": "node scripts/provision-local-identities.mjs"
+    "db:provision-local": "node scripts/provision-local-identities.mjs",
+    "db:retrieve-credentials": "node scripts/retrieve-local-credentials.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

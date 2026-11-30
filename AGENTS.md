@@ -9,7 +9,7 @@ This file governs all work in this repository. Read it before changing code. Pro
 - Business modules depend on domain types and data-access interfaces, never on a specific database SDK, SQL dialect, or provider.
 - Use clearly labeled temporary development fixtures or an approved local adapter for development. Never present fixture data as real or production-ready.
 - PostgreSQL and Supabase are deferred, optional future backend choices. They are not prerequisites for local development; no container runtime, hosted database, or external service is required.
-- Git is initialized locally on `main` with no remote. No production credentials or services are configured.
+- Git is initialized locally on `main`; the project owner has configured the `origin` GitHub remote. No production credentials or services are configured.
 - Vitest is the unit/component test runner; Playwright is for end-to-end workflows.
 - Planned areas are listed in `docs/PRODUCT_DEFINITION.md`. A plan or placeholder is not an implemented feature or a confirmed business rule.
 - No branch names, addresses, products, prices, currency, tax treatment, operating hours, permissions, or commercial policy may be fabricated.
@@ -107,7 +107,10 @@ This file governs all work in this repository. Read it before changing code. Pro
 - Keep commits focused and descriptive. Do not amend, reset, rebase, force-push, or discard user changes without explicit direction.
 - Inspect `git status` before and after work. Do not commit secrets, local databases, build output, or dependency folders.
 - Prefer small reviewable changes. Preserve unrelated user files and explain material changes.
-- No GitHub connection or remote push without explicit authorization.
+- Follow [`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md) for the routine local-to-GitHub synchronization flow. The project owner has authorized routine synchronization of completed, reviewed work; do not ask again for that standing authorization.
+- Push completed work to a review branch and merge it to `main` only after relevant checks pass and the change is reviewed. If credentials, branch protection, conflicts, failed checks, or repository state prevent this, report the precise blocker and leave the work safely local or pushed for review; never bypass a protection or force-push.
+- Never push secrets, local databases, uploaded media, compliance evidence, generated output, dependencies, or test artifacts. Inspect staged inventory and run `git diff --cached --check` before committing.
+- GitHub synchronization does not authorize deployment, production configuration, or connecting other external services.
 
 ## Documentation
 

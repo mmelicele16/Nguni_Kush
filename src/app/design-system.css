@@ -812,6 +812,20 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .local-auth-panel > small { color: var(--color-ink-muted); }
 .local-auth-message { padding: .7rem .85rem; border: 1px solid var(--color-line); border-radius: .6rem; background: var(--color-sand); color: var(--color-ink); }
 .dev-switcher-signin { padding: .55rem .8rem; color: var(--color-forest); font-size: .82rem; font-weight: 700; text-decoration: none; }
+.customer-signin-entry { min-height: 2.65rem; display: inline-flex; align-items: center; justify-content: center; padding-inline: .75rem; border: 1px solid #d7dbd2; border-radius: .65rem; background: #fffefa; color: #334137; font-size: .8rem; font-weight: 700; text-decoration: none; }
+.customer-signin-entry:hover { border-color: #82916d; background: #f0f2e9; }
+.account-dialog__links { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-block-start: 1rem; }
+.sign-out-control { display: grid; gap: .4rem; }
+.sign-out-control p { margin: 0; color: #aab6a9; font-size: .78rem; }
+.admin-console__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.admin-console__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; }
+.admin-console__actions .account-button { min-height: 2.5rem; }
+.admin-console__actions .account-dialog { color: var(--workspace-ink); }
+@media (max-width: 47rem) {
+  .customer-signin-entry { min-height: 2.45rem; padding-inline: .6rem; font-size: .72rem; }
+  .admin-console__header { flex-direction: column; }
+  .admin-console__actions { justify-content: flex-start; }
+}
 .staff-workspace { display: grid; gap: 1rem; }
 .staff-toolbar { display: flex; align-items: end; justify-content: space-between; gap: .75rem; }
 .staff-toolbar .form-field { flex: 1; max-width: 28rem; }
