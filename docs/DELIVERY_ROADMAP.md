@@ -8,11 +8,10 @@ Complete one bounded change at a time. For each change, run its relevant verific
 
 ## Current checkpoint
 
-- The current customer preview is locally available at `http://localhost:3000/`. The open browser tab had been on `http://127.0.0.1:3213/`, where no server was listening; a Next.js server for this project reported that it was already running on port 3000.
-- In the current browser observation, Home, Branches, and Explore stayed on their routes while idle for five seconds, with no browser console errors. The Home information carousel advances by design. This did not reproduce the reported jumping on every page and does not certify stability of authenticated workspaces.
-- TypeScript and lint pass. The serial unit suite passed 148 tests with a 15-second test timeout; with the repository's 5-second default, one identity authorization test timed out under this machine's current load and passed when rerun alone with the larger command-line timeout.
-- The full Playwright runner was started with a ten-minute global timeout and two-minute per-test timeout on an isolated port, but produced no test output for several minutes and was stopped. Its result is **unverified**, not passed.
-- The shared checkout is on `main` at `cdd953f` and contains 275 changed/untracked paths from several earlier missions and the current visual work. These have not been treated as one reviewed release and must not be swept into an unrelated PR. Reconcile them into bounded feature slices before synchronizing those implementation changes.
+- The customer preview is locally available at `http://localhost:3000/`. Previous browser observation found Home, Branches, and Explore stable while idle, with no browser console errors; the Home information carousel advances by design. The reported repeated jumping was not reproduced, and authenticated workspace stability remains unverified.
+- The E2E launcher now assigns each run its own ignored SQLite database and media directory. It no longer inherits `NGUNI_KUSH_DB_PATH` or `NGUNI_KUSH_MEDIA_PATH` from the interactive development environment; intentional test-only overrides use `PLAYWRIGHT_DATABASE_PATH` and `PLAYWRIGHT_MEDIA_DIRECTORY`.
+- Focused verification on system Chrome passed the auth setup and branch-selection journey (2/2 tests) on isolated port 3201. TypeScript, lint, and the two E2E environment unit tests pass. Playwright's bundled Chromium is not installed, so browser runs use the already installed system Chrome. The full Playwright suite remains unverified.
+- The checked-in baseline is `d90791c` on `main`. The shared working tree also contains substantial uncommitted implementation work from earlier missions. That work remains separate from this focused E2E isolation change and must be reconciled into dependency-ordered, reviewed slices; no blanket acceptance is implied.
 
 ## Ordered work
 
@@ -22,7 +21,7 @@ Complete one bounded change at a time. For each change, run its relevant verific
 
 **Work:** identify why the prior browser showed jumping; compare document navigation, scroll position, runtime logs, and route behavior across customer, branch, head-office, and administration screens. Resolve port and Next.js build-directory conflicts. Keep interactive preview and Playwright server data/build directories isolated. Add a deterministic idle-navigation regression only after the failure mechanism is known.
 
-**Done when:** the documented start command opens the documented address; the same process owns that port; idle pages do not reload or move unexpectedly; representative authenticated and public routes pass bounded Chrome checks; a failed startup reports its underlying error.
+**Done when:** the documented start command opens the documented address; the same process owns that port; idle pages do not reload or move unexpectedly; representative authenticated and public routes pass bounded Chrome checks; a failed startup reports its underlying error. E2E data isolation is now addressed; remaining route stability checks and the full suite are still pending.
 
 ### 2. Reconcile and synchronize existing local implementation
 

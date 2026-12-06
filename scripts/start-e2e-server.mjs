@@ -1,13 +1,10 @@
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
-import { randomUUID } from "node:crypto";
+import { createE2EServerEnvironment } from "./e2e-server-environment.mjs";
 
 const nextCli = resolve("node_modules/next/dist/bin/next");
-const testDatabase = resolve(`.local/nguni-kush-e2e-${randomUUID()}.sqlite`);
-const testMediaDirectory = resolve(`.local/nguni-kush-e2e-media-${randomUUID()}`);
-const nextDistDir = process.env.PLAYWRIGHT_NEXT_DIST_DIR ?? ".next-e2e";
 const server = spawn(process.execPath, [nextCli, "dev", ...process.argv.slice(2)], {
-  env: { ...process.env, NEXT_DIST_DIR: nextDistDir, NGUNI_KUSH_DB_PATH: process.env.NGUNI_KUSH_DB_PATH ?? testDatabase, NGUNI_KUSH_MEDIA_PATH: process.env.NGUNI_KUSH_MEDIA_PATH ?? testMediaDirectory },
+  env: createE2EServerEnvironment(),
   stdio: "inherit",
   windowsHide: true,
 });
