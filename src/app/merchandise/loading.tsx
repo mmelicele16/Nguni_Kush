@@ -1,0 +1,1 @@
+export default function MerchandiseLoading(){return <main className="demo-catalogue" aria-busy="true" aria-live="polite"><p className="demo-catalogue__eyebrow">Loading local preview</p><div className="demo-catalogue__loading" aria-hidden="true"><span/><span/><span/><span/></div><p className="sr-only">Loading synthetic merchandise catalogue.</p></main>;}
