@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   cacheComponents: true,
   partialPrefetching: true,
+  // The application already carries a persistent local-preview disclosure;
+  // hide the Next.js route badge so it does not obscure the mobile interface.
+  // Build and runtime errors still surface in the terminal and error overlay.
+  devIndicators: false,
 };
 
 export default nextConfig;

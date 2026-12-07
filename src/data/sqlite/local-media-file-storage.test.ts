@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it } from "vitest";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { LocalMediaFileStorage } from "./local-media-file-storage";
@@ -28,6 +28,14 @@ describe("local media file storage", () => {
     const key = new LocalMediaFileStorage(directory).store(id, { mimeType: "image/png", extension: "png", width: 4, height: 3 }, bytes);
 
     expect(new LocalMediaFileStorage(directory).read(key)).toEqual(bytes);
+  });
+
+  it("reads only explicitly named neutral catalogue fixture assets", () => {
+    const directory = mkdtempSync(join(tmpdir(), "nguni-kush-media-fixture-")); directories.push(directory);
+    const bytes = Buffer.from("synthetic catalogue illustration");
+    writeFileSync(join(directory, "asset-demo-apparel-01-detail.webp"), bytes);
+    expect(new LocalMediaFileStorage(directory).read("asset-demo-apparel-01-detail.webp")).toEqual(bytes);
+    expect(() => new LocalMediaFileStorage(directory).read("asset-demo-../private.webp")).toThrow("Invalid local media storage key");
   });
 
   it("rejects unsafe IDs and traversal storage keys", () => {

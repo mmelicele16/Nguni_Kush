@@ -8,6 +8,8 @@ Nguni_Kush is being developed locally as a customer-facing storefront and, over 
 - The application uses Next.js App Router, React, and TypeScript.
 - Business modules use domain types and replaceable data-access interfaces. Storefront concept content remains fixture-based; organisation, branch, identity and internal governance records use server-side local SQLite adapters.
 - Local neutral-merchandise inventory test records use a separate domain contract and SQLite adapter. All four branch ledgers begin at zero; test quantities are persisted movements, not actual stock.
+- The local neutral-merchandise commerce simulation persists per-account test baskets and immutable synthetic test orders in isolated SQLite tables. Its simulated outcomes do not create sales, payments, inventory movements, delivery or fulfilment records. See [`docs/LOCAL_COMMERCE_SIMULATION.md`](docs/LOCAL_COMMERCE_SIMULATION.md).
+- The local system-administrator console at `/admin` provides account, status, branch membership, role/grant, safe diagnostics, fixture verification and administration audit workflows. It never displays environment values or credential material.
 - Fixture branches, categories, and products are placeholders for UI and test development only. They do not represent the real business or actual inventory.
 - PostgreSQL and Supabase are deferred, optional future backend decisions. No hosted database, container runtime, or external service is needed.
 - Git is initialized locally on `main` with the project owner's GitHub repository configured as `origin`. No production credentials or services are configured. Routine synchronization follows [`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md); this does not include deployment.
@@ -31,8 +33,12 @@ Start the local development server with `npm run dev`, then open:
 - Head-office preview: `http://localhost:3000/head-office`
 - Local workspace selector: `http://localhost:3000/workspace` (requires a signed-in development identity)
 - Restricted local administration: `http://localhost:3000/admin` (requires the local system-administrator role)
+- Head-office carousel manager: `http://localhost:3000/head-office/hero-carousel` (requires explicit head-office scope and carousel permission)
 - Branch inventory test: `http://localhost:3000/branch/inventory?branchId=development-branch-01`
 - Head-office inventory view: `http://localhost:3000/head-office/inventory`
+- Synthetic customer basket: `http://localhost:3000/basket` (local customer-preview identity required)
+- Synthetic checkout and test history: `/checkout`, `/orders` (local customer-preview identity required)
+- Head-office simulation inspection: `http://localhost:3000/head-office/simulation-orders` (explicit head-office report permission required)
 
 The management workspaces read and edit local organisation and branch records. Local identity, staff access and internal governance workflows are development-only. Branch context controls only the preview; it is not authentication or authorization. Compliance records, approvals and evidence describe internal review state only and do not verify legal authorization. Management API mutations are available only while running the Next.js development server. Nothing enables commercial workflows.
 
@@ -115,9 +121,11 @@ The branch catalogue contract is separate from the design-sample gallery. In thi
 
 The supplied product baseline and visual references inform the premium, botanical customer-facing direction. The supplied logo is used provisionally. Product and packaging photographs are local development concept fixtures only; embedded text and product details are unverified. No verified catalogue data or operational flows have been supplied.
 
-Mission 13B partially integrates local account/workspace entry points, branch and head-office navigation, a dark visual direction, and neutral inventory testing. It does not implement the requested hero-carousel manager, forty-item neutral PIM seed with distinct imagery, or neutral commerce simulation. The full status, test results, and remaining blockers are recorded in [`docs/MISSION_13B_IMPLEMENTATION.md`](docs/MISSION_13B_IMPLEMENTATION.md). Inventory fixtures are synthetic and zero-initialized; any test movement must remain clearly labelled as local development data.
+Missions 13B.2–13B.5 provide the local customer presentation, managed neutral informational carousel, 40-item synthetic merchandise catalogue, neutral inventory test foundation, isolated local test-commerce simulation, integrated workspace navigation and safe local administration. All catalogue, stock, basket and order values are synthetic; regulated publication and commercial activity remain disabled. See [`docs/MISSION_13B_IMPLEMENTATION.md`](docs/MISSION_13B_IMPLEMENTATION.md), [`docs/SYNTHETIC_CATALOGUE_AND_INVENTORY.md`](docs/SYNTHETIC_CATALOGUE_AND_INVENTORY.md), [`docs/LOCAL_COMMERCE_SIMULATION.md`](docs/LOCAL_COMMERCE_SIMULATION.md), and the step-by-step [`docs/LOCAL_DEMO_GUIDE.md`](docs/LOCAL_DEMO_GUIDE.md).
 
 The local system-administrator role is limited to identity and role administration; head-office business access requires a separately assigned head-office role. This boundary is enforced in SQLite migration 011 and server authorization.
+
+The administration console also provides safe runtime/database diagnostics, disabled capability-gate status, synthetic fixture counts, an idempotent fixture verification action, and local access audit history. Fixture verification preserves saved records and cannot reset the local database. See [`docs/LOCAL_DEMO_GUIDE.md`](docs/LOCAL_DEMO_GUIDE.md) for secure account provisioning and workspace-specific testing journeys.
 
 Internal branch/head-office content and media workspaces are available at `/branch/records`, `/branch/media`, `/head-office/content`, `/head-office/media`, and `/head-office/visual-studio`. These store clearly identified local-only drafts and images in migration-002 SQLite tables and ignored `.local/media/` files. The APIs and file delivery are development-only, require local identity/permission checks, and are not production identity or authorization workflows. Media provenance/review and Visual Studio comparison are internal records only; AI generation, public publication and commercial use are unavailable.
 
@@ -125,4 +133,7 @@ Internal branch/head-office content and media workspaces are available at `/bran
 
 Staff and local account management are available at `/head-office/staff`; provisional roles and grants are at `/head-office/access`. Branch users with assigned access can use `/branch/staff` to view their assigned development staff. The first local administrator is created once at `/sign-in` with a developer-supplied display name, username, and password of at least 14 characters. No default credentials are seeded. Local passwords use salted scrypt verifiers; local sessions are revocable and expire. After sign-in, head-office grants open the head-office console, while branch-only accounts open an explicitly assigned branch; an account with no workspace assignment receives a clear message. These are replaceable development controls, not production-ready identity/security. Use synthetic staff data only. See [Open client decisions](docs/OPEN_CLIENT_DECISIONS.md) for production identity, role governance, privacy, and retention decisions still required.
 
-Before catalogue-management implementation, review [the catalogue architecture and UX proposal](docs/CATALOGUE_ARCHITECTURE_PROPOSAL.md) and the categorized [open client decisions](docs/OPEN_CLIENT_DECISIONS.md). The proposal is not an approved schema or implemented feature.
+The neutral synthetic merchandise preview is implemented locally. The proposal for a real/public production catalogue remains provisional; see [the catalogue architecture and UX proposal](docs/CATALOGUE_ARCHITECTURE_PROPOSAL.md) and the categorized [open client decisions](docs/OPEN_CLIENT_DECISIONS.md). Synthetic fixtures do not approve any production schema, products or commercial workflow.
+# Synthetic merchandise preview
+
+The local-only neutral merchandise catalogue is available at `/merchandise`. It contains 40 synthetic items with locally authored illustration assets and synthetic ZAR values for UI development. Every record is linked to internal product information and draft media. It is not a real client catalogue or an offer for sale. No purchases, payments, order acceptance or fulfilment are active. See [the catalogue and inventory notes](docs/SYNTHETIC_CATALOGUE_AND_INVENTORY.md).

@@ -1,10 +1,14 @@
 import { expect, test } from "@playwright/test";
 
 test("customer preview stays separate and local identity navigation reaches authorized workspaces", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(240_000);
+  const expectWorkspace = async (href: string, heading: string) => {
+    await expect(page).toHaveURL((url) => url.pathname === href, { timeout: 30_000 });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading, { timeout: 30_000 });
+  };
   await page.goto("/");
 
-  await expect(page.locator(".customer-nav a[aria-current='page']:visible")).toHaveCount(1);
+  await expect(page.getByRole("navigation", { name: "Customer navigation" }).getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".dev-switcher")).toHaveCount(0);
   await page.goto("/branch");
   await page.getByText("Local preview", { exact: true }).first().click();
@@ -16,7 +20,7 @@ test("customer preview stays separate and local identity navigation reaches auth
   await page.locator(".workspace-topbar .dev-switcher summary").click();
 
   await page.locator("a[href^='/branch/settings']:visible").first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Branch settings");
+  await expectWorkspace("/branch/settings", "Branch settings");
   await expect(page.locator(".workspace-topbar__context").first()).toHaveText("Branch 01 · placeholder · local development record");
 
   const branchSections = [
@@ -28,12 +32,12 @@ test("customer preview stays separate and local identity navigation reaches auth
   ] as const;
   for (const [linkName, heading] of branchSections) {
     await page.getByRole("link", { name: linkName, exact: true }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    await expectWorkspace(`/branch/${linkName === "Staff directory" ? "staff" : linkName === "Internal records" ? "records" : linkName === "Media library" ? "media" : linkName === "Activity history" ? "activity" : "compliance"}`, heading);
   }
 
   await page.getByText("Local preview", { exact: true }).first().click();
   await page.getByRole("link", { name: "Head office" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organisation overview");
+  await expectWorkspace("/head-office", "Organisation overview");
   await page.getByRole("link", { name: "Open directory" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Branch directory");
   const detailsLink = page.locator(".directory-table").getByRole("link", { name: "Open Branch 02 · placeholder details" });

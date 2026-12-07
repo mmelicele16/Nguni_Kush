@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-The client approved the Mission 05B direction as a provisional foundation. Mission 13B then explicitly directed active app surfaces toward a compact charcoal and deep forest palette. The customer storefront and shared management shells now follow that Mission 13B direction; this is a direct, mission-scoped update to the earlier warm editorial treatment, not a final brand approval. It does not establish the final logo, full brand identity, verified product imagery or copy, or legal approval.
+The client has now directly requested a full visual reset using the supplied Nguni_Kush logo as provisional brand artwork. The active direction is warm parchment, charcoal ink and deep forest green, with restrained olive and brass accents. Use the mark without letting its palette dominate every surface. This supersedes the earlier Mission 13B dark customer palette and is not a final brand approval. It does not verify product imagery or copy, image rights, business details, or legal approval.
 
 The system supports three related but distinct experiences:
 
@@ -25,7 +25,7 @@ Extend these sources and patterns instead of building parallel styles or control
 
 ## Visual language
 
-The active application palette is restrained: charcoal page surfaces, deep forest navigation, softened olive/lime accents, and high-contrast neutral text. Use colour to establish hierarchy and status, not as decoration. Customer cards and operational data panels use subtle dark raised surfaces; branch and head-office retain distinct navigation and scope while sharing the same interface language. Supplied product and packaging concepts have warm backgrounds, but those image colours do not define the application chrome.
+The active application palette is restrained: warm parchment page surfaces, deep forest navigation and actions, charcoal ink, and quiet olive or brass accents. Use colour to establish hierarchy and status, not as decoration. Customer pages are image-led and editorial without oversized mobile heroes. Branch and head-office retain distinct navigation and scope while sharing the same interface language. The supplied retail interior is only an illustrative atmosphere reference and must be labelled as such; it is not a verified Nguni_Kush location. Product imagery and all represented product details remain synthetic or unverified unless the client confirms them.
 
 Use clean sans-serif typography for application surfaces. Keep headings compact, especially on mobile. Operational screens prioritize legibility, scanability, aligned labels, and compact hierarchy. Do not use display type to inflate routine management views or introduce oversized mobile heroes.
 
@@ -35,19 +35,19 @@ Treat these as the current approved starting values. Add or revise tokens delibe
 
 | Token | Current value | Intended use |
 |---|---|---|
-| `--customer-bg` | `#101512` | Customer application page surface |
-| `--customer-surface` | `#171e19` | Customer cards and dialogs |
-| `--customer-surface-raised` | `#1d2620` | Raised customer controls |
-| `--customer-line` | `#303b33` | Customer borders and separators |
-| `--customer-text` | `#edf0e8` | Customer primary text |
-| `--customer-muted` | `#b2bcb0` | Supporting customer text |
-| `--customer-olive` | `#a0ad72` | Restrained accent/status |
-| `--workspace-paper` | `#111713` | Workspace application background |
-| `--workspace-surface` | `#19211b` | Workspace content surfaces |
-| `--workspace-line` | `#303a32` | Workspace borders and separators |
-| `--workspace-ink` | `#e5eae1` | Workspace primary text |
-| `--workspace-muted` | `#b1bcb1` | Supporting workspace text |
-| `--workspace-forest` | `#b4c783` | Workspace action/link accent |
+| `--customer-bg` | `#f3efe5` | Customer application page surface |
+| `--customer-surface` | `#fffdf7` | Customer cards and dialogs |
+| `--customer-surface-raised` | `#f6f1e7` | Raised customer controls |
+| `--customer-line` | `#ded7c9` | Customer borders and separators |
+| `--customer-text` | `#24241e` | Customer primary text |
+| `--customer-muted` | `#6c6c61` | Supporting customer text |
+| `--customer-olive` | `#67734c` | Restrained accent/status |
+| `--workspace-paper` | `#f1ede3` | Workspace application background |
+| `--workspace-surface` | `#fffdf7` | Workspace content surfaces |
+| `--workspace-line` | `#ddd6c8` | Workspace borders and separators |
+| `--workspace-ink` | `#24261f` | Workspace primary text |
+| `--workspace-muted` | `#686b61` | Supporting workspace text |
+| `--workspace-forest` | `#51613d` | Workspace action/link accent |
 | `--color-paper` | `#f5f4ed` | Legacy neutral token for unthemed legacy widgets; migrate when touched |
 | `--color-surface` | `#fffefa` | Legacy neutral token for unthemed legacy widgets; migrate when touched |
 | `--radius-card` | `1.1rem` | Customer-facing cards |
@@ -58,7 +58,7 @@ Some existing selectors use context-specific values in addition to these root to
 
 ## Layout and responsive behavior
 
-- Design mobile-first. Customer pages should feel like a focused application, not a conventional catalogue template.
+- Design mobile-first. Customer pages combine considered editorial imagery and a usable shopping-style catalogue while remaining clearly non-operational for this local preview.
 - Avoid oversized hero sections on phones. Put branch context, primary task, and useful content early in the viewport. Keep hero headings at application scale and image panels rectangular; avoid circular image masks or overlays that obscure the reference image.
 - Use the established customer bottom navigation on narrow screens and branch/head-office mobile navigation patterns. Keep management workspace switching in the discreet development preview affordance; it is not customer navigation or authentication.
 - At desktop widths, retain a clear content column and structured sidebar navigation for management. Head-office screens should support information-dense work without becoming crowded.
@@ -114,4 +114,4 @@ For every significant new screen or interaction:
 
 ## Known follow-up issues
 
-See [`ENGINEERING_BACKLOG.md`](ENGINEERING_BACKLOG.md) for outstanding accessibility review, illustrative-image loading/performance, and development-indicator polish. These follow-ups do not authorize an application redesign or external infrastructure.
+See [`ENGINEERING_BACKLOG.md`](ENGINEERING_BACKLOG.md) for outstanding accessibility review, illustrative-image loading/performance, and development-indicator polish. This visual refresh follows the client's direct request and does not authorize external infrastructure or commercial activation.

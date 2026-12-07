@@ -11,7 +11,9 @@ test("head office can maintain local staff access and screenshots show the workf
   await page.getByLabel("Email").fill("");
   await page.getByLabel("Phone").fill("");
   await page.getByLabel("Job title").fill("Test role");
+  const createStaffResponse = page.waitForResponse((response) => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/dev/access/staff", { timeout: 30_000 });
   await page.getByRole("button",{name:"Save staff"}).click();
+  expect((await createStaffResponse).status()).toBe(201);
   await expect(page.getByRole("status")).toContainText("saved to local development data");
   await expect(page.getByText(`E2E Local Member ${suffix}`).first()).toBeVisible();
   const staffId=await page.locator(".staff-detail").getAttribute("data-staff-id");
