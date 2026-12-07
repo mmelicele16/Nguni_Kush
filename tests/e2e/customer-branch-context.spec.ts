@@ -7,6 +7,11 @@ test("customer branch selection follows the browse and item detail journey", asy
   await expect(page).toHaveURL(/\/branches\/development-branch-02$/);
 
   await page.goto("/");
+  // Exercise the narrow pre-hydration race: a link can still hold its
+  // server-safe URL after the persisted branch preference is already present.
+  await page.getByRole("link", { name: "Browse demo goods" }).evaluate((link) => {
+    link.setAttribute("href", "/merchandise");
+  });
   await page.getByRole("link", { name: "Browse demo goods" }).click();
   await expect(page).toHaveURL(/\/merchandise\?branchId=development-branch-02$/);
   await expect(page.getByText("Branch context · Branch 02 · placeholder")).toBeVisible();
