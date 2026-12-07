@@ -9,12 +9,13 @@ test("customer branch selection follows the browse and item detail journey", asy
   await page.goto("/");
   await page.getByRole("link", { name: "Browse demo goods" }).click();
   await expect(page).toHaveURL(/\/merchandise\?branchId=development-branch-02$/);
-  await expect(page.getByLabel("Catalogue branch context")).toHaveValue("development-branch-02");
   await expect(page.getByText("Branch context · Branch 02 · placeholder")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Change preview branch" })).toContainText("Branch 02 · placeholder");
 
-  await page.getByLabel("Catalogue branch context").selectOption("development-branch-03");
+  await page.getByRole("button", { name: "Change preview branch" }).click();
+  await page.getByRole("dialog", { name: "Choose a branch" }).getByRole("button", { name: /Branch 03 · placeholder/ }).click();
   await expect(page).toHaveURL(/\/merchandise\?branchId=development-branch-03$/);
-  await expect(page.getByLabel("Catalogue branch context")).toHaveValue("development-branch-03");
+  await expect(page.getByRole("button", { name: "Change preview branch" })).toContainText("Branch 03 · placeholder");
   await expect.poll(() => page.evaluate(() => localStorage.getItem("nguni-kush.preview-branch.v1"))).toBe("development-branch-03");
 
   await page.getByRole("link", { name: "Fieldwork Tee" }).click();
@@ -22,7 +23,8 @@ test("customer branch selection follows the browse and item detail journey", asy
   await expect(page.getByRole("link", { name: "← Collection" })).toHaveAttribute("href", "/merchandise?branchId=development-branch-03");
 
   await page.getByRole("link", { name: "← Collection" }).click();
-  await page.getByLabel("Catalogue branch context").selectOption("all");
+  await page.getByRole("button", { name: "Change preview branch" }).click();
+  await page.getByRole("dialog", { name: "Choose a branch" }).getByRole("button", { name: /All branch previews/ }).click();
   await expect(page).toHaveURL(/\/merchandise$/);
   await expect.poll(() => page.evaluate(() => localStorage.getItem("nguni-kush.preview-branch.v1"))).toBeNull();
   await page.goto("/");
