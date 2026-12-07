@@ -26,8 +26,8 @@ test("carousel images, controls, customer destinations, and internal management 
   await expect(carousel.getByRole("heading", { level: 2 })).toHaveText("Landscape study");
   await expect(carousel.locator(".hero-carousel__watermark")).toHaveText("Development sample · not published");
   await expect(carousel.locator(".hero-carousel__pagination button")).toHaveCount(4);
-  const imageWidth = await carousel.locator(".hero-carousel__visual img").evaluate((image: HTMLImageElement) => image.naturalWidth);
-  expect(imageWidth).toBeGreaterThan(0);
+  await carousel.scrollIntoViewIfNeeded();
+  await expect.poll(() => carousel.locator(".hero-carousel__visual img").evaluate((image: HTMLImageElement) => image.naturalWidth), { timeout: 10_000 }).toBeGreaterThan(0);
   await carousel.getByRole("button", { name: "Next slide" }).click();
   await expect(carousel.getByRole("heading", { level: 2 })).toHaveText("Space study");
   await carousel.focus();
