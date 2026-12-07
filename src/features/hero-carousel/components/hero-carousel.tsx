@@ -44,7 +44,7 @@ export function HeroCarousel({ slides, localPreview = false, label = "Featured i
 
   return <section className={`hero-carousel${localPreview?" hero-carousel--local-preview":""}`} aria-label={label} aria-roledescription="carousel" tabIndex={0} onKeyDown={onKeyDown} onTouchStart={(event)=>setTouchStart(event.touches[0].clientX)} onTouchEnd={touchEnd}>
     <div className="hero-carousel__visual">
-      <Image src={current.imageUrl} alt={current.imageAlt} fill priority unoptimized sizes="(max-width: 760px) 100vw, 58vw" />
+      <Image src={current.imageUrl} alt={current.imageAlt} fill loading="lazy" unoptimized sizes="(max-width: 760px) 100vw, 58vw" />
       {localPreview?<span className="hero-carousel__watermark">Development sample · not published</span>:null}
       <span className="hero-carousel__count">{String(normalizedIndex+1).padStart(2,"0")} <span>/</span> {String(slides.length).padStart(2,"0")}</span>
     </div>

@@ -61,7 +61,7 @@ export function StorefrontExperience({ data, branchCatalogues, demoProducts = []
     <main id="main-content" className="customer-main customer-home">
       <section className="customer-editorial-hero" aria-labelledby="customer-hero-title">
         <div className="customer-editorial-hero__copy"><p className="eyebrow">NGUNI_KUSH · LOCAL CONCEPT</p><h1 id="customer-hero-title">One digital home.<br /><em>Four local shops.</em></h1><p>Choose a shop to explore its branch context and the local Nguni_Kush experience.</p><div className="customer-editorial-hero__actions"><button type="button" className="button-primary" onClick={openBranchPicker}>Choose a shop <AppIcon name="arrow" /></button><Link className="button-secondary" href={merchandiseHref}>Browse demo goods</Link></div></div>
-        <figure className="customer-editorial-hero__image"><Image src="/development-fixtures/store-interior-reference.jpg" alt="Illustrative botanical retail interior used as a visual reference, not a Nguni_Kush branch" fill priority sizes="(max-width: 760px) 100vw, 56vw" /><figcaption>Retail atmosphere · illustrative reference, not a verified location</figcaption></figure>
+        <figure className="customer-editorial-hero__image"><Image src="/development-fixtures/store-interior-reference.jpg" alt="Illustrative botanical retail interior used as a visual reference, not a Nguni_Kush branch" fill preload sizes="(max-width: 760px) 100vw, 56vw" /><figcaption>Retail atmosphere · illustrative reference, not a verified location</figcaption></figure>
       </section>
 
       <section className="customer-branch-panel" id="branches" aria-labelledby="branch-heading">

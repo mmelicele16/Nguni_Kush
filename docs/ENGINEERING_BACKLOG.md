@@ -12,10 +12,11 @@ This is the project backlog for engineering quality follow-ups that do not block
 
 ### PERF-01 — Illustrative storefront image loading and LCP hint
 
-- **Status:** Open; Mission 13A sets the repeated below-fold product-card image usage to lazy while keeping the hero eager. The Next.js browser LCP hint for `/development-fixtures/illustrative-product-02.webp` still appears in final browser runs, so the underlying hint is unresolved.
-- **Mission 13A evidence:** Full 34-test system-Chrome Playwright run repeatedly emitted the hint. The repeated lazy card use alone did not suppress it. Existing asset sizes were inspected (approximately 76.5–202.9 KB across five WebPs); no claim about measured real-user LCP is made.
-- **Scope:** Review which image is actually above the fold, its rendered dimensions and responsive behavior, priority/eager loading versus lazy loading for below-fold copies, and delivered file size. Avoid eagerly loading every use of the same asset.
-- **Acceptance:** Confirm the rendered LCP element at representative mobile and desktop sizes; set an appropriate loading strategy per use; inspect browser output and production behavior; retain clear illustrative-content labeling. Revisit sizing/compression when approved product photography is supplied.
+- **Status:** In progress; loading behavior now distinguishes the customer hero, the first visible catalogue result, below-fold catalogue cards, and the lower-page information carousel. The focused System Chrome checks and optimized production build pass; real production-runtime LCP measurements remain outstanding.
+- **Earlier evidence:** Full 34-test system-Chrome Playwright run repeatedly emitted the hint. Five concept WebPs measured approximately 76.5–202.9 KB; no claim about measured real-user LCP was made.
+- **Change:** The confirmed top-of-page retail hero and product-detail lead image use the Next.js 16 `preload` prop. The merchandise grid now eagerly loads only its first result at high fetch priority and leaves remaining cards lazy; the lower-page information carousel is lazy. The home page's below-fold product cards remain lazy.
+- **Verification (7 December 2026):** The focused System Chrome run passed 8 customer/catalogue cases, including successful rendering of all 40 catalogue images and checks that only the first catalogue result is eager/high priority. The optimized build generated all 81 pages. Development console still reports a carousel LCP candidate after full-page screenshot capture; that capture expands the browser's visual viewport, so the warning does not establish that the carousel is an actual initial-viewport LCP element. No production-runtime LCP measurement was taken. The item remains open for clean viewport and production-runtime measurement.
+- **Acceptance:** Confirm the rendered LCP element at representative mobile and desktop sizes; inspect browser output and production behavior; retain clear illustrative-content labeling. Revisit sizing/compression when approved product photography is supplied.
 
 ### UX-02 — Development indicators and screenshot polish
 

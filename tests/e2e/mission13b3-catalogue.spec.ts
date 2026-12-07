@@ -10,6 +10,7 @@ test("synthetic catalogue, product media and authorized inventory workspaces ren
  await expect(page.getByRole("heading",{name:/Everyday goods/})).toBeVisible();
  await expect(page.locator(".demo-product-card")).toHaveCount(40);
  const images=page.locator(".demo-product-card__image img");await expect(images).toHaveCount(40);
+ await expect(images.nth(0)).toHaveAttribute("loading","eager");await expect(images.nth(0)).toHaveAttribute("fetchpriority","high");await expect(images.nth(1)).toHaveAttribute("loading","lazy");await expect(images.nth(1)).toHaveAttribute("fetchpriority","auto");
  for(let index=0;index<40;index++){await images.nth(index).scrollIntoViewIfNeeded();await expect.poll(()=>images.nth(index).evaluate((image:HTMLImageElement)=>image.complete&&image.naturalWidth>0),{timeout:15000}).toBe(true);}
  await page.screenshot({path:resolve(screenshots,"catalogue-desktop.png"),fullPage:true});
  await page.getByLabel("Search merchandise").fill("canvas");await expect(page.locator(".demo-product-card")).toHaveCount(4);
