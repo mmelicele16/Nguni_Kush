@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-This is a local development-only demonstration dataset and interface. It contains neutral merchandise concepts only. The products, descriptions, artwork, branch associations, quantities and ZAR values are synthetic. They do not describe client stock, approved product claims, actual prices, tax treatment, availability or an offer to sell. Internal product records remain drafts. Purchases, payment, fulfilment and regulated product publication are not implemented or enabled.
+This is a local development-only demonstration dataset and interface. It contains neutral merchandise concepts only. The products, descriptions, artwork, branch associations, quantities and ZAR values are synthetic. They do not describe client stock, approved product claims, actual prices, tax treatment, availability or an offer to sell. Internal product records remain drafts. A separate isolated development commerce simulation can exercise test baskets/orders; real purchases, payment processing, fulfilment and regulated product publication are not implemented or enabled.
 
 ## Data ownership
 

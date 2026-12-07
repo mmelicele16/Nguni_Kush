@@ -8,12 +8,12 @@ Complete one bounded change at a time. For each change, run its relevant verific
 
 ## Current checkpoint
 
-- The customer preview is locally available at `http://localhost:3000/`. Browser observation found Home, Branches, and Explore stable while idle, with no browser console errors; the Home information carousel advances by design. The reported repeated jumping has not been reproduced. Authenticated workspace navigation and the 320 CSS-pixel branch workspace layout also passed in system Chrome.
-- The E2E launcher now assigns each run its own ignored SQLite database and media directory. It no longer inherits `NGUNI_KUSH_DB_PATH` or `NGUNI_KUSH_MEDIA_PATH` from the interactive development environment; intentional test-only overrides use `PLAYWRIGHT_DATABASE_PATH` and `PLAYWRIGHT_MEDIA_DIRECTORY`.
-- Isolated Playwright authentication setup passed (1/1) and the focused workspace-navigation project passed (4/4) in installed system Chrome, with one worker and bounded timeouts. Coverage includes the customer preview and local identity navigation, account shell, and branch workspace at 320 CSS pixels. The earlier apparent runner stall was caused by the restricted execution sandbox rejecting Playwright's loopback health check with `connect EACCES 127.0.0.1:<port>`; rerunning with authorized local loopback access started Next normally and completed the tests. This is an environment restriction, not an application navigation failure. Playwright's bundled Chromium is not installed, so browser runs use system Chrome; the full Playwright suite remains unverified.
-- A separate isolated idle-stability diagnostic passed on six representative public and authenticated routes (Home, branch directory, public branch detail, branch settings, head-office branch detail, and head-office reports). Each remained on the same document for seven seconds with no main-frame navigation, document reload, or scroll drift. This confirms stability for those sampled routes in the isolated System Chrome run only; the original reported behavior was not reproduced, and every route has not been sampled.
-- In the live local preview, Home and the public Branch 01 information page load, anonymous access to `/branch` redirects to sign-in, and selecting Branch 01 on its information page is reflected in Home and catalogue links after returning.
-- The current reviewed `main` baseline is `5adf1be` (delivery roadmap, isolated Playwright preview-data changes, and authenticated workspace verification). The shared working tree also contains substantial uncommitted implementation work from earlier missions. That work remains separate from this focused stability update and must be reconciled into dependency-ordered, reviewed slices; no blanket acceptance is implied.
+- As of 7 December 2026, reviewed `main` is `8cf4dc6` (PR #23), the working tree is clean, and `main` is synchronized with `origin/main`.
+- Local startup remains `npm run dev`; the normal preview URL is `http://localhost:3000/`. The report that pages jumped repeatedly was not reproduced on six representative public and authenticated routes in an isolated seven-second-per-route diagnostic. This does not establish that every route is idle-stable.
+- The E2E launcher isolates SQLite and media data per run, with `PLAYWRIGHT_DATABASE_PATH` and `PLAYWRIGHT_MEDIA_DIRECTORY` as intentional test-only overrides.
+- The complete System Chrome Playwright suite passed 51/51 with one worker and a 20-minute global timeout (15.5 minutes). The full Vitest suite passed 36 files/151 tests; TypeScript, lint, and an isolated production build passed (81 generated routes). Browser automation uses installed system Chrome because Playwright-managed Chromium is not installed.
+- Criterion 17 (native Chrome 200% zoom) remains NOT VERIFIED. The hydration warning, runtime image LCP, development-indicator polish, and other recorded usability/performance items remain open in `ENGINEERING_BACKLOG.md`.
+- Roadmap phase 8 remains a client-input and activation dependency. Real branch identity, catalogue, prices, legal permissions, privacy/age rules, operational policies and commercial integrations must come from the client and are not inferred from local synthetic data.
 
 ## Ordered work
 
@@ -23,7 +23,7 @@ Complete one bounded change at a time. For each change, run its relevant verific
 
 **Work:** identify why the prior browser showed jumping; compare document navigation, scroll position, runtime logs, and route behavior across customer, branch, head-office, and administration screens. Resolve port and Next.js build-directory conflicts. Keep interactive preview and Playwright server data/build directories isolated. Add a deterministic idle-navigation regression only after the failure mechanism is known.
 
-**Done when:** the documented start command opens the documented address; the same process owns that port; idle pages do not reload or move unexpectedly; representative authenticated and public routes pass bounded Chrome checks; a failed startup reports its underlying error. E2E data isolation and representative public/authenticated navigation and idle-stability checks are verified. Broad idle observation across every route and the full Playwright suite remain pending.
+**Status:** E2E data isolation, representative public/authenticated navigation and idle-stability checks, and the complete Playwright suite are verified. Broad idle observation across every route remains unverified.
 
 ### 2. Reconcile and synchronize existing local implementation
 
@@ -84,3 +84,16 @@ Complete one bounded change at a time. For each change, run its relevant verific
 ## Scope distinction
 
 The target is one modular monolith with distinct customer, branch, head-office, and administration experiences. Local SQLite is the current development adapter. This plan does not authorize external infrastructure, Supabase, Docker, hosting, production data, production deployment, or regulated commercial activation.
+
+## Current phase status
+
+| Phase | Current status |
+|---|---|
+| 1. Local development and browser verification | Implemented; full System Chrome suite passes. Idle stability is sampled, not exhaustive. |
+| 2. Existing implementation and Git history | Reconciled through PR #23; `main` is clean and synchronized at `8cf4dc6`. |
+| 3. Customer marketplace preview | Local preview and neutral catalogue journeys are implemented and covered; no regulated product publication or commercial checkout. |
+| 4. Branch workspaces and inventory | Local, synthetic branch-scoped workflows are implemented and tested; not actual business stock or operations. |
+| 5. Head-office and administration | Local management, governance, reporting, and access workflows are implemented with explicit local permissions; no production identity. |
+| 6. Product information and imagery | Local PIM, protected media and Visual Studio workflows exist; image performance/accessibility review remains open. |
+| 7. Neutral end-to-end simulation | Isolated local simulated orders are implemented and covered; no payment provider or fulfilment. |
+| 8. Client decisions and activation readiness | Blocked on verified client facts, policy decisions, permissions and approvals; no activation is inferred. |

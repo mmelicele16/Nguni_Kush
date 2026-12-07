@@ -1,6 +1,6 @@
 # Nguni_Kush local demonstration guide
 
-This guide describes the current local development application as of Mission 13B.5. All accounts, branches, catalogue entries, prices, stock records, carousel slides and orders used for demonstration are local synthetic records. Nothing here activates commercial operations or represents production readiness.
+This guide describes the current local development application as of the Mission 13B integration checkpoint on 7 December 2026 (main commit `8cf4dc6`). All accounts, branches, catalogue entries, prices, stock records, carousel slides and orders used for demonstration are local synthetic records. Nothing here activates commercial operations or represents production readiness. The latest full System Chrome Playwright run passed 51/51 tests; see `DELIVERY_ROADMAP.md` and `ACCEPTANCE_CRITERIA.md` for the exact verification record and remaining manual checks.
 
 ## Prerequisites and startup
 
@@ -127,3 +127,4 @@ In `/admin`, **Development dataset** shows current persisted counts. **Verify / 
 - The client has not supplied all production role, privacy, retention, legal/compliance, pricing, tax, fulfilment, and operational policies. See [`OPEN_CLIENT_DECISIONS.md`](OPEN_CLIENT_DECISIONS.md).
 - Accessibility, illustrative-image performance, development indicator polish, hydration warning, and protected PDF/Visual Studio accessibility/performance checks remain in [`ENGINEERING_BACKLOG.md`](ENGINEERING_BACKLOG.md).
 - Playwright screenshots, when captured, are written under the ignored `.local/verification/` paths and remain on this machine.
+- Native Chrome page zoom at 200% has not been manually verified. This remains an explicit accessibility check and is not covered by responsive viewport emulation.

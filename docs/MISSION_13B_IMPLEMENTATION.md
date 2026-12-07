@@ -2,6 +2,10 @@
 
 This document records the local implementation scope and evidence. It is not a product acceptance certificate or production readiness claim.
 
+## Current status addendum — 7 December 2026
+
+The phase table and test record below were written before the 13B.2–13B.5 integration work finished and have been reconciled against current `main` (`8cf4dc6`, PR #23). The managed informational carousel, neutral forty-item PIM dataset, isolated test commerce simulation, administration diagnostics and integrated navigation are implemented. The current full System Chrome Playwright suite passes 51/51; Vitest passes 36 files/151 tests; TypeScript, lint and an isolated production build pass (81 generated routes). The exact historical 29 November results below are retained as historical evidence only. Native Chrome 200% zoom remains NOT VERIFIED; hydration and image performance observations remain open in `ENGINEERING_BACKLOG.md`. This update does not certify production readiness or commercial activation.
+
 ## Implemented in this stage
 
 - Integrated local sign-in improvements: password visibility, safe relative return paths, email-form usernames, expired-session notice handling, and a current local account profile/workspace list.
@@ -18,26 +22,26 @@ This document records the local implementation scope and evidence. It is not a p
 |---|---|---|
 | 1. Preserve existing investment | PASS | Existing routes, adapters, migrations, permissions, and documentation were inspected; `v0.6.0-local` exists and remains preserved. |
 | 2. Authentication experience | PASS, local only | Sign-in, sign-out, session/expiry handling, account profile, safe return paths, and authorized workspace selection are integrated. This is not production identity. |
-| 3. Development identity provisioning | PARTIAL | Idempotent development-only provisioner maps proposed accounts to current roles and hashes random one-time passwords. It was not run here, so no generated credentials are reported. |
-| 4. Routing and discoverability | PARTIAL | Main customer, branch, head-office, workspace, and local admin entry points exist. Not every existing module has complete route-by-route browser coverage. |
+| 3. Development identity provisioning | IMPLEMENTED, local only | Development-only provisioner maps proposed accounts to roles and hashes unique one-time passwords. It is not production identity; this record does not claim newly provisioned credentials. |
+| 4. Routing and discoverability | IMPLEMENTED | Customer, branch, head-office, workspace, and local admin entry points are integrated; the complete System Chrome regression passes. This is not proof that every visible control was manually audited. |
 | 5. Visual redesign | PASS, representative surfaces | Charcoal/forest surfaces, restrained olive accents, compact sans-serif typography, rectangular image treatment, and responsive navigation are applied. Dev indicator overlap remains open. |
 | 6. Customer application shell | PASS, preview only | Home, Explore, Branches, corporate information, and Account navigation are present; no commerce controls are active. |
-| 7. Managed hero carousel | NOT IMPLEMENTED | No carousel CRUD, image review/publication lifecycle, or public slide behavior. |
-| 8. Branch experience | PARTIAL | Branch selection/context and placeholder branch detail exist. Public operating hours/contact/approved branch-image management is unavailable because no public-field policy or verified branch facts exist. |
-| 9. Neutral 40-record PIM dataset | NOT IMPLEMENTED | No 40-record dataset or unique per-record gallery assets. Existing five client-supplied images remain unverified concept references. |
-| 10. Neutral inventory foundation | PASS, local technical fixture | Branch-scoped zero-initialized neutral items, receipts/adjustments/counts, history, auditing, and head-office view are implemented; this is not actual stock. |
-| 11. Neutral commerce simulation | NOT IMPLEMENTED | No basket, checkout validation, simulated payment outcomes, order history, or order inspection. |
-| 12. Branch management console | PARTIAL | Existing branch workspace modules are integrated, including inventory; complete navigation to all requested notifications/reports and all acceptance paths is not verified. |
-| 13. Head-office console | PARTIAL | Existing content, products, media/Visual Studio, staff/access, governance, reporting, branches, and inventory are linked. Carousel management is absent and exhaustive module workflow testing is incomplete. |
-| 14. Administration console | PARTIAL | Local identity and role controls are available at `/admin`; dataset administration and local environment diagnostics are not implemented. |
-| 15. Visual Studio integration | PARTIAL | Existing Visual Studio/media storage and PIM media references are retained and discoverable; end-to-end linking across every requested content and asset workflow is incomplete. |
-| 16. Complete interaction integration | PARTIAL | Covered navigation and workflows have tests; the full visible-control audit and all deferred destinations are not complete. |
+| 7. Managed hero carousel | IMPLEMENTED, informational | Authorized management CRUD, image selection, preview, ordering, enable/archive/restore and public informational display are integrated; commercial promotion remains disabled. |
+| 8. Branch experience | IMPLEMENTED, local preview | Branch selection/context and placeholder detail work. Public display of real contact/hours/images still requires client-confirmed facts and policy. |
+| 9. Neutral 40-record PIM dataset | IMPLEMENTED, synthetic | Forty distinct neutral merchandise records and individual local demonstration imagery are available; none represents actual client products or stock. |
+| 10. Neutral inventory foundation | IMPLEMENTED, local synthetic fixture | Branch-scoped receipts/adjustments/counts, history, auditing, and head-office visibility are implemented; this is not actual stock. |
+| 11. Neutral commerce simulation | IMPLEMENTED, development only | Basket, checkout validation, simulated outcomes, persistent test-order history and authorized inspection are implemented; no real payment or fulfilment. |
+| 12. Branch management console | IMPLEMENTED, local | Existing branch workspace modules, including inventory, are connected; full browser regression passes. |
+| 13. Head-office console | IMPLEMENTED, local | Content, products, media/Visual Studio, staff/access, governance, reporting, branches, inventory, carousel and simulated-order inspection are discoverable. |
+| 14. Administration console | IMPLEMENTED, local | Account/role controls, dataset management and safe environment diagnostics are available at `/admin`; no secrets are displayed. |
+| 15. Visual Studio integration | IMPLEMENTED, local | Existing protected media, PIM references and image review workflows are integrated; accessibility/performance review remains open. |
+| 16. Complete interaction integration | AUTOMATED REGRESSION PASS | The current 51-test System Chrome suite covers integrated customer and management journeys; no claim is made that every control has been manually reviewed. |
 | 17. Local startup | PASS, documented | README records database seed, local provisioning, startup, and entry routes. No external services are required. |
-| 18. Verification | PARTIAL | Unit/type/lint/build pass. Full Playwright run was 36/37; a focused rerun passed the isolated failure, but the complete suite was not clean and was not repeated after the final CSS-only changes. |
-| 19. Visual evidence | PARTIAL | Customer, branch, management, and responsive captures exist; the complete requested route/screen inventory is not captured. |
+| 18. Verification | PASS, automated checks | Current full Playwright 51/51; Vitest 36 files/151 tests; TypeScript, lint and production build pass. Native zoom remains a separate NOT VERIFIED manual check. |
+| 19. Visual evidence | PARTIAL | Local browser screenshots exist under ignored verification folders; this document does not assert a complete, manually reviewed screen inventory. |
 | 20. Handover | PASS, with limitations | This document and the final report identify implemented work, evidence, and unresolved scope. No automatic acceptance or production readiness is claimed. |
 
-Mission 13B therefore remains **incomplete** and must not be treated as a gate to Mission 14.
+Automated local implementation and regression are complete for the modules above. Acceptance of native zoom and the remaining engineering backlog is still outstanding. Client activation decisions and production readiness remain separate and unresolved.
 
 ## Development identity mapping proposal
 
@@ -53,27 +57,24 @@ The proposed local-only account names are handled by `scripts/provision-local-id
 
 The script skips existing usernames without resetting passwords or changing grants. It is gated on `NODE_ENV=development`, generates a unique strong password for every new account, stores salted scrypt verifiers only in SQLite, and prints a new password once to the local terminal. The terminal output must be copied to a private password manager and cleared from scrollback. This is a provisional local identity mapping, not production access policy.
 
-## Not implemented in this stage
+## Outstanding verification and client dependencies
 
-- Managed corporate hero carousel (CRUD, image association, review/publication workflow, and public carousel behavior).
-- Forty-record synthetic PIM dataset with individually generated neutral image assets.
-- Neutral simulated basket, checkout, payment outcome, persistent test order history, and order inspection.
-- Full module navigation and complete end-to-end acceptance coverage across every governance, reporting, Visual Studio, staff, and content action.
 - Native Chrome 200% zoom verification (Mission 13 Criterion 17 remains NOT VERIFIED and is carried into Mission 14).
+- Full manual audit of every visible navigation control and complete route-by-route idle observation.
 
 No data above should be represented as real branch information, inventory, products, commercial activity, permissions, or legal status. Existing storefront concept imagery remains client-supplied reference material, not a verified product catalogue.
 
 ## Verification evidence
 
-Verification was performed locally on 29 November 2026. No hosted services or external infrastructure were used.
+Historical verification snapshot: 29 November 2026. No hosted services or external infrastructure were used. See the current status addendum above for subsequent regression results.
 
 | Check | Result | Evidence / limitation |
 |---|---|---|
 | TypeScript | PASS | `npm run typecheck` completed successfully after the final UI changes. |
 | Lint | PASS | `npm run lint` completed successfully after the final UI changes. |
-| Unit tests | PASS | `npm test -- --reporter=dot`: 26 files and 125 tests passed. |
-| Production build | PASS | In PowerShell, `$env:NEXT_DIST_DIR='.next-build-m13b-final'; npm run build` completed; Next generated all 65 static pages. The restricted sandbox attempt first failed creating a generated route directory with `EPERM`; the same command succeeded using the approved local workspace-write mechanism. Generated `tsconfig.json` include entries were removed afterward. |
-| Full Playwright run | PARTIAL | 37 tests ran: 36 passed and one compliance navigation assertion failed in the full run. The same navigation test passed in a focused isolated rerun (2/2 in that target); this does not erase the full-suite failure. The run also logged a low-disk cache-write warning. |
+| Unit tests | Historical PASS | `npm test -- --reporter=dot`: 26 files and 125 tests passed at that checkpoint. |
+| Production build | Historical PASS | Isolated optimized build generated 65 static pages at that checkpoint; current build result is in the addendum. |
+| Full Playwright run | Historical PARTIAL | At that checkpoint 37 tests ran: 36 passed and one compliance navigation assertion failed. The isolated rerun did not erase this historical full-run result; the current full suite result is in the addendum. |
 | Focused visual/browser checks | PASS | The first redesign browser set passed 6/6. After the heading copy update, auth setup and responsive tests passed 2/2. Staff desktop/mobile workflow checks passed 3/3 after the dark management styling. A later screenshot-only staff rerun did not start a browser test within the observed window and was interrupted; it is not counted as passing. The complete Playwright suite was not rerun after the final CSS-only refinements. |
 | Responsive screenshot review | PARTIAL | Customer desktop, branch selection/responsive, head-office overview, and staff desktop/mobile screenshots were inspected from ignored `test-results/` output. The Next development indicator still overlaps a mobile customer control. Screenshot folders are local test artifacts and are not committed. |
 | Hydration warning | OPEN | System Chrome again showed an extra `caret-color: transparent` attribute on form elements. Source remains unconfirmed; no speculative code change was made. |
@@ -115,10 +116,10 @@ The following ignored local files were confirmed to exist. They are not checked 
 - `test-results/redesign-head-office-1440.png` and `test-results/redesign-head-office-390.png` — head-office desktop/mobile.
 - `test-results/mission08-staff-desktop-desktop-chromium.png`, `test-results/mission08-staff-desktop-mobile-chromium.png`, and `test-results/mission08-staff-mobile.png` — staff desktop/mobile workflow captures.
 
-These do not constitute the complete Mission 13B screenshot set requested in Phase 19; sign-in, workspace selector, account, branch dashboard, internal PIM, inventory, carousel, Visual Studio and simulated commerce captures remain incomplete or unavailable because some screens/workflows were not implemented.
+These are examples of retained visual evidence, not a complete manually reviewed screen inventory. The latest Playwright regression also preserves per-test screenshots and traces under ignored local output; those artifacts are not tracked and were not all manually inspected in this documentation update.
 
 ### Mission completion boundary
 
-This is a partial local implementation checkpoint, not full Mission 13B acceptance or production readiness. The managed hero carousel, approximately 40-record synthetic PIM/image seed, neutral simulated basket/checkout/payment/order journey, full system-console environment/data diagnostics, and exhaustive route-by-route interaction and screenshot coverage remain unimplemented. The original product, legal, privacy, branch-publication, and commercial requirements remain unresolved where tracked in `docs/OPEN_CLIENT_DECISIONS.md`. The application does not enable real purchases, regulated publication, payments, or fulfilment.
+This is a local implementation checkpoint, not production readiness or commercial authorization. The managed informational carousel, forty-record synthetic PIM/image seed, neutral simulated basket/checkout/payment/order journey, and system-console environment/data diagnostics are implemented. Exhaustive manual route/control and screenshot review remains incomplete. Original product, legal, privacy, branch-publication, and commercial requirements remain unresolved where tracked in `docs/OPEN_CLIENT_DECISIONS.md`. The application does not enable real purchases, regulated publication, payments, or fulfilment.
 
 The Mission 13 Criterion 17 manual zoom verification remains NOT VERIFIED. Existing Mission 13 accessibility, hydration, image-performance, PDF preview, Visual Studio accessibility/performance, and development-indicator backlog items remain open in `docs/ENGINEERING_BACKLOG.md`.
