@@ -1456,3 +1456,7 @@ body { background: var(--color-paper); color: var(--color-ink); }
   .customer-branch-card,.customer-shell .product-card { transition:none; }
   .customer-branch-card:hover,.customer-shell .product-card:hover { transform:none; }
 }
+main .route-focus-target:focus {
+  outline: 2px solid currentColor;
+  outline-offset: 0.25rem;
+}

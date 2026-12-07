@@ -3,6 +3,24 @@ import { secureMutationHeaders } from "./helpers";
 
 const widths = [360, 390, 430, 768, 1024, 1440, 1920] as const;
 
+test("desktop and mobile customer navigation focus the destination heading", async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await page.getByRole("navigation", { name: "Customer navigation" }).getByRole("link", { name: "Branches" }).click();
+    await expect(page).toHaveURL(/\/branches$/, { timeout: 20_000 });
+    const branchesHeading = page.getByRole("heading", { level: 1, name: "Choose a preview branch" });
+    await expect(branchesHeading).toBeFocused();
+
+    await page.getByRole("link", { name: "Open Branch 01 · placeholder details" }).click();
+    await expect(page).toHaveURL(/\/branches\/development-branch-01$/, { timeout: 20_000 });
+    const branchHeading = page.getByRole("heading", { level: 1, name: "Branch 01 · placeholder" });
+    await expect(branchHeading).toBeVisible();
+    await expect(branchHeading).toBeFocused();
+  }
+});
+
 test("all three workspaces remain usable across the requested responsive widths", async ({ page }) => {
   test.setTimeout(90_000);
   const emptyHours = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((day) => ({ day, closed: false, opensAt: "", closesAt: "" }));
@@ -75,6 +93,7 @@ test("mobile module drawer is keyboard-accessible and the customer surface hides
   await drawer.getByRole("link", { name: "Media library" }).click();
   await expect(drawer).toBeHidden();
   await expect(page).toHaveURL((url) => url.pathname === "/branch/media");
+  await expect(page.getByRole("heading", { level: 1, name: "Media library", exact: true })).toBeFocused();
   expect(documentNavigations).toBe(beforeWorkspaceNavigation);
 
   await page.goto("/head-office");
@@ -84,6 +103,7 @@ test("mobile module drawer is keyboard-accessible and the customer surface hides
   await headOfficeDrawer.getByRole("link", { name: "Hero carousel" }).click();
   await expect(headOfficeDrawer).toBeHidden();
   await expect(page).toHaveURL((url) => url.pathname === "/head-office/hero-carousel");
+  await expect(page.getByRole("heading", { level: 1, name: "Hero carousel", exact: true })).toBeFocused();
 
   await page.goto("/");
   const customerNavigation = page.getByRole("navigation", { name: "Customer navigation" });
