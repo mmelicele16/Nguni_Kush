@@ -1,6 +1,6 @@
 # Nguni_Kush local demonstration guide
 
-This guide describes the current local development application as of the Mission 13B integration checkpoint on 7 December 2026 (main commit `8cf4dc6`). All accounts, branches, catalogue entries, prices, stock records, carousel slides and orders used for demonstration are local synthetic records. Nothing here activates commercial operations or represents production readiness. The latest full System Chrome Playwright run passed 51/51 tests; see `DELIVERY_ROADMAP.md` and `ACCEPTANCE_CRITERIA.md` for the exact verification record and remaining manual checks.
+This guide describes the current local development application as of the Mission 13B integration checkpoint after PR #25 on 7 December 2026 (main commit `0c28e33`). All accounts, branches, catalogue entries, prices, stock records, carousel slides and orders used for demonstration are local synthetic records. Nothing here activates commercial operations or represents production readiness. The latest full System Chrome Playwright run passed 51/51 tests; see `DELIVERY_ROADMAP.md` and `ACCEPTANCE_CRITERIA.md` for the exact verification record and remaining manual checks.
 
 ## Prerequisites and startup
 

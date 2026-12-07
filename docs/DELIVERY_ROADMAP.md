@@ -8,11 +8,13 @@ Complete one bounded change at a time. For each change, run its relevant verific
 
 ## Current checkpoint
 
-- As of 7 December 2026, reviewed `main` is `8cf4dc6` (PR #23), the working tree is clean, and `main` is synchronized with `origin/main`.
-- Local startup remains `npm run dev`; the normal preview URL is `http://localhost:3000/`. The report that pages jumped repeatedly was not reproduced on six representative public and authenticated routes in an isolated seven-second-per-route diagnostic. This does not establish that every route is idle-stable.
+- This roadmap checkpoint follows PR #25 (`0c28e33`) on 7 December 2026; `main` was clean and synchronized at that point.
+- Local startup is `npm run dev`; the verified preview is `http://localhost:3000/`. The previously running Next.js process was restarted after System Chrome observed a transient homepage image-markup hydration warning and HMR socket errors on the numeric `127.0.0.1` host. On the fresh process at the normal `localhost` host, System Chrome reported no hydration/HMR errors; server and hydrated carousel markup both retained `loading="lazy"`.
+- A fresh seven-second idle check on six public routes (Home, Branches, About, Contact, FAQ, and Merchandise) found no document reload, unexpected navigation, scroll drift, or horizontal overflow. Earlier isolated diagnostics also sampled authenticated routes, but this fresh check does not establish that every route is idle-stable.
+- System Chrome viewport review of the live customer preview at 1440×900 and 390×844 found no horizontal overflow and no visible Next.js development route indicator. The local-development disclosure remains visible. Screenshots are saved under ignored `.local/verification/live-preview-desktop-fresh-2026-12-07.png` and `.local/verification/live-preview-mobile-fresh-2026-12-07.png`.
 - The E2E launcher isolates SQLite and media data per run, with `PLAYWRIGHT_DATABASE_PATH` and `PLAYWRIGHT_MEDIA_DIRECTORY` as intentional test-only overrides.
 - The complete System Chrome Playwright suite passed 51/51 with one worker and a 20-minute global timeout (15.5 minutes). The full Vitest suite passed 36 files/151 tests; TypeScript, lint, and an isolated production build passed (81 generated routes). Browser automation uses installed system Chrome because Playwright-managed Chromium is not installed.
-- Criterion 17 (native Chrome 200% zoom) remains NOT VERIFIED. The hydration warning, runtime image LCP, development-indicator polish, and other recorded usability/performance items remain open in `ENGINEERING_BACKLOG.md`.
+- Criterion 17 (native Chrome 200% zoom) remains NOT VERIFIED. The caret-style hydration warning was not reproduced in the fresh diagnostic, but its earlier cause remains unknown; runtime image LCP and remaining workspace accessibility reviews are open in `ENGINEERING_BACKLOG.md`.
 - Roadmap phase 8 remains a client-input and activation dependency. Real branch identity, catalogue, prices, legal permissions, privacy/age rules, operational policies and commercial integrations must come from the client and are not inferred from local synthetic data.
 
 ## Ordered work
@@ -90,7 +92,7 @@ The target is one modular monolith with distinct customer, branch, head-office, 
 | Phase | Current status |
 |---|---|
 | 1. Local development and browser verification | Implemented; full System Chrome suite passes. Idle stability is sampled, not exhaustive. |
-| 2. Existing implementation and Git history | Reconciled through PR #23; `main` is clean and synchronized at `8cf4dc6`. |
+| 2. Existing implementation and Git history | Reconciled through PR #25; `main` was clean and synchronized at `0c28e33` when this checkpoint was recorded. |
 | 3. Customer marketplace preview | Local preview and neutral catalogue journeys are implemented and covered; no regulated product publication or commercial checkout. |
 | 4. Branch workspaces and inventory | Local, synthetic branch-scoped workflows are implemented and tested; not actual business stock or operations. |
 | 5. Head-office and administration | Local management, governance, reporting, and access workflows are implemented with explicit local permissions; no production identity. |
