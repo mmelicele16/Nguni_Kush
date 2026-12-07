@@ -32,9 +32,9 @@ describe("storefront branch and category selection", () => {
   it("ignores a stored branch id that is not in the public branch options", async () => {
     const data = await new DevelopmentStorefrontDataSource().getHomeData();
     window.localStorage.setItem("nguni-kush.preview-branch.v1", "unrecognized-private-id");
-    render(<StorefrontExperience data={data} branchCatalogues={{}} />);
-    expect(await screen.findByText("Choose a branch to get started")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Choose a preview branch" })).toBeTruthy();
+    const { container } = render(<StorefrontExperience data={data} branchCatalogues={{}} />);
+    expect(await screen.findByRole("button", { name: "Choose a preview branch" })).toBeTruthy();
+    expect(container.querySelectorAll(".customer-branch-card")).toHaveLength(4);
   });
 
   it("updates the preview context when a placeholder branch is chosen", async () => {

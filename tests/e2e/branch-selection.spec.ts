@@ -9,7 +9,9 @@ test("selected placeholder branch is reflected in the storefront", async ({ page
   await page.setViewportSize({ width: 1440, height: 900 });
 
   const branchPicker = page.getByRole("button", { name: "Choose a preview branch" });
-  await expect(page.locator(".customer-branch-select-card")).toContainText("No branch selected");
+  await expect(page.getByRole("heading", { name: "One digital home. Four local shops." })).toBeVisible();
+  await expect(page.locator(".customer-branch-card")).toHaveCount(4);
+  await expect(page.locator(".customer-branch-select-card")).toHaveCount(0);
   await branchPicker.click();
   const branchSheet = page.getByRole("dialog", { name: "Choose a branch" });
   await expect(branchSheet).toBeVisible();

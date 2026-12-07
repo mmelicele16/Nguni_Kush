@@ -1210,7 +1210,7 @@ body { background: var(--color-paper); color: var(--color-ink); }
 .customer-editorial-hero { display: grid; grid-template-columns: minmax(19rem,.82fr) minmax(0,1.18fr); min-height: 27rem; overflow: hidden; border: 1px solid #ddd6c8; border-radius: 1.15rem; background: #e9e4d7; box-shadow: 0 15px 40px rgb(40 42 32 / 6%); }
 .customer-editorial-hero__copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1rem; padding: clamp(1.35rem,4vw,3.7rem); }
 .customer-editorial-hero__copy .eyebrow { margin: 0; color: #72764e; font-size: .67rem; font-weight: 750; letter-spacing: .15em; }
-.customer-editorial-hero__copy h1 { max-width: 13ch; margin: 0; color: #22251f; font-size: clamp(2.1rem,4.1vw,4.05rem); font-weight: 650; letter-spacing: -.055em; line-height: .99; }
+.customer-editorial-hero__copy h1 { max-width: 17ch; margin: 0; color: #22251f; font-size: clamp(2.1rem,3.1vw,3.2rem); font-weight: 650; letter-spacing: -.055em; line-height: 1.03; }
 .customer-editorial-hero__copy h1 em { color: #526141; font-style: normal; }
 .customer-editorial-hero__copy>p:not(.eyebrow) { max-width: 34ch; margin: 0; color: #5f6258; font-size: .94rem; line-height: 1.6; }
 .customer-editorial-hero__actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-block-start: .25rem; }
@@ -1436,12 +1436,12 @@ body { background: var(--color-paper); color: var(--color-ink); }
 }
 @media (max-width: 47rem) {
   .customer-topbar__inner,.customer-branch-context-row,.customer-main,.customer-footer { width:min(100% - 1.15rem,88rem); }
-  .customer-home { gap:2.1rem; padding-block:.65rem 2.5rem; }
+  .customer-home { gap:1.65rem; padding-block:.65rem 2.5rem; }
   .customer-editorial-hero { grid-template-columns:minmax(0,1fr); min-height:0; border-radius:.9rem; }
   .customer-editorial-hero__copy { gap:.75rem; padding:1.25rem; }
-  .customer-editorial-hero__copy h1 { max-width:15ch; font-size:clamp(2rem,8vw,2.65rem); }
-  .customer-editorial-hero__copy>p:not(.eyebrow) { max-width:38ch; font-size:.83rem; }
-  .customer-editorial-hero__image { min-height:0; aspect-ratio:1.38; }
+  .customer-editorial-hero__copy h1 { max-width:17ch; font-size:clamp(1.8rem,7.2vw,2.25rem); line-height:1.04; }
+  .customer-editorial-hero__copy>p:not(.eyebrow) { max-width:38ch; font-size:.8rem; line-height:1.5; }
+  .customer-editorial-hero__image { min-height:0; aspect-ratio:1.8; }
   .customer-branch-grid { gap:.55rem; }
   .customer-branch-card { min-height:12.25rem; padding:.75rem; }
   .customer-shell .customer-section-heading { align-items:flex-start; flex-direction:row; gap:.6rem; }
