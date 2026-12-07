@@ -26,7 +26,7 @@ describe("local identity SQLite migration", () => {
     expect(database.prepare("SELECT role_id FROM identity_role_assignments WHERE identity_id=?").get("local-test-identity")).toEqual({role_id:"branch-operator"});
     expect(database.prepare("SELECT branch_id FROM branch_memberships WHERE staff_id=? AND revoked_at IS NULL").get("local-test-staff")).toEqual({branch_id:"development-branch-01"});
     expect(database.prepare("SELECT action FROM access_audit_events WHERE staff_id=?").get("local-test-staff")).toEqual({action:"test.record_created"});
-    expect(database.prepare("SELECT version FROM schema_migrations ORDER BY version").all()).toEqual([{version:1},{version:2},{version:3},{version:4},{version:5},{version:6},{version:7},{version:8},{version:9},{version:10},{version:11},{version:12},{version:13},{version:14}]);
+    expect(database.prepare("SELECT version FROM schema_migrations ORDER BY version").all()).toEqual([{version:1},{version:2},{version:3},{version:4},{version:5},{version:6},{version:7},{version:8},{version:9},{version:10},{version:11},{version:12},{version:13},{version:14},{version:15}]);
     database.close();
   });
 });
