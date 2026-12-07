@@ -48,9 +48,9 @@ setup("create an ephemeral local E2E administrator session", async ({ page }) =>
   await expect(page).toHaveURL(/head-office/, { timeout: 30_000 });
   // Prime cold App Router segments so route compilation does not consume the
   // user-journey assertion timeout on a fresh local E2E build.
-  await page.goto("/branch/staff?branchId=development-branch-01", { timeout: 90_000 });
+  await page.goto("/branch/staff?branchId=development-branch-01", { timeout: 90_000, waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Assigned staff", { timeout: 30_000 });
-  await page.goto("/head-office/branches/development-branch-04", { timeout: 90_000 });
+  await page.goto("/head-office/branches/development-branch-04", { timeout: 90_000, waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Branch 04 · placeholder", { timeout: 30_000 });
   await page.context().storageState({ path: authState });
 });

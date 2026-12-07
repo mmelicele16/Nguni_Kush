@@ -60,7 +60,7 @@ test("head office can maintain local staff access and screenshots show the workf
   await page.getByRole("button",{name:"Disable account"}).click();
   await expect(page.getByRole("status")).toContainText("Local account disabled.");
   expect((await memberPage.request.get("/api/dev/access/staff?branchId=development-branch-01")).status()).toBe(401);
-  await memberPage.goto("/branch?branchId=development-branch-01");
+  await memberPage.goto("/branch?branchId=development-branch-01", { waitUntil: "domcontentloaded" });
   await expect(memberPage).toHaveURL(/sign-in/);
   await memberContext.close();
   if(testInfo.project.name === "mobile-chromium") await page.getByRole("button",{name:"All sections"}).click();
