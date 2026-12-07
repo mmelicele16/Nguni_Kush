@@ -6,6 +6,15 @@
 .demo-catalogue__loading{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}.demo-catalogue__loading span{aspect-ratio:4/5;border-radius:9px;background:linear-gradient(100deg,#18211b,#243027,#18211b);background-size:220% 100%;animation:demo-loading 1.4s ease-in-out infinite}.demo-catalogue__error{min-height:60vh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.demo-catalogue__error h1{font:400 clamp(32px,5vw,48px) Georgia,serif;margin:12px 0}.demo-catalogue__error p:not(.demo-catalogue__eyebrow){color:var(--dc-muted);max-width:42ch;line-height:1.6}.demo-catalogue__error div{display:flex;gap:10px;margin-top:15px}.demo-catalogue__error button,.demo-catalogue__error a{padding:10px 14px;border:1px solid #526448;border-radius:7px;background:#202a22;color:var(--dc-text);font:inherit;cursor:pointer}.demo-catalogue__error a{color:var(--dc-olive)}@keyframes demo-loading{50%{background-position:100% 0}}
 @media(prefers-reduced-motion:reduce){.demo-catalogue__loading span{animation:none}}
 
+/* Reuse the shared customer branch dialog with a compact catalogue trigger. */
+.demo-catalogue__branch{display:flex;align-items:center;gap:.45rem}
+.demo-catalogue .customer-branch-context--compact{gap:.4rem;padding:.3rem .45rem;border:1px solid #ddd6c8;border-radius:.55rem;background:#fffdf7;color:#2b2d25}
+.demo-catalogue .customer-branch-context--compact .customer-branch-context__icon{width:1.65rem;height:1.65rem;border-color:#ded7c9;background:#f5f1e7;color:#586748}
+.demo-catalogue .customer-branch-context--compact small{color:#696b61;font-size:.59rem}
+.demo-catalogue .customer-branch-context--compact strong{max-width:13rem;overflow:hidden;color:#292b23;font-size:.7rem;text-overflow:ellipsis;white-space:nowrap}
+.demo-catalogue .customer-branch-context--compact .customer-branch-context__arrow{width:.7rem;color:#586748}
+@media(max-width:640px){.demo-catalogue__branch{align-items:flex-start;flex-direction:column}.demo-catalogue__context .customer-branch-context--compact strong{max-width:8rem}}
+
 /* Customer catalogue theme and product presentation. */
 .demo-catalogue{--dc-bg:var(--customer-bg,#f3efe5);--dc-surface:var(--customer-surface,#fffdf7);--dc-edge:var(--customer-line,#ded7c9);--dc-text:var(--customer-text,#24241e);--dc-muted:var(--customer-muted,#6c6c61);--dc-olive:var(--customer-olive,#67734c);background:var(--dc-bg);color:var(--dc-text)}
 .demo-catalogue__header{border-color:var(--dc-edge)}

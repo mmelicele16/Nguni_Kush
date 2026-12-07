@@ -8,6 +8,8 @@ import { AccountDialogButton } from "@/components/account-dialog-button";
 import { AppIcon } from "@/components/app-icon";
 import { BrandMark } from "@/components/brand-mark";
 import { HeroCarousel } from "@/features/hero-carousel/components/hero-carousel";
+import { CustomerBranchPicker } from "./customer-branch-picker";
+import type { CustomerBranchPickerHandle } from "./customer-branch-picker";
 import type { HeroCarouselSlide } from "@/features/hero-carousel/domain/models";
 import type { BranchCatalogue, StorefrontHomeData } from "../domain/models";
 import { useBranchContext } from "../application/branch-context";
@@ -24,9 +26,9 @@ interface StorefrontExperienceProps {
 
 export function StorefrontExperience({ data, branchCatalogues, demoProducts = [], demoCategories = [], heroSlides = [], localCarouselPreview = false }: StorefrontExperienceProps) {
   const router = useRouter();
-  const { selectedBranchId, selectBranch } = useBranchContext(data.branches);
+  const { selectedBranchId } = useBranchContext(data.branches);
   const [selectedCategoryId, setSelectedCategoryId] = useState("all");
-  const branchDialog = useRef<HTMLDialogElement>(null);
+  const branchPicker = useRef<CustomerBranchPickerHandle>(null);
   const selectedBranch = data.branches.find((branch) => branch.id === selectedBranchId);
   const merchandiseHref = selectedBranchId ? `/merchandise?branchId=${encodeURIComponent(selectedBranchId)}` : "/merchandise";
   const visibleProducts = useMemo(() => demoProducts
@@ -36,23 +38,11 @@ export function StorefrontExperience({ data, branchCatalogues, demoProducts = []
   const selectedCatalogue = selectedBranchId ? branchCatalogues[selectedBranchId] : null;
 
   function openBranchPicker() {
-    const dialog = branchDialog.current;
-    if (!dialog) return;
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    else dialog.setAttribute("open", "");
+    branchPicker.current?.open();
   }
-  function closeBranchPicker() {
-    const dialog = branchDialog.current;
-    if (!dialog) return;
-    if (typeof dialog.close === "function") dialog.close();
-    else dialog.removeAttribute("open");
-  }
+
   function chooseBranch(branchId: string) {
-    const branch = data.branches.find((item) => item.id === branchId);
-    if (!branch) return;
-    selectBranch(branchId);
-    closeBranchPicker();
-    router.push(`/branches/${encodeURIComponent(branch.id)}`);
+    router.push(`/branches/${encodeURIComponent(branchId)}`);
   }
 
   return <div className="storefront-shell customer-app customer-shell" id="top">
@@ -65,7 +55,7 @@ export function StorefrontExperience({ data, branchCatalogues, demoProducts = []
         </nav>
         <div className="customer-topbar__actions"><Link className="customer-signin-entry" href="/sign-in">Sign in</Link><AccountDialogButton /></div>
       </div>
-      <div className="customer-branch-context-row"><button type="button" className="customer-branch-context" onClick={openBranchPicker} aria-haspopup="dialog" aria-label="Choose a preview branch"><span className="customer-branch-context__icon"><AppIcon name="branch" /></span><span><small>Preview branch</small><strong>{selectedBranch?.displayName ?? "Choose a branch"}</strong></span><AppIcon name="arrow" className="customer-branch-context__arrow" /></button><span className="customer-preview-note"><span aria-hidden="true" />Development preview · not operational</span></div>
+      <div className="customer-branch-context-row"><CustomerBranchPicker ref={branchPicker} branches={data.branches} selectedBranchId={selectedBranchId} onSelectionChange={(branchId) => { if (branchId) router.push(`/branches/${encodeURIComponent(branchId)}`); }} /><span className="customer-preview-note"><span aria-hidden="true" />Development preview · not operational</span></div>
     </header>
 
     <main id="main-content" className="customer-main customer-home">
@@ -93,6 +83,5 @@ export function StorefrontExperience({ data, branchCatalogues, demoProducts = []
 
     <footer className="customer-footer"><BrandMark className="site-wordmark site-wordmark--footer" href="/" /><span>Local development preview · branch placeholders · reference imagery</span><nav aria-label="Information"><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/faq">FAQ</Link><Link href="/privacy">Privacy</Link><Link href="/accessibility">Accessibility</Link></nav></footer>
     <nav className="customer-mobile-tabs" aria-label="Customer navigation"><Link href="/" aria-current="page"><AppIcon name="home" /><span>Home</span></Link><Link href={merchandiseHref}><AppIcon name="image" /><span>Explore</span></Link><Link href="/branches"><AppIcon name="branch" /><span>Branches</span></Link><Link href="/account"><AppIcon name="people" /><span>Account</span></Link></nav>
-    <dialog className="branch-sheet" ref={branchDialog} aria-labelledby="branch-sheet-title" onClick={(event) => { if (event.target === branchDialog.current) closeBranchPicker(); }}><div className="branch-sheet__handle" aria-hidden="true" /><div className="branch-sheet__header"><div><p className="eyebrow">Local preview</p><h2 id="branch-sheet-title">Choose a branch</h2></div><button type="button" className="icon-button" aria-label="Close branch selection" onClick={closeBranchPicker}><AppIcon name="close" /></button></div><p className="branch-sheet__intro">Generic development placeholders only. Selection opens branch information and does not confirm availability.</p><div className="branch-sheet__options">{data.branches.map((branch, index) => <button type="button" key={branch.id} aria-pressed={branch.id === selectedBranchId} onClick={() => chooseBranch(branch.id)}><span className="branch-sheet__number">0{index + 1}</span><span><strong>{branch.displayName}</strong><small>Development placeholder · view information</small></span><AppIcon name={branch.id === selectedBranchId ? "check" : "arrow"} /></button>)}</div></dialog>
   </div>;
 }
