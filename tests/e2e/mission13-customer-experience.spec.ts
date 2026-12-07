@@ -40,7 +40,7 @@ test("carousel images, controls, customer destinations, and internal management 
   await expect(page).toHaveURL(/\/merchandise$/);
   await customerNavigation().getByRole("link", { name: "Branches" }).click();
   await expect(page).toHaveURL(/\/branches$/);
-  await page.getByRole("link", { name: "View Branch 01 · placeholder" }).click();
+  await page.getByRole("link", { name: "Open Branch 01 · placeholder details" }).click();
   await expect(page).toHaveURL(/\/branches\/development-branch-01$/);
   const customerPrimaryNavigation = page.getByRole("navigation", { name: "Customer navigation" }).first();
   const accountLink = customerPrimaryNavigation.getByRole("link", { name: "Account", exact: true });
@@ -112,14 +112,16 @@ test("public information routes disclose missing approved content and only publi
   await page.goto("/branches");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Choose a preview branch");
   await expect(page.locator(".public-branch-list li")).toHaveCount(4);
-  await expect(page.locator("body")).toContainText("public address, contact and operating hours are not configured");
+  await expect(page.locator(".customer-branch-directory > li")).toHaveCount(4);
+  await expect(page.locator("body")).toContainText("Development placeholder · public location details not supplied.");
   await page.screenshot({ path: test.info().outputPath(`mission13-branches-${test.info().project.name}.png`), fullPage: true });
 
-  const branchLink = page.getByRole("link", { name: /View Branch 01/ }).first();
+  const branchLink = page.getByRole("link", { name: "Open Branch 01 · placeholder details" });
   await branchLink.click();
   await expect(page).toHaveURL(/\/branches\/development-branch-01$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Branch 01 · placeholder");
-  await expect(page.locator("body")).toContainText("public address, contact details and operating hours have not been supplied");
+  await expect(page.locator(".branch-information-panel")).toContainText("Development placeholder · public location details have not been supplied.");
+  await expect(page.locator(".branch-information-panel")).toContainText("No public listings configured");
   await expect(page.locator("body")).not.toContainText(/\+\d{7,}|@[^\s]+\.[^\s]+|\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/i);
   await page.screenshot({ path: test.info().outputPath(`mission13-branch-detail-${test.info().project.name}.png`), fullPage: true });
 
