@@ -1,0 +1,38 @@
+# Local neutral merchandise simulation
+
+## Scope and status
+
+This is a development-only simulation for the 40 synthetic neutral merchandise records created in Mission 13B.3. It is not an online shop, offer, accepted order, payment system, inventory reservation, delivery or fulfilment workflow. It contains no regulated products and does not move money. Commercial capability gates remain disabled.
+
+The fixture prices are synthetic ZAR amounts and must not be treated as client prices. The test bundle rule is deliberately local and illustrative: when the basket has at least three distinct items and at least three total units, 10% is deducted from the least expensive line's single unit price. This rule exists to exercise a discount calculation only; it is not a business promotion or approved commercial policy.
+
+## Customer routes
+
+- `/merchandise` and `/merchandise/[productId]`: browse synthetic fixtures and open item details. A signed-in identity with the `customer-preview` role can add a product to its selected placeholder-branch test basket.
+- `/basket`: edit quantities or remove items; totals and the illustrative bundle deduction are returned by the server.
+- `/checkout`: submit a synthetic tester label, an email address in the reserved `.test` namespace, and select one of three simulation outcomes.
+- `/orders` and `/orders/[orderId]`: view only the signed-in identity's persisted simulation history and detail.
+- `/head-office/simulation-orders`: inspect persisted simulation records with the explicit `simulation.orders.read` grant and head-office scope.
+
+Sign-in uses the existing local identity system. A product detail can be browsed without sign-in, but writing a basket or checking out requires the local `simulation.checkout` permission. The customer-preview role receives that permission through migration 014. Head-office administrators, reviewers and read-only auditors receive the separately scoped simulation report permission; branch roles and the system bootstrap administrator receive no implicit report access.
+
+## Storage and integrity
+
+SQLite migration `014_local_commerce_simulation.sql` adds simulation-only tables, not the business order/payment schema:
+
+- `local_simulation_baskets` and `local_simulation_basket_lines` are keyed to the authenticated local identity and one of the four generic development branches.
+- `local_simulation_orders` and `local_simulation_order_lines` hold immutable test-order snapshots and are marked `development_fixture=1`.
+
+Basket writes and order creation run in SQLite write transactions. Product identifiers and current synthetic prices are reloaded from the branch-visible synthetic catalogue on the server. The browser cannot supply prices or totals. Quantities are whole values from 1 to 20 per item, with at most 20 distinct lines. Customer history queries include the authenticated identity in their predicates; a different identity cannot read an order by guessing its ID. Management reports require both the explicit report permission and head-office role scope.
+
+Checkout submission keys are unique per identity. Repeating an identical submission returns the existing order; reusing the key with different branch, customer or outcome details is rejected. A successful simulated outcome empties the basket; failed and cancelled outcomes preserve it for retry scenarios. The order snapshot records the chosen outcome and synthetic totals; it does not create payment, sales, stock movement or fulfilment records. A separate append-only access audit row records each newly created simulation order.
+
+## Operational limits
+
+The pages, APIs and data source fail closed outside `NODE_ENV=development`. No external payment provider, Supabase, Docker, hosting or storage service is used. Local database records live in the ignored `.local` directory and persist across application restarts. Re-seeding the catalogue does not overwrite saved baskets or test orders. These fixtures and credentials are local-only and should not be imported as business data.
+
+## Mission 13B.4 verification record
+
+**Automated checks (2 December 2026):** TypeScript and ESLint passed. The focused SQLite/API tests passed all eight tests, covering server-calculated prices and bundle totals, malformed and forged-price rejection, separate identity/branch baskets, all three outcomes, idempotent creation, basket/order restart persistence and explicit management access. The full Vitest run completed with 31 files and 139 tests passing; one existing Mission 13B.3 fixture test exceeded its fixed 30-second per-test timeout under the full-suite load. Rerunning that unchanged catalogue test alone passed in 6.9 seconds. The final isolated optimized production build passed compilation, TypeScript and static generation (79/79 pages); Next's sandboxed build attempt had first failed with a generated-directory `EPERM`, so the successful local retry used the approved workspace write permission. The build-generated `tsconfig.json` include entries and isolated build output were removed after completion.
+
+**Browser verification (7 December 2026):** The first targeted browser run exposed a real UI defect: the product detail page did not render the already-implemented quantity/add-to-basket control. `DemoProductDetail` now mounts that control only in development mode. The isolated system-Chrome journey passed with one worker and bounded timeouts. It verified account setup, sign-in, quantity selection, basket edit/removal, forged-price rejection, all three simulated outcomes, customer order history, management report access denial, and head-office inspection of persisted test orders. SQLite/API tests additionally verify successful outcomes and restart persistence. Screenshots are captured under the ignored `.local/verification/mission13b4/` directory: product detail, basket, checkout, failed-order confirmation, successful-order confirmation, and head-office test-order inspection.
