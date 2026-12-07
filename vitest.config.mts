@@ -8,6 +8,9 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}"],
+    // Keep native SQLite and password-hash integration tests from exhausting
+    // local Windows worker resources under Vitest's machine-wide default.
+    maxWorkers: 4,
     // Keep Vitest's transform-cache writes outside the Next/Turbopack workspace watcher.
     fsModuleCachePath: join(tmpdir(), "nguni-kush-vitest-cache"),
   },

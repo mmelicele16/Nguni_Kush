@@ -68,6 +68,7 @@ describe("local development identity and authorization", () => {
     admin = await authenticate("test-admin", password, "test-admin");
   });
 
+  // This case provisions several accounts and performs repeated scrypt hashes.
   it("isolates a branch manager to assigned branches and prevents cross-branch staff writes", async () => {
     const staff = createStaff({ staffIdentifier: "DEV-MGR-01", displayName: "Test Branch Manager", email: "", phone: "", jobTitle: "Manager", status: "active" }, adminPrincipal);
     await provisionAccount(staff.id, "branch-manager-test", password, adminPrincipal);
@@ -108,8 +109,9 @@ describe("local development identity and authorization", () => {
     const audit = db().prepare("SELECT details_json FROM access_audit_events ORDER BY id DESC LIMIT 1").get() as {details_json:string};
     expect(audit.details_json).not.toContain(password);
     expect(audit.details_json).not.toContain(session!.session.token);
-  });
+  }, 15_000);
 
+  // Account creation, multiple sign-ins, and a post-disable sign-in are covered here.
   it("revokes every active session when an account is disabled through the management API", async () => {
     const staff = createStaff({ staffIdentifier: "DEV-DISABLE-01", displayName: "Account revocation test", email: "", phone: "", jobTitle: "Operator", status: "active" }, adminPrincipal);
     const username = "account-revoke-test";
@@ -142,7 +144,7 @@ describe("local development identity and authorization", () => {
     expect((db().prepare("SELECT COUNT(*) AS count FROM local_sessions WHERE identity_id=?").get(firstSession!.identity.id) as { count: number }).count).toBe(0);
     expect((db().prepare("SELECT action FROM access_audit_events WHERE staff_id=? ORDER BY id DESC LIMIT 1").get(staff.id) as { action: string }).action).toBe("identity.account_disabled");
     expect(await authenticate(username, password, "account-revoke-test-after-disable")).toBeNull();
-  });
+  }, 15_000);
 
   it("rejects malformed staff updates without changing the record or writing an audit event", async () => {
     const staff = createStaff({ staffIdentifier: "DEV-VALIDATION-01", displayName: "Validation fixture", email: "", phone: "", jobTitle: "Operator", status: "active" }, adminPrincipal);
