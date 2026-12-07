@@ -1298,6 +1298,27 @@ body { background: var(--color-paper); color: var(--color-ink); }
 .customer-shell .branch-information-panel h2,.customer-shell .branch-information-panel dd { color: #292b23; }
 .customer-shell .branch-information-panel>p,.customer-shell .branch-information-panel dt { color: #696b61; }
 .customer-shell .branch-information-panel__notice { border-color: #6f784e; background: #eeecdf; }
+.customer-shell .customer-branch-directory { grid-template-columns: repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap: 1rem; }
+.customer-shell .customer-branch-directory li { display: flex; min-width: 0; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 1.15rem; min-height: 10.5rem; padding: 1rem; border-radius: .9rem; }
+.branch-directory__identity { display: flex; min-width: 0; align-items: flex-start; gap: .8rem; }
+.branch-directory__identity h2 { overflow-wrap: anywhere; }
+.branch-directory__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.customer-shell .branch-directory__actions a,.customer-shell .branch-information-panel__catalogue-link { display: inline-flex; min-height: 2.7rem; align-items: center; justify-content: center; padding: .65rem .85rem; border: 1px solid #8d9273; border-radius: .6rem; background: #fffdf7; color: #405039; font-size: .75rem; font-weight: 700; text-align: center; text-decoration: none; }
+.customer-shell .branch-directory__actions a:hover,.customer-shell .branch-information-panel__catalogue-link:hover { border-color: #536346; background: #f2f0e6; }
+.customer-shell .branch-directory__actions a:focus-visible,.customer-shell .branch-information-panel__catalogue-link:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.customer-shell .branch-directory__actions .branch-directory__catalogue,.customer-shell .branch-information-panel__catalogue-link { border-color: #34462f; background: #34462f; color: #fffdf5; }
+.branch-information-panel__catalogue-link { margin-block: .25rem 1rem; }
+.customer-shell .branch-preview-actions button[aria-pressed="true"] { border-color: #586748; background: #e7e9de; color: #35452f; }
+.customer-shell .branch-preview-actions button[aria-pressed="true"]:hover { border-color: #43543a; background: #dce2d1; }
+.customer-shell .customer-branch-directory li { grid-template-columns: minmax(0,1fr); }
+.customer-shell .customer-branch-directory h2 { color: #292b23; }
+.customer-shell .customer-branch-directory p { color: #696b61; }
+@media (max-width: 40rem) {
+  .customer-shell .customer-branch-directory { grid-template-columns: minmax(0,1fr); }
+  .customer-shell .customer-branch-directory li { min-height: 0; gap: .9rem; padding: .85rem; }
+  .branch-directory__actions { display: grid; grid-template-columns: minmax(0,1fr); }
+  .customer-shell .branch-directory__actions a,.customer-shell .branch-information-panel__catalogue-link { width: 100%; }
+}
 
 .workspace-app { --workspace-paper:#f1ede3; --workspace-surface:#fffdf7; --workspace-line:#ddd6c8; --workspace-ink:#24261f; --workspace-muted:#686b61; --workspace-forest:#51613d; --workspace-green-soft:#e7e9de; background:var(--workspace-paper); color:var(--workspace-ink); }
 .workspace-topbar { border-color:#ddd6c8; background:rgb(250 247 239 / 97%); box-shadow:0 2px 10px rgb(43 42 31 / 5%); }
