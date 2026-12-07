@@ -170,3 +170,17 @@ Desktop and mobile use the approved design foundation. Mobile uses compact respo
 - **Privacy:** customer data fields, consent, retention, deletion, and data residency are open decisions.
 - **Accessibility and responsive design:** use semantic markup, keyboard support, clear focus, responsive operations views, and test critical widths/zoom.
 - **Maintainability:** one deployable monolith should keep the early system operable; extract services only for evidence-backed reasons.
+
+## Customer presentation and hero carousel (Mission 13B.2, local development)
+
+The customer home is a compact application shell with Home, Explore, Branches, and Account destinations. Phones use fixed app-style bottom navigation; wider screens use a compact top navigation. Branch picking stores only one of the four generic public placeholder ids and opens that placeholder's public information page. The customer route intentionally reads only the public fixture projection; it never projects the head-office branch address, contact fields, operating hours, or internal administrative status.
+
+The hero carousel is a separate informational module under `src/features/hero-carousel/`, with domain contracts, request validators, a SQLite adapter, and a server composition boundary. The customer sees authorized public slides or, only in local development when there are none, four conspicuously watermarked neutral development illustrations. It does not render internal drafts or pending review content. Local fixtures and all workflow records remain development-only; no cannabis products, claims, prices, or promotional messages are in the carousel.
+
+Head-office staff with explicit carousel permission use `/head-office/hero-carousel`. Images are selected from or uploaded into the existing protected media library. Asset media approval, slide review by an assigned reviewer, and a separate head-office publish grant are distinct steps. The reviewer cannot publish a slide they reviewed. Public API selection requires approved media, internal slide approval, explicit publication, enabled state, and no archive. All mutations use the existing development-only authenticated API and CSRF protections. Carousel revisions and review events are append-only and migration 012 defines the local schema. This workflow authorizes informational display inside the local application only; it does not activate commercial or regulated capabilities or certify image rights.
+# Mission 13B.3 local neutral catalogue
+
+The neutral demonstration merchandise module lives under `src/features/demo-catalogue/` and depends on `DemoCatalogueDataSource`. Its current SQLite adapter joins the existing internal product-information records, media library and branch associations with the explicitly synthetic demo listing table. It does not read or write regulated-product data and exposes no purchase workflow. Details are recorded in [Synthetic Catalogue and Inventory](SYNTHETIC_CATALOGUE_AND_INVENTORY.md).
+## Isolated local commerce simulation
+
+Mission 13B.4 adds a local-only customer journey over the synthetic neutral merchandise catalogue. Its domain contract lives under `src/features/local-simulation`, the SQLite adapter is `src/data/sqlite/sqlite-simulation-data-source.ts`, and server routes are in `src/app/api/dev/simulation`. The simulation never calls regulated commercial services or business transaction tables. See [`LOCAL_COMMERCE_SIMULATION.md`](LOCAL_COMMERCE_SIMULATION.md).
