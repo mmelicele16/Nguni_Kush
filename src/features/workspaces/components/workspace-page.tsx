@@ -27,9 +27,11 @@ import { ReportingWorkspace } from "@/features/reporting/components/reporting-wo
 import { AccessAuditHistory } from "@/features/identity/components/access-audit-history";
 import { ProductInformationWorkspace } from "@/features/product-information/components/product-information-workspace";
 import { InventoryWorkspace } from "@/features/inventory/components/inventory-workspace";
+import { HeroCarouselWorkspace } from "@/features/hero-carousel/components/hero-carousel-workspace";
+import { getLocalSimulationDataSource } from "@/server/local-simulation";
 
 type BranchSection = "overview" | "settings" | "staff" | "records" | "media" | "activity" | "compliance" | "product-information" | "inventory";
-type HeadOfficeSection = "overview" | "attention" | "branches" | "staff" | "settings" | "access" | "approvals" | "compliance" | "audit" | "reports" | "branch-detail" | "content" | "media" | "visual-studio" | "products" | "inventory";
+type HeadOfficeSection = "overview" | "attention" | "branches" | "staff" | "settings" | "access" | "approvals" | "compliance" | "audit" | "reports" | "branch-detail" | "content" | "media" | "visual-studio" | "products" | "inventory" | "hero-carousel" | "simulation-orders";
 
 const branchNavigation: readonly WorkspaceNavItem[] = [
   { label: "Overview", href: "/branch" },
@@ -59,6 +61,8 @@ const officeNavigation: readonly WorkspaceNavItem[] = [
   { label: "Inventory preview", href: "/head-office/inventory" },
   { label: "Media library", href: "/head-office/media" },
   { label: "Visual Studio", href: "/head-office/visual-studio" },
+  { label: "Hero carousel", href: "/head-office/hero-carousel" },
+  { label: "Test orders", href: "/head-office/simulation-orders" },
 ];
 
 interface WorkspacePageProps {
@@ -74,7 +78,7 @@ export async function WorkspacePage({ mode, section, branch, branchId, reportSea
   const principal = await getServerPrincipal();
   if (!principal) redirect(await getLocalSignInRedirect(mode === "branch" ? "/branch" : "/head-office"));
   const permissionBySection: Record<string, import("@/features/identity/domain/permissions").PermissionId> = {
-    overview: mode === "branch" ? "branch.read" : "reporting.read", attention: "reporting.read", settings: mode === "branch" ? "branch.manage" : "organization.manage", staff: "staff.read", records: "content.read", media: "media.read", activity: "activity.read", compliance: "compliance.read", branches: "branch.read", access: "roles.read", approvals: "compliance.review", audit: "audit.read", reports: "reporting.read", "branch-detail": "branch.read", content: "content.read", "visual-studio": "visual-studio.use", products: "product-information.read", "product-information": "product-information.read", inventory: "inventory.read",
+    overview: mode === "branch" ? "branch.read" : "reporting.read", attention: "reporting.read", settings: mode === "branch" ? "branch.manage" : "organization.manage", staff: "staff.read", records: "content.read", media: "media.read", activity: "activity.read", compliance: "compliance.read", branches: "branch.read", access: "roles.read", approvals: "compliance.review", audit: "audit.read", reports: "reporting.read", "branch-detail": "branch.read", content: "content.read", "visual-studio": "visual-studio.use", products: "product-information.read", "product-information": "product-information.read", inventory: "inventory.read", "hero-carousel": "hero-carousel.read", "simulation-orders": "simulation.orders.read",
   };
   const required = permissionBySection[section];
   if (!required || !can(principal, required)) notFound();
@@ -106,7 +110,7 @@ export async function WorkspacePage({ mode, section, branch, branchId, reportSea
   const navigation = (isBranch ? branchNavigation : officeNavigation).filter((item) => {
     const permissions: Record<string, import("@/features/identity/domain/permissions").PermissionId> = {
       "/branch": "branch.read", "/branch/settings": "branch.manage", "/branch/staff": "staff.read", "/branch/records": "content.read", "/branch/media": "media.read", "/branch/activity": "activity.read", "/branch/compliance": "compliance.read", "/branch/product-information": "product-information.read",
-      "/head-office": "reporting.read", "/head-office/attention": "reporting.read", "/head-office/branches": "branch.read", "/head-office/staff": "staff.read", "/head-office/settings": "organization.manage", "/head-office/access": "roles.read", "/head-office/approvals": "compliance.review", "/head-office/compliance": "compliance.read", "/head-office/audit": "audit.read", "/head-office/reports": "reporting.read", "/head-office/content": "content.read", "/head-office/products": "product-information.read", "/head-office/inventory": "inventory.read", "/head-office/media": "media.read", "/head-office/visual-studio": "visual-studio.use",
+      "/head-office": "reporting.read", "/head-office/attention": "reporting.read", "/head-office/branches": "branch.read", "/head-office/staff": "staff.read", "/head-office/settings": "organization.manage", "/head-office/access": "roles.read", "/head-office/approvals": "compliance.review", "/head-office/compliance": "compliance.read", "/head-office/audit": "audit.read", "/head-office/reports": "reporting.read", "/head-office/content": "content.read", "/head-office/products": "product-information.read", "/head-office/inventory": "inventory.read", "/head-office/media": "media.read", "/head-office/visual-studio": "visual-studio.use", "/head-office/hero-carousel": "hero-carousel.read", "/head-office/simulation-orders": "simulation.orders.read",
       "/branch/inventory": "inventory.read",
     };
     return can(principal, permissions[item.href.split("?")[0]] ?? "branch.read");
@@ -122,7 +126,7 @@ export async function WorkspacePage({ mode, section, branch, branchId, reportSea
     <WorkspaceShell mode={mode} title={title} contextLabel={contextLabel} navigation={branchScopedNavigation} activeHref={activeHref} branchOptions={isBranch ? branchOptions : undefined} selectedBranchId={isBranch ? branchId : undefined}>
       {isBranch
         ? renderBranchSection(section as BranchSection, branch!, branches, branchActivity, branchId!, content, categories, media,can(principal,"compliance.manage"),can(principal,"compliance.review"),branchDashboard,can(principal,"branch.manage"),can(principal,"staff.read"),can(principal,"staff.manage"),can(principal,"content.read"),can(principal,"content.manage"),can(principal,"media.read"),can(principal,"media.manage"),can(principal,"compliance.read"),can(principal,"notification.read"),can(principal,"inventory.manage"))
-        : renderOfficeSection(section as HeadOfficeSection, organization, branches, activity, branch, content, categories, media,can(principal,"compliance.manage"),can(principal,"compliance.review"),headOfficeDashboard,reportSearch,can(principal,"organization.read"),can(principal,"product-information.manage"),can(principal,"product-information.review"), can(principal,"inventory.manage"))}
+        : renderOfficeSection(section as HeadOfficeSection, organization, branches, activity, branch, content, categories, media,can(principal,"compliance.manage"),can(principal,"compliance.review"),headOfficeDashboard,reportSearch,can(principal,"organization.read"),can(principal,"product-information.manage"),can(principal,"product-information.review"), can(principal,"inventory.manage"),can(principal,"hero-carousel.manage"),can(principal,"hero-carousel.review"),can(principal,"hero-carousel.publish"))}
     </WorkspaceShell>
   );
 }
@@ -150,7 +154,7 @@ function renderBranchSection(section: BranchSection, branch: ManagedBranch, bran
   }
 }
 
-function renderOfficeSection(section: HeadOfficeSection, organization: Awaited<ReturnType<ReturnType<typeof getManagementDataSource>["getOrganization"]>>, branches: readonly ManagedBranch[], activity: readonly LocalAuditEvent[], branch: ManagedBranch | undefined, content: readonly InternalContentRecord[], categories: readonly ContentCategory[], media: readonly ManagedMedia[],canManageCompliance:boolean,canReviewCompliance:boolean,dashboard?: import("@/features/reporting/domain/models").HeadOfficeDashboardData,reportSearch="",canReadOrganization=false,canManageProductInformation=false,canReviewProductInformation=false,canManageInventory=false) {
+function renderOfficeSection(section: HeadOfficeSection, organization: Awaited<ReturnType<ReturnType<typeof getManagementDataSource>["getOrganization"]>>, branches: readonly ManagedBranch[], activity: readonly LocalAuditEvent[], branch: ManagedBranch | undefined, content: readonly InternalContentRecord[], categories: readonly ContentCategory[], media: readonly ManagedMedia[],canManageCompliance:boolean,canReviewCompliance:boolean,dashboard?: import("@/features/reporting/domain/models").HeadOfficeDashboardData,reportSearch="",canReadOrganization=false,canManageProductInformation=false,canReviewProductInformation=false,canManageInventory=false,canManageHeroCarousel=false,canReviewHeroCarousel=false,canPublishHeroCarousel=false) {
   switch (section) {
     case "overview":
       return dashboard ? <HeadOfficeExecutiveDashboard data={dashboard} organizationName={organization.displayName} organization={<OrganizationSummary organization={organization} />} canReadOrganization={canReadOrganization} /> : <WorkspaceEmptyState title="Organisation summary unavailable" description="The authorized organisation summary could not be loaded." />;
@@ -184,6 +188,12 @@ function renderOfficeSection(section: HeadOfficeSection, organization: Awaited<R
       return <><PageHeading eyebrow="Head office" title="Media library" description="Review privately stored development images and their branch associations." /><MediaWorkspace mode="head-office" branches={branches} initialMedia={media} /></>;
     case "visual-studio":
       return <><PageHeading eyebrow="Head office" title="Visual Studio" description="Compare original photographs with manually edited or illustrative derivatives." /><DevelopmentNotice>No AI image service is connected. Internal review does not approve public or commercial use.</DevelopmentNotice><MediaWorkspace mode="head-office" branches={branches} initialMedia={media} visualStudio /></>;
+    case "hero-carousel":
+      return <><PageHeading eyebrow="Head office · customer presentation" title="Hero carousel" description="Manage neutral informational slides through internal review and a separate public-display authorization." /><DevelopmentNotice>Seeded slides are local illustrations, disabled, and unpublished. Public display is separate from internal review; commercial promotion stays disabled.</DevelopmentNotice><HeroCarouselWorkspace canManage={canManageHeroCarousel} canReview={canReviewHeroCarousel} canPublish={canPublishHeroCarousel} /></>;
+    case "simulation-orders": {
+      const orders = getLocalSimulationDataSource().listManagementOrders();
+      return <><PageHeading eyebrow="Head office · local simulation" title="Test order inspection" description={`${orders.length} persisted synthetic test ${orders.length === 1 ? "order" : "orders"}.`} /><DevelopmentNotice>These records are isolated from business orders and payments. No money moved, inventory changed, or fulfilment was initiated.</DevelopmentNotice><section className="simulation-management">{orders.length ? <div className="simulation-table-wrap"><table><thead><tr><th>Reference / time</th><th>Customer test identity</th><th>Branch placeholder</th><th>Outcome</th><th>Items</th><th>Total</th></tr></thead><tbody>{orders.map((order) => <tr key={order.id}><td><strong>{order.reference}</strong><small>{new Date(order.createdAt).toLocaleString()}</small></td><td>{order.customerLabel}<small>{order.customerEmail}</small></td><td>{order.branchId.replace("development-branch-", "Placeholder ")}</td><td><span className={`simulation-status simulation-status--${order.paymentOutcome}`}>{order.paymentOutcome}</span></td><td>{order.lines.map((line) => <span key={line.productId} className="simulation-table-item">{line.name} × {line.quantity}</span>)}</td><td>R {(order.totalZarCents / 100).toFixed(2)}</td></tr>)}</tbody></table></div> : <p className="simulation-empty">No local test orders have been recorded.</p>}</section></>;
+    }
   }
 }
 

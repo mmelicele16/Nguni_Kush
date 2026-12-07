@@ -35,6 +35,11 @@ async function getBranchScope(path: string, request: Request): Promise<string | 
 
 function requiredPermission(request: Request): PermissionId | null {
   const path = new URL(request.url).pathname;
+  if (path.includes("/hero-carousel")) {
+    if (path.endsWith("/review")) return "hero-carousel.review";
+    if (path.endsWith("/publish")) return "hero-carousel.publish";
+    return request.method === "GET" ? "hero-carousel.read" : "hero-carousel.manage";
+  }
   if (path.endsWith("/organization")) return request.method === "GET" ? "organization.read" : "organization.manage";
   if (path.includes("/branches")) return request.method === "GET" ? "branch.read" : "branch.manage";
   if (path.endsWith("/activity")) return "activity.read";
@@ -64,6 +69,7 @@ export async function authorizeManagementApi(request: Request): Promise<Response
     } catch { /* Payload validation remains the route's responsibility. */ }
   }
   if(path.endsWith("/organization")&&!hasHeadOfficeScope(access.principal!))return Response.json({message:"Head-office scope is required."},{status:403});
+  if(path.includes("/hero-carousel")&&!hasHeadOfficeScope(access.principal!))return Response.json({message:"Explicit head-office scope is required for the hero carousel."},{status:403});
   if(organizationMediaConfig&&!hasHeadOfficeScope(access.principal!))return Response.json({message:"Head-office scope is required to manage shared media collections and quality rules."},{status:403});
   if(categoryScope&&request.method!=="GET"&&!hasHeadOfficeScope(access.principal!))return Response.json({message:"Head-office scope is required to manage shared categories."},{status:403});
   return null;
