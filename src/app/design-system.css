@@ -23,6 +23,7 @@
   --workspace-green-soft: #e3ebe1;
   --focus-ring: 0 0 0 3px rgb(66 111 82 / 32%);
 }
+
 html { scroll-padding-block-start: 6rem; }
 body { background: var(--color-paper); color: var(--color-ink); }
 button, input, select, textarea { font: inherit; }
