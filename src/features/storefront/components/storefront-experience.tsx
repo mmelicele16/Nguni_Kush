@@ -3,29 +3,35 @@
 import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AccountDialogButton } from "../../../components/account-dialog-button";
-import { AppIcon } from "../../../components/app-icon";
-import { BrandMark } from "../../../components/brand-mark";
-import { StorefrontProductDialog } from "./storefront-product-dialog";
+import { useRouter } from "next/navigation";
+import { AccountDialogButton } from "@/components/account-dialog-button";
+import { AppIcon } from "@/components/app-icon";
+import { BrandMark } from "@/components/brand-mark";
+import { HeroCarousel } from "@/features/hero-carousel/components/hero-carousel";
+import type { HeroCarouselSlide } from "@/features/hero-carousel/domain/models";
 import type { BranchCatalogue, StorefrontHomeData } from "../domain/models";
 import { useBranchContext } from "../application/branch-context";
+import type { DemoCatalogueCategory, DemoCatalogueProduct } from "@/features/demo-catalogue/domain/models";
 
 interface StorefrontExperienceProps {
   data: StorefrontHomeData;
   branchCatalogues: Readonly<Record<string, BranchCatalogue | null>>;
+  heroSlides?: readonly HeroCarouselSlide[];
+  localCarouselPreview?: boolean;
+  demoProducts?: readonly DemoCatalogueProduct[];
+  demoCategories?: readonly DemoCatalogueCategory[];
 }
 
-export function StorefrontExperience({ data, branchCatalogues }: StorefrontExperienceProps) {
+export function StorefrontExperience({ data, branchCatalogues, demoProducts = [], demoCategories = [], heroSlides = [], localCarouselPreview = false }: StorefrontExperienceProps) {
+  const router = useRouter();
   const { selectedBranchId, selectBranch } = useBranchContext(data.branches);
   const [selectedCategoryId, setSelectedCategoryId] = useState("all");
-  const [activeProductId, setActiveProductId] = useState<string | null>(null);
   const branchDialog = useRef<HTMLDialogElement>(null);
   const selectedBranch = data.branches.find((branch) => branch.id === selectedBranchId);
-  const visibleProducts = useMemo(() => selectedCategoryId === "all"
-    ? data.featuredProducts
-    : data.featuredProducts.filter((product) => product.categoryId === selectedCategoryId),
-  [data.featuredProducts, selectedCategoryId]);
-  const activeProduct = data.featuredProducts.find((product) => product.id === activeProductId);
+  const visibleProducts = useMemo(() => demoProducts
+    .filter((product) => selectedCategoryId === "all" || product.categoryId === selectedCategoryId)
+    .filter((product) => !selectedBranchId || product.branchIds.includes(selectedBranchId))
+    .slice(0, 4), [demoProducts, selectedCategoryId, selectedBranchId]);
   const selectedCatalogue = selectedBranchId ? branchCatalogues[selectedBranchId] : null;
 
   function openBranchPicker() {
@@ -34,114 +40,59 @@ export function StorefrontExperience({ data, branchCatalogues }: StorefrontExper
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
   }
-
   function closeBranchPicker() {
     const dialog = branchDialog.current;
     if (!dialog) return;
     if (typeof dialog.close === "function") dialog.close();
     else dialog.removeAttribute("open");
   }
-
   function chooseBranch(branchId: string) {
+    const branch = data.branches.find((item) => item.id === branchId);
+    if (!branch) return;
     selectBranch(branchId);
     closeBranchPicker();
+    router.push(`/branches/${encodeURIComponent(branch.id)}`);
   }
 
-  return (
-    <div className="storefront-shell customer-app" id="top">
-      <a className="skip-link" href="#main-content">Skip to content</a>
+  return <div className="storefront-shell customer-app customer-shell" id="top">
+    <a className="skip-link" href="#main-content">Skip to content</a>
+    <header className="customer-topbar">
+      <div className="customer-topbar__inner">
+        <BrandMark className="site-wordmark" href="/" />
+        <nav className="customer-primary-nav" aria-label="Customer navigation">
+          <Link href="/" aria-current="page">Home</Link><Link href="/merchandise">Explore</Link><Link href="/branches">Branches</Link><Link href="/account">Account</Link>
+        </nav>
+        <div className="customer-topbar__actions"><Link className="customer-signin-entry" href="/sign-in">Sign in</Link><AccountDialogButton /></div>
+      </div>
+      <div className="customer-branch-context-row"><button type="button" className="customer-branch-context" onClick={openBranchPicker} aria-haspopup="dialog" aria-label="Choose a preview branch"><span className="customer-branch-context__icon"><AppIcon name="branch" /></span><span><small>Preview branch</small><strong>{selectedBranch?.displayName ?? "Choose a branch"}</strong></span><AppIcon name="arrow" className="customer-branch-context__arrow" /></button><span className="customer-preview-note"><span aria-hidden="true" />Development preview · not operational</span></div>
+    </header>
 
-      <header className="customer-header">
-        <div className="customer-header__inner">
-          <BrandMark className="site-wordmark" href="#top" />
-          <nav className="customer-nav" aria-label="Customer navigation">
-            <Link href="/" aria-current="page">Home</Link>
-            <a href="#featured">Explore</a>
-            <Link href="/branches">Branches</Link>
-            <Link href="/about">About</Link>
-          </nav>
-          <div className="customer-header__actions">
-            <Link className="customer-signin-entry" href="/sign-in">Sign in</Link>
-            <AccountDialogButton />
-          </div>
-        </div>
-        <div className="customer-context-bar">
-          <button className="customer-branch-context" type="button" onClick={openBranchPicker} aria-haspopup="dialog">
-            <span className="customer-branch-context__icon"><AppIcon name="branch" /></span>
-            <span><small>Your preview branch</small><strong>{selectedBranch?.displayName ?? "Choose a branch"}</strong></span>
-            <AppIcon name="arrow" className="customer-branch-context__arrow" />
-          </button>
-          <span className="customer-preview-note"><span aria-hidden="true" />Development preview · not operational</span>
-        </div>
-      </header>
+    <main id="main-content" className="customer-main customer-home">
+      <section className="customer-editorial-hero" aria-labelledby="customer-hero-title">
+        <div className="customer-editorial-hero__copy"><p className="eyebrow">NGUNI_KUSH · LOCAL CONCEPT</p><h1 id="customer-hero-title">One name.<br /><em>Four local shops.</em></h1><p>A shared digital home for four independently operated branches. Choose a shop to explore its place in the Nguni_Kush experience.</p><div className="customer-editorial-hero__actions"><button type="button" className="button-primary" onClick={openBranchPicker}>Choose your branch <AppIcon name="arrow" /></button><Link className="button-secondary" href="/merchandise">Explore demo goods</Link></div><span className="customer-editorial-hero__note">Branch identities are development placeholders.</span></div>
+        <figure className="customer-editorial-hero__image"><Image src="/development-fixtures/store-interior-reference.jpg" alt="Illustrative botanical retail interior used as a visual reference, not a Nguni_Kush branch" fill priority sizes="(max-width: 760px) 100vw, 56vw" /><figcaption>Retail atmosphere · illustrative reference, not a verified location</figcaption></figure>
+      </section>
 
-      <main id="main-content" className="customer-main">
-        <section className="customer-hero" id="discover" aria-labelledby="hero-heading">
-          <div className="customer-hero__copy">
-            <p className="eyebrow">Nguni_Kush · local preview</p>
-            <h1 id="hero-heading">Nguni_Kush, <em>in focus.</em></h1>
-            <p>Explore supplied visual references. Branch and catalogue details are placeholders; no commercial workflows are active.</p>
-            <button className="button button--dark" type="button" onClick={openBranchPicker}>
-              {selectedBranch ? "Change preview branch" : "Choose a preview branch"}<AppIcon name="arrow" />
-            </button>
-          </div>
-          <figure className="customer-hero__image">
-            <Image src="/development-fixtures/illustrative-product-02.webp" alt="Client-supplied Nguni_Kush apparel and packaging concept board; details are unverified." fill loading="eager" sizes="(max-width: 760px) 100vw, 55vw" />
-            <figcaption><span>01 / Visual reference</span><span>Client concept · details unverified</span></figcaption>
-          </figure>
-          <div className="customer-hero__signature" aria-hidden="true"><span>NG</span><span>Rooted in place<br />Shaped by culture</span></div>
-        </section>
+      <section className="customer-branch-panel" id="branches" aria-labelledby="branch-heading">
+        <div className="customer-section-heading"><div><p className="eyebrow">Four independent branches</p><h2 id="branch-heading">Choose where to begin</h2></div><Link href="/branches">View all branches <AppIcon name="arrow" /></Link></div>
+        <div className="customer-branch-grid">{data.branches.map((branch,index)=><article className={`customer-branch-card${branch.id===selectedBranchId?" is-selected":""}`} key={branch.id}><span className="customer-branch-card__number">0{index+1}</span><span className="customer-branch-card__icon"><AppIcon name="building" /></span><p className="eyebrow">Development placeholder</p><h3>{branch.displayName}</h3><p>Location and public details to be confirmed.</p><button type="button" onClick={()=>chooseBranch(branch.id)}>{branch.id===selectedBranchId?"Selected · view branch":"Explore branch"}<AppIcon name="arrow" /></button></article>)}</div>
+        <div className="customer-branch-select-card"><div className="customer-branch-select-card__icon"><AppIcon name="branch" /></div><div><small>Current preview context</small><strong>{selectedBranch?.displayName ?? "Choose a branch to get started"}</strong><p>{selectedBranch ? "This selection is for local preview only." : "No branch selected yet."}</p></div><button type="button" className="button--outline" onClick={openBranchPicker}>{selectedBranch ? "Change branch" : "Choose branch"}<AppIcon name="arrow" /></button></div>
+        {selectedBranch ? <div className="customer-branch-catalogue" role="status"><div><strong>{selectedBranch.displayName}</strong><span>Public catalogue preview</span></div>{!selectedCatalogue ? <p>Catalogue preview is unavailable for this placeholder.</p> : selectedCatalogue.listings.length ? <p>Listings are awaiting verified public information.</p> : <p>No approved public listings are configured for this development branch.</p>}<Link href={`/branches/${encodeURIComponent(selectedBranch.id)}`}>View branch information <AppIcon name="arrow" /></Link></div> : null}
+      </section>
 
-        <section className="customer-branch-section" id="branches" aria-labelledby="branch-heading">
-          <div className="customer-section-heading">
-            <div><p className="eyebrow">Branch context</p><h2 id="branch-heading">Start with a local preview</h2></div>
-            <p>Four generic development branches. No real locations or availability are represented.</p>
-          </div>
-          <div className="branch-picker-card">
-            <div className="branch-picker-card__icon"><AppIcon name="building" /></div>
-            <div className="branch-picker-card__copy"><small>Selected branch</small><strong>{selectedBranch?.displayName ?? "No branch selected"}</strong><p>{selectedBranch ? "Preview context only · no branch availability connected" : "Choose a placeholder to set your preview context"}</p></div>
-            <button type="button" className="button button--outline" onClick={openBranchPicker}>{selectedBranch ? "Change branch" : "Select branch"}<AppIcon name="arrow" /></button>
-          </div>
-          <section className="branch-catalogue" aria-labelledby="catalogue-heading">
-            <div className="branch-catalogue__heading"><div><p className="eyebrow">Branch catalogue</p><h3 id="catalogue-heading">{selectedBranch?.displayName ?? "Preview listings"}</h3></div><span className="catalogue-state"><span aria-hidden="true" />Not operational</span></div>
-            {!selectedBranch ? <div className="customer-empty-state" role="status"><span className="customer-empty-state__symbol"><AppIcon name="branch" /></span><div><h4>Choose a branch to see its preview</h4><p>Only a selected branch&apos;s public preview state can appear here. Branch records are generic development placeholders.</p></div></div> : selectedCatalogue === null || selectedCatalogue === undefined ? <div className="customer-empty-state" role="status"><span className="customer-empty-state__symbol"><AppIcon name="grid" /></span><div><h4>Catalogue preview unavailable</h4><p>This development branch has no catalogue data.</p></div></div> : selectedCatalogue.listings.length === 0 ? <div className="customer-empty-state" role="status"><span className="customer-empty-state__symbol"><AppIcon name="grid" /></span><div><h4>No branch listings supplied</h4><p>This placeholder has no listings. The concept images below are separate references and do not indicate availability.</p></div></div> : <div className="customer-empty-state" role="status"><h4>Catalogue entries are not displayed</h4><p>Listing presentation awaits verified catalogue data.</p></div>}
-          </section>
-        </section>
+      <section className="customer-studies" id="explore" aria-labelledby="explore-heading">
+        <div className="customer-section-heading"><div><p className="eyebrow">A local demonstration collection</p><h2 id="explore-heading">Everyday goods, considered.</h2></div><Link href="/merchandise">Explore all 40 demo items <AppIcon name="arrow" /></Link></div>
+        <div className="category-nav" role="group" aria-label="Filter demonstration merchandise"><button type="button" aria-pressed={selectedCategoryId === "all"} onClick={() => setSelectedCategoryId("all")}>All goods</button>{demoCategories.map((category) => <button type="button" key={category.id} aria-pressed={selectedCategoryId === category.id} onClick={() => setSelectedCategoryId(category.id)}>{category.name}</button>)}</div>
+        <p className="sr-only" role="status" aria-live="polite">{visibleProducts.length === 0 ? "No demonstration goods in this category or branch." : `Showing ${visibleProducts.length} demonstration goods.`}</p>
+        {visibleProducts.length ? <div className="product-grid">{visibleProducts.map((product) => <Link className="product-card" key={product.id} href={`/merchandise/${product.id}${selectedBranchId?`?branchId=${encodeURIComponent(selectedBranchId)}`:""}`}><span className="product-card__art"><Image className="product-card__image" src={product.image} alt={product.alt} fill loading="lazy" sizes="(max-width: 700px) 44vw, (max-width: 1100px) 30vw, 23vw" /><span className="product-card__art-label">Synthetic merchandise · demo only</span></span><span className="product-card__content"><span className="product-card__category">{product.category} · local fixture</span><span className="product-card__title">{product.name}</span><span className="product-card__description">{product.description}</span><span className="product-card__detail-link">View demonstration item <AppIcon name="arrow" /></span></span></Link>)}</div> : <div className="customer-empty-state" role="status"><h4>No demo goods in this view</h4><p>Choose another category or clear the branch selection.</p><button type="button" className="button-secondary" onClick={() => setSelectedCategoryId("all")}>Show all goods</button></div>}
+      </section>
 
-        <section className="customer-studies" id="featured" aria-labelledby="featured-heading">
-          <div className="customer-section-heading customer-section-heading--studies"><div><p className="eyebrow">Client-supplied concepts</p><h2 id="featured-heading">Brand studies</h2></div><p>Visual references only · not published products or commercial advertising.</p></div>
-          <div className="category-nav" role="group" aria-label="Filter illustrative categories">
-            <button type="button" aria-pressed={selectedCategoryId === "all"} onClick={() => setSelectedCategoryId("all")}>All studies</button>
-            {data.categories.map((category) => <button type="button" key={category.id} aria-pressed={selectedCategoryId === category.id} onClick={() => setSelectedCategoryId(category.id)}>{category.label}</button>)}
-          </div>
-          <p className="sr-only" role="status" aria-live="polite">{visibleProducts.length === 0 ? "No illustrative studies in this category." : `Showing ${visibleProducts.length} illustrative studies.`}</p>
-          {visibleProducts.length ? <div className="product-grid">{visibleProducts.map((product, index) => <article className="product-card" key={product.id}>
-            <button className="product-card__open" type="button" onClick={() => setActiveProductId(product.id)} aria-haspopup="dialog" aria-label={`View design study ${product.name}`}>
-              <span className="product-card__art"><Image className="product-card__image" src={product.image.src} alt={product.image.alt} fill loading="lazy" sizes="(max-width: 700px) 84vw, (max-width: 1100px) 45vw, 29vw" /><span className="product-card__art-label">{product.image.disclosure}</span><span className="product-card__index">0{index + 1}</span></span>
-              <span className="product-card__content"><span className="product-card__category">{product.categoryLabel} · design study</span><span className="product-card__title">{product.name}</span><span className="product-card__description">{product.description}</span><span className="product-card__detail-link">View visual reference <AppIcon name="arrow" /></span></span>
-            </button>
-          </article>)}</div> : <div className="customer-empty-state" role="status"><div><h4>No studies in this category</h4><p>Choose another category to see the local design references.</p></div></div>}
-        </section>
+      {heroSlides.length ? <section className="customer-story-section" aria-label="Nguni_Kush information"><div className="customer-section-heading"><div><p className="eyebrow">The Nguni_Kush concept</p><h2>Made to bring four shops together.</h2></div></div><HeroCarousel slides={heroSlides} localPreview={localCarouselPreview} headingLevel={2} /></section> : null}
+      <section className="customer-boundary" aria-label="Development preview notice"><AppIcon name="shield" /><div><strong>Development preview only</strong><p>Purchases, payments, order acceptance, fulfilment and commercial advertising remain disabled.</p></div></section>
+    </main>
 
-        <section className="customer-boundary" aria-labelledby="notice-heading"><span className="customer-boundary__icon"><AppIcon name="shield" /></span><div><p className="eyebrow">Local preview boundary</p><h2 id="notice-heading">This experience is not operational.</h2><p>There are no purchases, payments, order acceptance, delivery, collection or commercial advertising. Regulated capabilities remain disabled.</p></div><span className="customer-boundary__tag">Preview only</span></section>
-      </main>
-
-      <footer className="customer-footer"><div><BrandMark className="site-wordmark site-wordmark--footer" href="#top" /><p>Local development preview · placeholder branch context · concept images unverified</p></div><nav className="customer-footer__links" aria-label="Information"><Link href="/about">About</Link><Link href="/branches">Branches</Link><Link href="/contact">Contact</Link><Link href="/faq">FAQ</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/accessibility">Accessibility</Link></nav></footer>
-
-      <nav className="customer-mobile-tabs" aria-label="Customer shortcuts">
-        <Link href="/" aria-current="page"><AppIcon name="home" /><span>Home</span></Link>
-        <a href="#featured"><AppIcon name="image" /><span>Explore</span></a>
-        <Link href="/branches"><AppIcon name="branch" /><span>Branches</span></Link>
-        <Link href="/account"><AppIcon name="people" /><span>Account</span></Link>
-      </nav>
-
-      <dialog className="branch-sheet" ref={branchDialog} aria-labelledby="branch-sheet-title" onClick={(event) => { if (event.target === branchDialog.current) closeBranchPicker(); }}>
-        <div className="branch-sheet__handle" aria-hidden="true" /><div className="branch-sheet__header"><div><p className="eyebrow">Local preview</p><h2 id="branch-sheet-title">Choose a branch</h2></div><button type="button" className="icon-button" aria-label="Close branch selection" onClick={closeBranchPicker}><AppIcon name="close" /></button></div>
-        <p className="branch-sheet__intro">Generic development placeholders only. Selection sets preview context; it does not confirm availability.</p>
-        <div className="branch-sheet__options">{data.branches.map((branch, index) => <button type="button" key={branch.id} aria-pressed={branch.id === selectedBranchId} onClick={() => chooseBranch(branch.id)}><span className="branch-sheet__number">0{index + 1}</span><span><strong>{branch.displayName}</strong><small>Development placeholder</small></span><AppIcon name={branch.id === selectedBranchId ? "check" : "arrow"} /></button>)}</div>
-      </dialog>
-
-      {activeProduct ? <StorefrontProductDialog product={activeProduct} onClose={() => setActiveProductId(null)} /> : null}
-    </div>
-  );
+    <footer className="customer-footer"><BrandMark className="site-wordmark site-wordmark--footer" href="/" /><span>Local development preview · branch placeholders · reference imagery</span><nav aria-label="Information"><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/faq">FAQ</Link><Link href="/privacy">Privacy</Link><Link href="/accessibility">Accessibility</Link></nav></footer>
+    <nav className="customer-mobile-tabs" aria-label="Customer navigation"><Link href="/" aria-current="page"><AppIcon name="home" /><span>Home</span></Link><Link href="/merchandise"><AppIcon name="image" /><span>Explore</span></Link><Link href="/branches"><AppIcon name="branch" /><span>Branches</span></Link><Link href="/account"><AppIcon name="people" /><span>Account</span></Link></nav>
+    <dialog className="branch-sheet" ref={branchDialog} aria-labelledby="branch-sheet-title" onClick={(event) => { if (event.target === branchDialog.current) closeBranchPicker(); }}><div className="branch-sheet__handle" aria-hidden="true" /><div className="branch-sheet__header"><div><p className="eyebrow">Local preview</p><h2 id="branch-sheet-title">Choose a branch</h2></div><button type="button" className="icon-button" aria-label="Close branch selection" onClick={closeBranchPicker}><AppIcon name="close" /></button></div><p className="branch-sheet__intro">Generic development placeholders only. Selection opens branch information and does not confirm availability.</p><div className="branch-sheet__options">{data.branches.map((branch, index) => <button type="button" key={branch.id} aria-pressed={branch.id === selectedBranchId} onClick={() => chooseBranch(branch.id)}><span className="branch-sheet__number">0{index + 1}</span><span><strong>{branch.displayName}</strong><small>Development placeholder · view information</small></span><AppIcon name={branch.id === selectedBranchId ? "check" : "arrow"} /></button>)}</div></dialog>
+  </div>;
 }

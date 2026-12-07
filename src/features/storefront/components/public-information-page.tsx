@@ -11,12 +11,12 @@ export interface PublicInformationPageProps {
 
 export function PublicInformationPage({ eyebrow, title, children }: PublicInformationPageProps) {
   return (
-    <div className="storefront-shell public-info-shell">
+    <div className="storefront-shell public-info-shell customer-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className="public-info-header"><BrandMark className="site-wordmark" href="/" /><nav aria-label="Customer navigation"><Link href="/">Discover</Link><Link href="/branches">Branches</Link><Link href="/faq">FAQ</Link></nav><Link className="public-info-home" href="/">Preview home</Link></header>
+      <header className="customer-topbar customer-topbar--info"><div className="customer-topbar__inner"><BrandMark className="site-wordmark" href="/" /><nav className="customer-primary-nav" aria-label="Customer navigation"><Link href="/">Home</Link><Link href="/#explore">Explore</Link><Link href="/branches">Branches</Link><Link href="/account">Account</Link></nav><Link className="customer-signin-entry" href="/sign-in">Sign in</Link></div></header>
       <main className="public-info-main" id="main-content"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><div className="public-info-content">{children}</div><p className="public-info-disclosure">Local development preview · informational content is not a commercial offer.</p></main>
       <footer className="public-info-footer"><Link href="/about">About</Link><Link href="/branches">Branches</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/accessibility">Accessibility</Link><Link href="/faq">FAQ</Link></footer>
-      <nav className="customer-mobile-tabs public-info-tabs" aria-label="Customer shortcuts"><Link href="/" aria-label="Discover"><AppIcon name="home" /><span>Discover</span></Link><Link href="/branches" aria-label="Branches"><AppIcon name="branch" /><span>Branches</span></Link><Link href="/faq" aria-label="Help"><AppIcon name="file" /><span>Help</span></Link></nav>
+      <nav className="customer-mobile-tabs public-info-tabs" aria-label="Customer navigation"><Link href="/"><AppIcon name="home" /><span>Home</span></Link><Link href="/#explore"><AppIcon name="image" /><span>Explore</span></Link><Link href="/branches"><AppIcon name="branch" /><span>Branches</span></Link><Link href="/account"><AppIcon name="people" /><span>Account</span></Link></nav>
     </div>
   );
 }

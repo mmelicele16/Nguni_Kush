@@ -1,18 +1,26 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { StorefrontExperience } from "./storefront-experience";
 import { DevelopmentStorefrontDataSource } from "../../../data/development/development-storefront-data-source";
+import type { DemoCatalogueCategory, DemoCatalogueProduct } from "@/features/demo-catalogue/domain/models";
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 afterEach(() => { cleanup(); window.localStorage.clear(); });
+
+const demoCategories: DemoCatalogueCategory[] = [{ id: "apparel", name: "Apparel" }, { id: "empty", name: "Stationery" }];
+const demoProducts: DemoCatalogueProduct[] = [{ id: "demo-tee", reference: "NK-DEMO-001", name: "Fieldwork Tee", description: "A synthetic neutral merchandise fixture.", categoryId: "apparel", category: "Apparel", priceZarCents: 28900, image: "/development-fixtures/catalogue/demo-apparel-01.webp", gallery: [], alt: "Synthetic tee illustration", attributes: {}, internalReviewStatus: "draft", branchIds: ["development-branch-01"], developmentFixture: true }];
+const demoProps = { demoCategories, demoProducts };
 
 describe("storefront branch and category selection", () => {
   it("restores a valid preview branch from browser storage after a new mount", async () => {
     const data = await new DevelopmentStorefrontDataSource().getHomeData();
     window.localStorage.setItem("nguni-kush.preview-branch.v1", data.branches[1].id);
     const source = new DevelopmentStorefrontDataSource();
-    const props = { data, branchCatalogues: await loadBranchCatalogues(source, data) };
+    const props = { data, branchCatalogues: await loadBranchCatalogues(source, data), ...demoProps };
 
     const first = render(<StorefrontExperience {...props} />);
     expect(await screen.findAllByText("Branch 02 · placeholder")).not.toHaveLength(0);
@@ -25,7 +33,7 @@ describe("storefront branch and category selection", () => {
     const data = await new DevelopmentStorefrontDataSource().getHomeData();
     window.localStorage.setItem("nguni-kush.preview-branch.v1", "unrecognized-private-id");
     render(<StorefrontExperience data={data} branchCatalogues={{}} />);
-    expect(await screen.findByText("Choose a branch to see its preview")).toBeTruthy();
+    expect(await screen.findByText("Choose a branch to get started")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Choose a preview branch" })).toBeTruthy();
   });
 
@@ -37,44 +45,41 @@ describe("storefront branch and category selection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Choose a preview branch" }));
     fireEvent.click(within(screen.getByRole("dialog", { name: "Choose a branch" })).getByRole("button", { name: /Branch 03 · placeholder/ }));
 
-    const branchPanel = screen.getByRole("region", { name: "Start with a local preview" });
-    expect(within(branchPanel).getAllByText("Branch 03 · placeholder")).toHaveLength(2);
-    expect(within(branchPanel).getByText(/no branch availability connected/i)).toBeTruthy();
-    expect(screen.getByText("No branch listings supplied")).toBeTruthy();
-    expect(screen.getByText(/concept images below are separate references/i)).toBeTruthy();
+    expect(screen.getAllByText("Branch 03 · placeholder").length).toBeGreaterThan(0);
+    expect(screen.getByText(/No approved public listings are configured/i)).toBeTruthy();
+    expect(push).toHaveBeenLastCalledWith("/branches/development-branch-03");
+    expect(window.localStorage.getItem("nguni-kush.preview-branch.v1")).toBe("development-branch-03");
   });
 
   it("shows a helpful empty state for a demo category without samples", async () => {
     const data = await new DevelopmentStorefrontDataSource().getHomeData();
-    render(<StorefrontExperience data={data} branchCatalogues={{}} />);
+    render(<StorefrontExperience data={data} branchCatalogues={{}} demoCategories={[...demoCategories, { id: "category-d", name: "Category D" }]} demoProducts={demoProducts} />);
+
+    expect(screen.getAllByRole("navigation", { name: "Customer navigation" })[0].querySelectorAll("a")).toHaveLength(4);
 
     fireEvent.click(screen.getByRole("button", { name: "Category D" }));
 
-    expect(screen.getByText("No studies in this category")).toBeTruthy();
+    expect(screen.getByText("No demo goods in this view")).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "Category D" }).getAttribute("aria-pressed"),
     ).toBe("true");
   });
 
-  it("opens and closes an illustrative detail dialog without navigating away", async () => {
+  it("links a demonstration item to its full detail route", async () => {
     const data = await new DevelopmentStorefrontDataSource().getHomeData();
-    render(<StorefrontExperience data={data} branchCatalogues={{}} />);
+    render(<StorefrontExperience data={data} branchCatalogues={{}} {...demoProps} />);
+    expect(screen.getByRole("link", { name: /Fieldwork Tee/ }).getAttribute("href")).toBe("/merchandise/demo-tee");
+    expect(screen.getByText(/Synthetic merchandise · demo only/)).toBeTruthy();
+  });
 
-    expect(
-      screen.getByRole("button", { name: "View design study Illustrative product 01" }).getAttribute("aria-haspopup"),
-    ).toBe("dialog");
-    expect(document.querySelectorAll(".product-card img")).toHaveLength(5);
-
-    fireEvent.click(screen.getByRole("button", { name: "Category B" }));
-
-    fireEvent.click(screen.getByRole("button", { name: "View design study Illustrative product 02" }));
-
-    expect(await screen.findByRole("dialog", { name: "Illustrative product 02" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Close details" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("button", { name: "Category B" }).getAttribute("aria-pressed"))
-      .toBe("true");
-    expect(screen.queryByRole("button", { name: "View design study Illustrative product 01" })).toBeNull();
+  it("provides usable mobile app navigation and branch detail destinations", async () => {
+    const data = await new DevelopmentStorefrontDataSource().getHomeData();
+    render(<StorefrontExperience data={data} branchCatalogues={{}} {...demoProps} />);
+    const mobileNavigation = screen.getAllByRole("navigation", { name: "Customer navigation" })[1];
+    expect(within(mobileNavigation).getByRole("link", { name: /Home/ }).getAttribute("href")).toBe("/");
+    expect(within(mobileNavigation).getByRole("link", { name: /Explore/ }).getAttribute("href")).toBe("/merchandise");
+    expect(within(mobileNavigation).getByRole("link", { name: /Branches/ }).getAttribute("href")).toBe("/branches");
+    expect(within(mobileNavigation).getByRole("link", { name: /Account/ }).getAttribute("href")).toBe("/account");
   });
 });
 
