@@ -28,6 +28,7 @@ export function StorefrontExperience({ data, branchCatalogues, demoProducts = []
   const [selectedCategoryId, setSelectedCategoryId] = useState("all");
   const branchDialog = useRef<HTMLDialogElement>(null);
   const selectedBranch = data.branches.find((branch) => branch.id === selectedBranchId);
+  const merchandiseHref = selectedBranchId ? `/merchandise?branchId=${encodeURIComponent(selectedBranchId)}` : "/merchandise";
   const visibleProducts = useMemo(() => demoProducts
     .filter((product) => selectedCategoryId === "all" || product.categoryId === selectedCategoryId)
     .filter((product) => !selectedBranchId || product.branchIds.includes(selectedBranchId))
@@ -60,7 +61,7 @@ export function StorefrontExperience({ data, branchCatalogues, demoProducts = []
       <div className="customer-topbar__inner">
         <BrandMark className="site-wordmark" href="/" />
         <nav className="customer-primary-nav" aria-label="Customer navigation">
-          <Link href="/" aria-current="page">Home</Link><Link href="/merchandise">Explore</Link><Link href="/branches">Branches</Link><Link href="/account">Account</Link>
+          <Link href="/" aria-current="page">Home</Link><Link href={merchandiseHref}>Explore</Link><Link href="/branches">Branches</Link><Link href="/account">Account</Link>
         </nav>
         <div className="customer-topbar__actions"><Link className="customer-signin-entry" href="/sign-in">Sign in</Link><AccountDialogButton /></div>
       </div>
@@ -69,7 +70,7 @@ export function StorefrontExperience({ data, branchCatalogues, demoProducts = []
 
     <main id="main-content" className="customer-main customer-home">
       <section className="customer-editorial-hero" aria-labelledby="customer-hero-title">
-        <div className="customer-editorial-hero__copy"><p className="eyebrow">NGUNI_KUSH · LOCAL CONCEPT</p><h1 id="customer-hero-title">One digital home.<br /><em>Four local shops.</em></h1><p>Choose a shop to explore its branch context and the local Nguni_Kush experience.</p><div className="customer-editorial-hero__actions"><button type="button" className="button-primary" onClick={openBranchPicker}>Choose a shop <AppIcon name="arrow" /></button><Link className="button-secondary" href="/merchandise">Browse demo goods</Link></div></div>
+        <div className="customer-editorial-hero__copy"><p className="eyebrow">NGUNI_KUSH · LOCAL CONCEPT</p><h1 id="customer-hero-title">One digital home.<br /><em>Four local shops.</em></h1><p>Choose a shop to explore its branch context and the local Nguni_Kush experience.</p><div className="customer-editorial-hero__actions"><button type="button" className="button-primary" onClick={openBranchPicker}>Choose a shop <AppIcon name="arrow" /></button><Link className="button-secondary" href={merchandiseHref}>Browse demo goods</Link></div></div>
         <figure className="customer-editorial-hero__image"><Image src="/development-fixtures/store-interior-reference.jpg" alt="Illustrative botanical retail interior used as a visual reference, not a Nguni_Kush branch" fill priority sizes="(max-width: 760px) 100vw, 56vw" /><figcaption>Retail atmosphere · illustrative reference, not a verified location</figcaption></figure>
       </section>
 
@@ -80,7 +81,7 @@ export function StorefrontExperience({ data, branchCatalogues, demoProducts = []
       </section>
 
       <section className="customer-studies" id="explore" aria-labelledby="explore-heading">
-        <div className="customer-section-heading"><div><p className="eyebrow">A local demonstration collection</p><h2 id="explore-heading">Everyday goods, considered.</h2></div><Link href="/merchandise">Explore all 40 demo items <AppIcon name="arrow" /></Link></div>
+        <div className="customer-section-heading"><div><p className="eyebrow">A local demonstration collection</p><h2 id="explore-heading">Everyday goods, considered.</h2></div><Link href={merchandiseHref}>Explore all 40 demo items <AppIcon name="arrow" /></Link></div>
         <div className="category-nav" role="group" aria-label="Filter demonstration merchandise"><button type="button" aria-pressed={selectedCategoryId === "all"} onClick={() => setSelectedCategoryId("all")}>All goods</button>{demoCategories.map((category) => <button type="button" key={category.id} aria-pressed={selectedCategoryId === category.id} onClick={() => setSelectedCategoryId(category.id)}>{category.name}</button>)}</div>
         <p className="sr-only" role="status" aria-live="polite">{visibleProducts.length === 0 ? "No demonstration goods in this category or branch." : `Showing ${visibleProducts.length} demonstration goods.`}</p>
         {visibleProducts.length ? <div className="product-grid">{visibleProducts.map((product) => <Link className="product-card" key={product.id} href={`/merchandise/${product.id}${selectedBranchId?`?branchId=${encodeURIComponent(selectedBranchId)}`:""}`}><span className="product-card__art"><Image className="product-card__image" src={product.image} alt={product.alt} fill loading="lazy" sizes="(max-width: 700px) 44vw, (max-width: 1100px) 30vw, 23vw" /><span className="product-card__art-label">Synthetic merchandise · demo only</span></span><span className="product-card__content"><span className="product-card__category">{product.category} · local fixture</span><span className="product-card__title">{product.name}</span><span className="product-card__description">{product.description}</span><span className="product-card__detail-link">View demonstration item <AppIcon name="arrow" /></span></span></Link>)}</div> : <div className="customer-empty-state" role="status"><h4>No demo goods in this view</h4><p>Choose another category or clear the branch selection.</p><button type="button" className="button-secondary" onClick={() => setSelectedCategoryId("all")}>Show all goods</button></div>}
@@ -91,7 +92,7 @@ export function StorefrontExperience({ data, branchCatalogues, demoProducts = []
     </main>
 
     <footer className="customer-footer"><BrandMark className="site-wordmark site-wordmark--footer" href="/" /><span>Local development preview · branch placeholders · reference imagery</span><nav aria-label="Information"><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/faq">FAQ</Link><Link href="/privacy">Privacy</Link><Link href="/accessibility">Accessibility</Link></nav></footer>
-    <nav className="customer-mobile-tabs" aria-label="Customer navigation"><Link href="/" aria-current="page"><AppIcon name="home" /><span>Home</span></Link><Link href="/merchandise"><AppIcon name="image" /><span>Explore</span></Link><Link href="/branches"><AppIcon name="branch" /><span>Branches</span></Link><Link href="/account"><AppIcon name="people" /><span>Account</span></Link></nav>
+    <nav className="customer-mobile-tabs" aria-label="Customer navigation"><Link href="/" aria-current="page"><AppIcon name="home" /><span>Home</span></Link><Link href={merchandiseHref}><AppIcon name="image" /><span>Explore</span></Link><Link href="/branches"><AppIcon name="branch" /><span>Branches</span></Link><Link href="/account"><AppIcon name="people" /><span>Account</span></Link></nav>
     <dialog className="branch-sheet" ref={branchDialog} aria-labelledby="branch-sheet-title" onClick={(event) => { if (event.target === branchDialog.current) closeBranchPicker(); }}><div className="branch-sheet__handle" aria-hidden="true" /><div className="branch-sheet__header"><div><p className="eyebrow">Local preview</p><h2 id="branch-sheet-title">Choose a branch</h2></div><button type="button" className="icon-button" aria-label="Close branch selection" onClick={closeBranchPicker}><AppIcon name="close" /></button></div><p className="branch-sheet__intro">Generic development placeholders only. Selection opens branch information and does not confirm availability.</p><div className="branch-sheet__options">{data.branches.map((branch, index) => <button type="button" key={branch.id} aria-pressed={branch.id === selectedBranchId} onClick={() => chooseBranch(branch.id)}><span className="branch-sheet__number">0{index + 1}</span><span><strong>{branch.displayName}</strong><small>Development placeholder · view information</small></span><AppIcon name={branch.id === selectedBranchId ? "check" : "arrow"} /></button>)}</div></dialog>
   </div>;
 }

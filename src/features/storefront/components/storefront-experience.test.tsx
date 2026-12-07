@@ -72,6 +72,16 @@ describe("storefront branch and category selection", () => {
     expect(screen.getByText(/Synthetic merchandise · demo only/)).toBeTruthy();
   });
 
+  it("keeps the selected placeholder branch on customer explore links", async () => {
+    const data = await new DevelopmentStorefrontDataSource().getHomeData();
+    window.localStorage.setItem("nguni-kush.preview-branch.v1", data.branches[1].id);
+    render(<StorefrontExperience data={data} branchCatalogues={{}} {...demoProps} />);
+    const expected = "/merchandise?branchId=development-branch-02";
+    expect(screen.getByRole("link", { name: "Browse demo goods" }).getAttribute("href")).toBe(expected);
+    expect(screen.getByRole("link", { name: /Explore all 40 demo items/ }).getAttribute("href")).toBe(expected);
+    expect(within(screen.getAllByRole("navigation", { name: "Customer navigation" })[0]).getByRole("link", { name: "Explore" }).getAttribute("href")).toBe(expected);
+  });
+
   it("provides usable mobile app navigation and branch detail destinations", async () => {
     const data = await new DevelopmentStorefrontDataSource().getHomeData();
     render(<StorefrontExperience data={data} branchCatalogues={{}} {...demoProps} />);
