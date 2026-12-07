@@ -6,9 +6,10 @@ This is the project backlog for engineering quality follow-ups that do not block
 
 ### UX-01 — Accessibility review of redesigned workspaces
 
-- **Status:** Open; Mission 13 verified representative customer keyboard navigation, focus visibility, responsive reflow, and reduced-motion styling. Full assistive-technology and workspace-wide audit remains outstanding.
+- **Status:** Open; Mission 13 verified representative customer keyboard navigation, focus visibility, responsive reflow, and reduced-motion styling. On 7 December 2026, a focused System Chrome run found and fixed the mobile workspace drawer closing before its client-side link navigation completed. The customer navigation/reflow case passed; the drawer route transition passed after the fix. Full assistive-technology and workspace-wide audit remains outstanding.
 - **Scope:** Customer, branch, and head-office surfaces; focus order and return behavior for native dialogs/drawers; keyboard-only completion of navigation and forms; screen-reader labels/announcements; contrast; text resizing and 200% zoom; reduced motion; narrow viewports; and RTL behavior if/when a supported RTL language is selected.
 - **Acceptance:** Document the tools and browser/device used; check representative critical paths in each workspace; fix verified defects; add regression tests for behavioral issues; and record any remaining limitation. Do not claim WCAG conformance without a defined audit scope and evidence.
+- **Verification detail:** `redesign-responsive.spec.ts` failed before the fix because selecting “Media library” dismissed the native dialog before Next.js completed navigation from `/branch`. The drawer now closes after the active route changes. The focused System Chrome test verifies Branch → Media and Head Office → Hero carousel transitions and client-side navigation. Native Chrome 200% zoom, route-change focus transfer, and full screen-reader review remain unverified.
 
 ### PERF-01 — Illustrative storefront image loading and LCP hint
 

@@ -77,6 +77,14 @@ test("mobile module drawer is keyboard-accessible and the customer surface hides
   await expect(page).toHaveURL((url) => url.pathname === "/branch/media");
   expect(documentNavigations).toBe(beforeWorkspaceNavigation);
 
+  await page.goto("/head-office");
+  const headOfficeSections = page.getByRole("button", { name: "All sections" });
+  await headOfficeSections.click();
+  const headOfficeDrawer = page.getByRole("dialog", { name: "All sections" });
+  await headOfficeDrawer.getByRole("link", { name: "Hero carousel" }).click();
+  await expect(headOfficeDrawer).toBeHidden();
+  await expect(page).toHaveURL((url) => url.pathname === "/head-office/hero-carousel");
+
   await page.goto("/");
   const customerNavigation = page.getByRole("navigation", { name: "Customer navigation" });
   await expect(customerNavigation).toBeVisible();
