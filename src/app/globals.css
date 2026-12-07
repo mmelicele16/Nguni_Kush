@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest-950: #07140d;
+  --color-forest-900: #0b1f14;
+  --color-forest-800: #11301f;
+  --color-forest-700: #1a4630;
+  --color-moss-500: #5f8f5a;
+  --color-moss-300: #a9c9a0;
+  --color-gold-500: #c9a24b;
+  --color-gold-300: #e4c987;
+  --color-bone-100: #f3efe4;
+  --color-bone-300: #cfc9b8;
+
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-forest-950);
+  color: var(--color-bone-100);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Lock page scroll while the age gate is open */
+body[data-gate-open="true"] {
+  overflow: hidden;
+}
+
+body[data-modal-open="true"] {
+  overflow: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold-500);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
