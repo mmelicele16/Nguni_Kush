@@ -37,5 +37,14 @@ export function useBranchContext(branches: readonly BranchOption[]) {
     window.dispatchEvent(new Event("nguni-branch-context"));
   }
 
-  return { selectedBranchId, selectBranch };
+  function clearBranch() {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // The current page remains usable when browser storage is unavailable.
+    }
+    window.dispatchEvent(new Event("nguni-branch-context"));
+  }
+
+  return { selectedBranchId, selectBranch, clearBranch };
 }
