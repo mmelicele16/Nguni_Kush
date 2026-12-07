@@ -11,7 +11,7 @@ test("all three workspaces remain usable across the requested responsive widths"
   await page.request.put("/api/dev/management/organization", { headers, data: { displayName: "Nguni_Kush", address: "", contactEmail: "", contactPhone: "" } });
   await page.request.put("/api/dev/management/branches/development-branch-04", { headers, data: { displayName: "Branch 04 · placeholder", address: "", contactName: "", contactEmail: "", contactPhone: "", administrativeStatus: "active", operatingHours: emptyHours } });
   const routes = [
-    { path: "/", heading: "Nguni_Kush, in focus.", name: "customer" },
+    { path: "/", heading: "", name: "customer" },
     { path: "/branch", heading: "Branch 01 · placeholder", name: "branch" },
     { path: "/head-office", heading: "Organisation overview", name: "head-office" },
   ] as const;
@@ -20,7 +20,11 @@ test("all three workspaces remain usable across the requested responsive widths"
     for (const width of widths) {
       await page.setViewportSize({ width, height: width < 500 ? 820 : 1000 });
       await page.goto(route.path);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(route.heading);
+      if (route.name === "customer") {
+        await expect(page.getByRole("region", { name: "Featured information" }).getByRole("heading", { level: 2 })).toBeVisible();
+      } else {
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(route.heading);
+      }
       const dimensions = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
         document: document.documentElement.scrollWidth,
@@ -51,6 +55,10 @@ test("all three workspaces remain usable across the requested responsive widths"
 });
 
 test("mobile module drawer is keyboard-accessible and the customer surface hides management navigation", async ({ page }) => {
+  let documentNavigations = 0;
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documentNavigations += 1;
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/branch");
   const allSections = page.getByRole("button", { name: "All sections" });
@@ -63,12 +71,16 @@ test("mobile module drawer is keyboard-accessible and the customer surface hides
   await expect(drawer).toBeHidden();
   await allSections.click();
   await expect(drawer).toBeVisible();
-  await drawer.getByRole("button", { name: "Close navigation" }).click();
+  const beforeWorkspaceNavigation = documentNavigations;
+  await drawer.getByRole("link", { name: "Media library" }).click();
   await expect(drawer).toBeHidden();
+  await expect(page).toHaveURL((url) => url.pathname === "/branch/media");
+  expect(documentNavigations).toBe(beforeWorkspaceNavigation);
 
   await page.goto("/");
-  await expect(page.getByRole("navigation", { name: "Customer shortcuts" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Customer shortcuts" }).getByRole("link", { name: /branch workspace|head office/i })).toHaveCount(0);
+  const customerNavigation = page.getByRole("navigation", { name: "Customer navigation" });
+  await expect(customerNavigation).toBeVisible();
+  await expect(customerNavigation.getByRole("link", { name: /branch workspace|head office/i })).toHaveCount(0);
   await expect(page.getByText("Development workspaces")).toBeHidden();
   await expect(page.locator(".dev-switcher")).toHaveCount(0);
 });

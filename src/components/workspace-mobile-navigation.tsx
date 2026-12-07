@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useRef } from "react";
+import Link from "next/link";
 import { AppIcon } from "./app-icon";
 import type { WorkspaceNavItem } from "./workspace-shell";
 
@@ -10,6 +10,7 @@ const iconByLabel: Record<string, "home" | "grid" | "settings" | "building"> = {
   "Branch directory": "building",
   "Branch settings": "settings",
   "Organisation settings": "settings",
+  "Hero carousel": "grid",
 };
 
 export function WorkspaceMobileNavigation({ navigation, mode, activeHref }: {

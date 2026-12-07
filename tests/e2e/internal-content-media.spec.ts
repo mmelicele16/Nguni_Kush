@@ -46,7 +46,7 @@ test("internal drafts, media upload, review and Visual Studio stay local and pri
   });
   await page.getByRole("button", { name: "List" }).click();
   await expect(page.locator(".media-grid--list")).toBeVisible();
-  await page.getByRole("button", { name: "Grid" }).click();
+  await page.getByRole("button", { name: "Grid", exact: true }).click();
   await uploadForm.getByRole("button", { name: "Save internal image" }).click();
   await expect(page.locator(".content-workspace__feedback--success")).toContainText("saved to local development storage");
   await expect(page.getByText("Original filename").locator(".." )).toContainText("development-pixel.png");
@@ -56,7 +56,7 @@ test("internal drafts, media upload, review and Visual Studio stay local and pri
   const submit=await page.request.post(`/api/dev/management/media/${mediaId}/review`,{headers:{...(await secureMutationHeaders(page)),"content-type":"application/json"},data:{action:"submit"}});expect(submit.ok(),await submit.text()).toBeTruthy();
   const reviewer=await openReviewerSession(browser,new URL(page.url()).origin,credentials);const result=await reviewer.page.request.post(`/api/dev/management/media/${mediaId}/review`,{headers:{...(await secureMutationHeaders(reviewer.page)),"content-type":"application/json"},data:{action:"approved_internal",note:"Internal source review only"}});expect(result.ok(),await result.text()).toBeTruthy();await reviewer.context.close();
   await page.reload();await page.locator(".media-tile").filter({hasText:`Local image ${testInfo.project.name}`}).click();await expect(page.locator(".media-detail")).toContainText("Approved for internal use");
-  await page.getByRole("button", { name: "Archive" }).click();
+  await page.getByRole("button", { name: "Archive", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Select an image" })).toBeVisible();
   await page.getByLabel("Include archived").check();
   await page.getByRole("button", { name: /Local image/ }).click();

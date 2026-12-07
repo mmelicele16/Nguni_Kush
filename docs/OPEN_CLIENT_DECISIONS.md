@@ -9,6 +9,7 @@ The client approved a local development direction for application-shell work. Th
 ### Approved development assumptions
 
 - Continue the existing Next.js App Router, React, TypeScript application and replaceable data-access boundary.
+- On 4 December 2026, the client directly requested a visual reset across the customer and management experiences, using the supplied Nguni_Kush mark provisionally and a restrained palette influenced by its forest, olive, brass and cream tones. This approves the current local visual direction only; it does not establish final brand identity, image rights, public claims, or production policy.
 - Use one provisional organisation and four generic development branch placeholders. Their names and locations are not business facts.
 - Keep customer, branch-management, and head-office experiences separate. Branch switching is preview context only and is not authentication or authorization.
 - Make settings configurable in future modules instead of hardcoding business policy. Content workflows are draft-first.

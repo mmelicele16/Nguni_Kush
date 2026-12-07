@@ -3,6 +3,7 @@ import { isAbsolute, relative, resolve } from "node:path";
 import type { VerifiedImage } from "@/features/content-media/domain/image-validation";
 
 const safeId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const safeStoredKey = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|asset-demo-[a-z0-9]+(?:-[a-z0-9]+)*)\.(jpg|png|webp)$/i;
 const extensionByType = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as const;
 
 export class LocalMediaFileStorage {
@@ -47,7 +48,9 @@ export class LocalMediaFileStorage {
   }
 
   private resolveStoredKey(key: string): string {
-    if (typeof key !== "string" || !/^[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(key)) throw new Error("Invalid local media storage key.");
+    // Development catalogue illustrations use deterministic, tightly scoped
+    // names; user uploads and derivatives continue to use generated UUIDs.
+    if (typeof key !== "string" || !safeStoredKey.test(key)) throw new Error("Invalid local media storage key.");
     return this.resolveKey(key);
   }
 

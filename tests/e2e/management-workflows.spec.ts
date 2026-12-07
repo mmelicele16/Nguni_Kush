@@ -39,7 +39,9 @@ test("organisation and branch edits persist while customer branch labels stay wi
   await expect(branchSheet.getByRole("button", { name: new RegExp(updatedBranchName) })).toHaveCount(0);
   await expect(page.getByText("Example address entered by the developer")).toHaveCount(0);
   await branchSheet.getByRole("button", { name: /Branch 04 · placeholder/ }).click();
-  await expect(page.locator(".customer-branch-section")).toContainText("Branch 04 · placeholder");
+  await expect(page).toHaveURL(/\/branches\/development-branch-04$/);
+  await expect(page.locator(".branch-information-panel")).toContainText("Branch 04 · placeholder");
+  await expect(page.locator(".branch-information-panel")).not.toContainText("Example address entered by the developer");
 
   await page.goto("/head-office/audit");
   await expect(page.getByText("Organisation updated")).toBeVisible();

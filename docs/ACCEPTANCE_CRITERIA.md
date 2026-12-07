@@ -440,3 +440,17 @@ The final suite preserved 24 screenshots with traces and report data under ignor
 - [x] Customer product detail, basket, checkout, confirmation and authorized head-office inspection are verified in bounded Playwright runs with screenshots stored outside tracked source.
 
 **Mission 13B.4 evidence (7 December 2026):** `npm run typecheck` passed; focused ESLint passed for the simulation, API, pages, SQLite adapter, catalogue detail and E2E files; two focused Vitest files passed (8 tests); targeted system-Chrome Playwright passed (auth setup plus the customer/head-office journey). The journey's initial failure identified the missing product-detail basket control, which was added as a development-only control. Screenshots are retained under ignored `.local/verification/mission13b4/`. The simulation does not represent a real sale or authorize commercial use.
+
+## Mission 13B.5 — Administration completion and application integration
+
+- [x] Authorized system administrators can inspect and manage local accounts, staff status, role assignments, permission grants, and branch membership using the existing identity controls.
+- [x] Permission changes reject self-elevation and reserved system-administrator role/grant escalation.
+- [x] Safe local diagnostics show application/schema/migration status, storage usage, and feature gates without exposing credentials, protected environment values, or filesystem paths.
+- [x] Development fixture verification is repeatable and preserves saved edits and local test records.
+- [x] Permission-aware navigation connects implemented customer, branch, head-office, administration, Visual Studio, carousel, neutral catalogue/inventory, and test-commerce workspaces.
+- [x] Workspace transitions and sign-out remain functional; mobile workspace navigation uses client-side route transitions.
+- [x] `docs/LOCAL_DEMO_GUIDE.md` covers startup, SQLite initialization, secure credential retrieval, routes, provisional permission matrix, datasets, user journeys, and known limitations without passwords.
+- [x] Responsive administration and integration browser checks pass and local desktop/mobile screenshots are retained under ignored `.local/verification/mission13b5/` paths.
+- [x] Production restrictions and disabled regulated commercial gates remain in effect.
+
+**Mission 13B.5 verification (7 December 2026):** the full Playwright run completed 42 passing tests and 3 failures. The three failed journeys were rerun independently in system Chrome using fresh local SQLite databases and passed: staff provisioning/access (3 tests including setup), governance approval queue (2 tests including setup), and the mobile carousel/customer journey (7 tests including setup). Assertions were not changed. The full-run failures are therefore recorded as contention-sensitive timing failures, not hidden or reclassified as a full-suite pass. Existing browser logs again showed HYD-01's `caret-color: transparent` hydration mismatch and PERF-01's carousel image LCP hint; both remain open in `ENGINEERING_BACKLOG.md`. Mission 13 Criterion 17 native Chrome 200% zoom remains **NOT VERIFIED**.
