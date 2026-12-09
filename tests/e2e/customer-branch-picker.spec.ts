@@ -24,8 +24,8 @@ test("customer branch picker keeps Explore context through reload and can clear 
 });
 
 test("item detail can change branch and remain within the filtered collection", async ({ page }) => {
-  await page.goto("/merchandise/demo-apparel-01?branchId=development-branch-01");
-  await expect(page.getByRole("heading", { level: 1, name: "Fieldwork Tee" })).toBeVisible();
+  await page.goto("/merchandise/demo-nk-t-shirt?branchId=development-branch-01");
+  await expect(page.getByRole("heading", { level: 1, name: "T-shirt" })).toBeVisible();
   await page.getByRole("button", { name: "Change preview branch" }).click();
   await page.getByRole("dialog", { name: "Choose a branch" }).getByRole("button", { name: /Branch 02 · placeholder/ }).click();
   await expect(page).toHaveURL("/merchandise?branchId=development-branch-02");

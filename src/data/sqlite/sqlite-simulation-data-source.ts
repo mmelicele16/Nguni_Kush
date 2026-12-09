@@ -1,14 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { getDevelopmentDatabase } from "./sqlite-core.mjs";
+import { isRegulatedFeatureEnabled } from "@/lib/compliance/regulated-features";
 const BUNDLE_RULE="Synthetic bundle: 10% off the least expensive line when the basket contains at least three distinct items and three total units.";
 import type { SimulationBasket,SimulationBasketLine,SimulationCheckoutChoice,SimulationDataSource,SimulationEftPayment,SimulationManagementPayment,SimulationOrder,SimulationPaymentProof,SimulationReviewDecision } from "@/features/local-simulation/domain/models";
-type ProductRow={product_information_id:string;reference_code:string;display_name:string;category:string;price:number;image:string};
+type ProductRow={product_information_id:string;reference_code:string;display_name:string;category:string;price:number;regulated_gate:number;image:string};
 type OrderRow={id:string;reference:string;identity_id:string;branch_id:string;customer_label:string;customer_email:string;status:SimulationOrder["status"];payment_outcome:SimulationOrder["paymentOutcome"];payment_method:SimulationOrder["paymentMethod"];subtotal_zar_cents:number;discount_zar_cents:number;total_zar_cents:number;created_at:string};
 type PaymentRow={id:string;order_id:string;identity_id:string;branch_id:string;payment_reference:string;amount_zar_cents:number;status:SimulationEftPayment["status"];version:number;created_at:string;updated_at:string};
 type ProofRow={id:string;payment_id:string;storage_key:string;media_type:string;byte_size:number;uploaded_at:string};
 type ReviewRow={id:string;proof_id:string;decision:SimulationReviewDecision;reason:string;decided_at:string};
 export class SimulationIdempotencyConflict extends Error {constructor(){super("This checkout key was already used with different details.");this.name="SimulationIdempotencyConflict";}}
 /** The payment does not exist for this caller (also used for another identity's payment, so IDs cannot be probed). */
+export class SimulationRegulatedItemError extends Error {constructor(name:string){super(`${name} is a regulated product and cannot be added to a test basket: catalogue purchasing is switched off.`);this.name="SimulationRegulatedItemError";}}
 export class SimulationPaymentNotFound extends Error {constructor(){super("Simulated payment not found.");this.name="SimulationPaymentNotFound";}}
 /** The payment changed or is not in a state that allows this action. */
 export class SimulationPaymentConflict extends Error {constructor(message:string){super(message);this.name="SimulationPaymentConflict";}}
@@ -17,10 +19,10 @@ const STATUS_BY_CHOICE={succeeded:"simulated_success",failed:"simulated_failure"
 const OUTCOME_BY_CHOICE={succeeded:"succeeded",failed:"failed",cancelled:"cancelled",eft:"eft_pending"} as const;
 export class SqliteSimulationDataSource implements SimulationDataSource {
  constructor(private readonly db=getDevelopmentDatabase()){}
- private products(branchId:string):ProductRow[]{return this.db.prepare(`SELECT r.id AS product_information_id,r.reference_code,r.display_name,c.name AS category,d.synthetic_price_zar_cents AS price,m.original_filename AS image FROM local_synthetic_catalogue d JOIN product_information_records r ON r.id=d.product_information_id JOIN product_information_categories c ON c.id=r.category_id JOIN local_synthetic_catalogue_listings l ON l.product_information_id=r.id AND l.branch_id=? AND l.visible=1 JOIN product_information_media pm ON pm.record_id=r.id AND pm.is_primary=1 JOIN media_assets m ON m.id=pm.media_id WHERE d.internal_review_status='draft' ORDER BY r.reference_code`).all(branchId) as ProductRow[];}
+ private products(branchId:string):ProductRow[]{return this.db.prepare(`SELECT r.id AS product_information_id,r.reference_code,r.display_name,c.name AS category,d.synthetic_price_zar_cents AS price,d.regulated_gate,m.original_filename AS image FROM local_synthetic_catalogue d JOIN product_information_records r ON r.id=d.product_information_id JOIN product_information_categories c ON c.id=r.category_id JOIN local_synthetic_catalogue_listings l ON l.product_information_id=r.id AND l.branch_id=? AND l.visible=1 JOIN product_information_media pm ON pm.record_id=r.id AND pm.is_primary=1 JOIN media_assets m ON m.id=pm.media_id WHERE d.internal_review_status='draft' ORDER BY r.reference_code`).all(branchId) as ProductRow[];}
  private basket(identityId:string,branchId:string,basketId:string|null,lines:readonly {productId:string;quantity:number}[]):SimulationBasket{
   const byId=new Map(this.products(branchId).map(p=>[p.product_information_id.replace(/^pim-/,'') as string,p]));
-  const detail:SimulationBasketLine[]=lines.map(line=>{const p=byId.get(line.productId);if(!p)throw new Error("This synthetic item is unavailable in the selected development branch.");return {productId:line.productId,reference:p.reference_code,name:p.display_name,category:p.category,image:`/development-fixtures/catalogue/${p.image}`,unitPriceZarCents:p.price,quantity:line.quantity,lineTotalZarCents:p.price*line.quantity};});
+  const detail:SimulationBasketLine[]=lines.map(line=>{const p=byId.get(line.productId);if(!p)throw new Error("This synthetic item is unavailable in the selected development branch.");if(p.regulated_gate===1&&!isRegulatedFeatureEnabled("cataloguePurchasing"))throw new SimulationRegulatedItemError(p.display_name);return {productId:line.productId,reference:p.reference_code,name:p.display_name,category:p.category,image:`/development-fixtures/catalogue/${p.image}`,unitPriceZarCents:p.price,quantity:line.quantity,lineTotalZarCents:p.price*line.quantity};});
   const subtotal=detail.reduce((sum,line)=>sum+line.lineTotalZarCents,0);const eligible=detail.length>=3&&detail.reduce((sum,line)=>sum+line.quantity,0)>=3;const discount=eligible?Math.floor(Math.min(...detail.map(line=>line.unitPriceZarCents))*0.1):0;
   return {id:basketId,branchId,lines:detail,subtotalZarCents:subtotal,discountZarCents:discount,totalZarCents:subtotal-discount,bundleRule:BUNDLE_RULE};
  }

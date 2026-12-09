@@ -74,7 +74,7 @@ The exact current permission set is visible in **Local administration → Role a
 ## Demonstration dataset inventory
 
 - One provisional organisation and four generic branch placeholders. No actual identities, addresses, contact details, hours or location facts are represented.
-- 40 synthetic neutral merchandise records across Apparel, Headwear, Drinkware, Stationery and Lifestyle accessories, each with locally authored illustrative images and synthetic ZAR values.
+- 9 demonstration records copied from the ngunikush.co.za demonstration site (Pre-rolls, Edibles, Merch), each with a concept image and a price in coins. Pre-rolls and edibles are display-only behind the regulated gate; only the Cap and T-shirt can be added to a test basket. Earlier synthetic items are retired.
 - Four neutral informational carousel fixture slides. They are local fixtures and are not regulated-product promotions.
 - Branch-specific neutral merchandise inventory ledgers initialized at zero; any later quantity change is a synthetic, attributed movement.
 - Local test baskets and isolated synthetic test orders created only by the customer simulation. Simulated outcomes do not create business sales, payments, inventory reservations, delivery or fulfilment records.

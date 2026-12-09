@@ -29,7 +29,7 @@ test("local inventory movements are functional and visible through branch and he
   await page.goto("/branch/inventory?branchId=development-branch-01");
   await expect(page.getByRole("heading",{name:"Inventory preview", exact:true})).toBeVisible();
   await expect(page.getByRole("cell",{name:"NK-DEMO-001",exact:true})).toBeVisible();
-  await page.getByRole("combobox",{name:"Item"}).first().selectOption({label:"NK-DEMO-001 · Fieldwork Tee"});
+  await page.getByRole("combobox",{name:"Item"}).first().selectOption({label:"NK-DEMO-001 · Single pre-roll"});
   await page.getByRole("combobox",{name:"Movement"}).selectOption("receipt");
   await page.getByLabel("Quantity change").fill("2");
   await page.getByLabel("Reason").fill("Playwright local receipt");

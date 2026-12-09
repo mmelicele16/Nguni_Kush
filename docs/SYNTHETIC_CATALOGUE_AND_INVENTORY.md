@@ -18,7 +18,11 @@ The customer demonstration catalogue is read-only and contains only synthetic, d
 
 ## Repeatable seed and migration behavior
 
-Migration `013_synthetic_merchandise_catalogue.sql` adds the isolated synthetic listing tables. `seedSyntheticCatalogue` inserts deterministic records with `ON CONFLICT DO NOTHING`; a database restart does not reset existing stock, listing values, edits, or uploaded media. The seed creates only missing local synthetic artwork copies in ignored `.local/media/`. To refresh/regenerate the authored illustration files intentionally, run `node scripts/generate-catalogue-fixtures.mjs`; this writes only the project’s named `public/development-fixtures/catalogue/` directory and fixture JSON. It does not overwrite local media copies already in `.local/media/`.
+Migration `013_synthetic_merchandise_catalogue.sql` adds the isolated synthetic listing tables. `seedSyntheticCatalogue` inserts deterministic records with `ON CONFLICT DO NOTHING`; a database restart does not reset existing stock, listing values, edits, or uploaded media. The seed creates only missing local synthetic artwork copies in ignored `.local/media/`. The fixture content is now the nine ngunikush.co.za demonstration products in `src/data/sqlite/synthetic-catalogue-fixtures.json` with their images in `public/development-fixtures/catalogue/` (the earlier illustration generator script was removed). See the Step 6 decision in `docs/ENGINEERING_DECISIONS.md`: prices are in coins, and cannabis-related items are display-only behind the fail-closed regulated gate. It does not overwrite local media copies already in `.local/media/`.
+
+## Step 6 update
+
+The catalogue now holds the nine products shown on the ngunikush.co.za demonstration site (3 pre-rolls, 4 edibles, 2 merch). Pre-rolls and edibles carry `regulated_gate = 1` and cannot be added to a basket or checked out; Cap and T-shirt can. Prices display as coins. These are unverified demonstration fixtures, not real inventory or commercial offers.
 
 ## Current interface
 

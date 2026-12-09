@@ -23,8 +23,8 @@ test("customer branch selection follows the browse and item detail journey", asy
   await expect(page.getByRole("button", { name: "Change preview branch" })).toContainText("Branch 03 · placeholder");
   await expect.poll(() => page.evaluate(() => localStorage.getItem("nguni-kush.preview-branch.v1"))).toBe("development-branch-03");
 
-  await page.getByRole("link", { name: "Fieldwork Tee" }).click();
-  await expect(page).toHaveURL(/\/merchandise\/demo-apparel-01\?branchId=development-branch-03$/);
+  await page.getByRole("link", { name: "T-shirt" }).click();
+  await expect(page).toHaveURL(/\/merchandise\/demo-nk-t-shirt\?branchId=development-branch-03$/);
   await expect(page.getByRole("link", { name: "← Collection" })).toHaveAttribute("href", "/merchandise?branchId=development-branch-03");
 
   await page.getByRole("link", { name: "← Collection" }).click();

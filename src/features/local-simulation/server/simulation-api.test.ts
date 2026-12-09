@@ -61,9 +61,9 @@ describe("local simulation API security and integrity", () => {
   it("rejects forged prices, unexpected fields and invalid quantities without changing a basket", async () => {
     expect((await getBasket(request("/api/dev/simulation/basket?branchId=development-branch-01", customer))).status).toBe(200);
     const malformedBodies = [
-      { branchId: "development-branch-01", lines: [{ productId: "demo-apparel-01", quantity: 1, price: 1 }] },
-      { branchId: "development-branch-01", lines: [{ productId: "demo-apparel-01", quantity: 99 }] },
-      { branchId: "development-branch-01", lines: [{ productId: "demo-apparel-01", quantity: "1" }] },
+      { branchId: "development-branch-01", lines: [{ productId: "demo-nk-t-shirt", quantity: 1, price: 1 }] },
+      { branchId: "development-branch-01", lines: [{ productId: "demo-nk-t-shirt", quantity: 99 }] },
+      { branchId: "development-branch-01", lines: [{ productId: "demo-nk-t-shirt", quantity: "1" }] },
     ];
     for (const body of malformedBodies) {
       expect((await putBasket(request("/api/dev/simulation/basket", customer, "PUT", body))).status).toBe(400);
@@ -90,7 +90,7 @@ describe("local simulation API security and integrity", () => {
 
   it("persists every outcome once and limits consolidated inspection to head office", async () => {
     const initialBasket = await putBasket(request("/api/dev/simulation/basket", customer, "PUT", {
-      branchId: "development-branch-01", lines: [{ productId: "demo-apparel-01", quantity: 2 }],
+      branchId: "development-branch-01", lines: [{ productId: "demo-nk-t-shirt", quantity: 2 }],
     }));
     expect(initialBasket.status).toBe(200);
     const failedPayload = { branchId: "development-branch-01", customerLabel: "Local Tester", customerEmail: "tester@example.test", outcome: "failed", idempotencyKey: randomUUID() };
@@ -104,7 +104,7 @@ describe("local simulation API security and integrity", () => {
     expect((await managementOrders(request("/api/dev/management/simulation/orders", customer))).status).toBe(403);
 
     for (const outcome of ["succeeded", "cancelled"] as const) {
-      await putBasket(request("/api/dev/simulation/basket", customer, "PUT", { branchId: "development-branch-01", lines: [{ productId: "demo-apparel-01", quantity: 1 }] }));
+      await putBasket(request("/api/dev/simulation/basket", customer, "PUT", { branchId: "development-branch-01", lines: [{ productId: "demo-nk-t-shirt", quantity: 1 }] }));
       const response = await createOrder(request("/api/dev/simulation/checkout", customer, "POST", {
         branchId: "development-branch-01", customerLabel: "Local Tester", customerEmail: "tester@example.test", outcome, idempotencyKey: randomUUID(),
       }));
@@ -116,7 +116,7 @@ describe("local simulation API security and integrity", () => {
     expect(report.status).toBe(200);
     const orders = (await report.json() as { orders: Array<{ id: string; status: string; paymentOutcome: string; lines: Array<{ name: string; quantity: number }> }> }).orders;
     expect(orders).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: failedRecord.order.id, status: "simulated_failure", paymentOutcome: "failed", lines: [expect.objectContaining({ name: "Fieldwork Tee", quantity: 2 })] }),
+      expect.objectContaining({ id: failedRecord.order.id, status: "simulated_failure", paymentOutcome: "failed", lines: [expect.objectContaining({ name: "T-shirt", quantity: 2 })] }),
       expect.objectContaining({ status: "simulated_success", paymentOutcome: "succeeded" }),
       expect.objectContaining({ status: "simulated_cancelled", paymentOutcome: "cancelled" }),
     ]));

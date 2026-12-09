@@ -32,7 +32,7 @@ test("customer places a simulated EFT order, uploads synthetic proof, and head o
   await customer.getByRole("button", { name: "Sign in" }).click();
   await customer.waitForURL(/\/$/, { timeout: 20_000 });
 
-  await customer.goto("/merchandise/demo-apparel-01?branchId=development-branch-03");
+  await customer.goto("/merchandise/demo-nk-t-shirt?branchId=development-branch-03");
   const added = customer.waitForResponse((response) => response.request().method() === "PUT" && new URL(response.url()).pathname === "/api/dev/simulation/basket", { timeout: 30_000 });
   await customer.getByLabel("Simulation branch").selectOption("development-branch-03");
   await customer.getByRole("button", { name: "Add to test basket" }).click();
