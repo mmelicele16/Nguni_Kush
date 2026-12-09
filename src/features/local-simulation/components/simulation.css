@@ -199,3 +199,12 @@
 .simulation-eft label { display: grid; gap: .4rem; color: var(--customer-muted); font-size: .86rem; }
 .simulation-eft h3 { margin: 0 0 .4rem; font-size: 1rem; }
 .simulation-eft small { color: var(--customer-muted); }
+
+/* Inputs inside the light simulation panel: the shared dark "raised" surface made typed text unreadable. */
+.simulation-form input,
+.simulation-panel select,
+.simulation-lines input { background: var(--customer-bg); color: var(--customer-ink); }
+.simulation-form input::placeholder { color: var(--customer-muted); opacity: 1; }
+.simulation-form input:focus-visible,
+.simulation-panel select:focus-visible,
+.simulation-lines input:focus-visible { outline: 2px solid var(--customer-lime, var(--customer-olive)); outline-offset: 2px; }
