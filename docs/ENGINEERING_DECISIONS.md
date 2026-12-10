@@ -125,3 +125,13 @@ Payment state lives in a separate `local_simulation_eft_payments` row whose only
 **Existing databases.** The same migration hides the earlier 40 synthetic items (`visible = 0`) and removes them from open baskets; the product records stay because foreign keys are `RESTRICT` and orders keep immutable snapshots. Fresh databases only ever contain the nine new items.
 
 **Images.** Nine concept images were downloaded from the project owner's site and resized to 440×520 WebP. Their rights and accuracy are unverified and recorded as such in the media provenance fields.
+
+# Decision: simulated delivery for paid test orders (Step 6b)
+
+**Context.** The simulation covered payment (instant outcomes and manual EFT) but ended at the order record. The project owner asked for a demonstration checkout that simulates payment and delivery without linking to any payment platform.
+
+**Decision.** Add a local-only delivery state machine per paid or awaiting-transfer test order, advanced manually by head office. It is separate from the immutable order snapshot (which cannot change) in the same way the EFT payment row is. Transitions, the payment prerequisite and append-only history are enforced in SQLite triggers; the server re-validates every request body and version.
+
+**Boundaries.** No address, fee, courier integration, stock movement or fulfilment record is created, and the regulated fulfilment gate is not consulted because nothing is fulfilled. Regulated products still cannot enter a basket, so they cannot reach delivery.
+
+**Trade-off.** Head office advancing statuses by hand is deliberately manual rather than timer-driven: it is deterministic to test and makes the simulated journey easy to demonstrate. A timer or webhook can replace the button later without changing the model.

@@ -52,3 +52,13 @@ The pages, APIs and data source fail closed outside `NODE_ENV=development`. No e
 ## Step 6: demonstration catalogue and regulated gate
 
 The simulation now sells the ngunikush.co.za demonstration merch (Cap, T-shirt) priced in coins; totals, EFT amounts and order history show coins and no rand conversion. Regulated items (pre-rolls and edibles) are shown but refused by the basket API (HTTP 400) and disabled in the UI. Verified by `sqlite-simulation-data-source.test.ts`, `simulation-payment-api.test.ts` and `tests/e2e/step6-regulated-gate.spec.ts`. See `docs/ENGINEERING_DECISIONS.md`.
+
+## Step 6b: simulated delivery and collection
+
+A successful or manual-EFT test order gets one simulated delivery (migration `017_simulated_delivery.sql`). It models no courier, address, dispatch, stock movement or fulfilment record, and the regulated fulfilment gate stays off. Statuses only exist so the customer timeline can be demonstrated end to end.
+
+- **Choice at checkout.** `deliveryMethod` is `courier` (default) or `collection`. Retrying the same submission key with a different method is a 409. Failed and cancelled orders get no delivery.
+- **States.** Courier: waiting for payment → preparing → dispatched → out for delivery → delivered, with a failed attempt that can be retried. Collection: waiting for payment → preparing → ready for collection → collected. A paid order starts at `preparing`; a manual-EFT order starts at `awaiting_payment` and moves to `preparing` automatically when head office verifies the payment. A rejected payment leaves it held.
+- **Who advances it.** Head-office users with `simulation.delivery.manage` (administrator, reviewer) use `/head-office/simulation-deliveries` or `POST /api/dev/management/simulation/deliveries/{id}/advance` with `{expectedVersion,toStatus,note}`. Auditors can list but not advance. Nobody can advance the delivery of an order they placed themselves.
+- **Integrity.** The transition table, the payment prerequisite and the append-only event history are enforced by SQLite triggers as well as application code. Every step writes an `access_audit_events` row (`simulation.delivery_advanced`).
+- **Not covered.** Addresses, delivery fees, courier tracking and stock decrement are undecided client policy and are not implemented.

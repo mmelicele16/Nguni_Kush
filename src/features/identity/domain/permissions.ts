@@ -3,7 +3,7 @@ export const permissionIds = [
   "roles.read", "roles.manage", "content.read", "content.manage", "media.read", "media.manage", "media.review",
   "visual-studio.use", "activity.read", "audit.read", "compliance.read", "compliance.manage", "compliance.review", "compliance.audit.read", "notification.read", "reporting.read",
   "product-information.read", "product-information.manage", "product-information.review", "inventory.read", "inventory.manage",
-  "hero-carousel.read", "hero-carousel.manage", "hero-carousel.review", "hero-carousel.publish", "simulation.checkout", "simulation.orders.read", "simulation.payments.review",
+  "hero-carousel.read", "hero-carousel.manage", "hero-carousel.review", "hero-carousel.publish", "simulation.checkout", "simulation.orders.read", "simulation.payments.review", "simulation.delivery.manage",
 ] as const;
 export type PermissionId = typeof permissionIds[number];
 

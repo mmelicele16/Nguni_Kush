@@ -211,3 +211,15 @@
 
 .simulation-gate-note { margin: .5rem 0 0; padding: .6rem .75rem; border: 1px solid var(--customer-line); border-radius: .55rem; background: var(--customer-bg); color: var(--customer-ink); font-size: .9rem; }
 .simulation-add button:disabled { cursor: not-allowed; opacity: .6; }
+
+.simulation-delivery { margin-block: 1rem; padding: .85rem 1rem; border: 1px solid var(--customer-line); border-radius: .75rem; background: var(--customer-bg); color: var(--customer-ink); }
+.simulation-delivery h2 { margin: 0 0 .4rem; font-size: 1.05rem; }
+.simulation-timeline { list-style: none; margin: .6rem 0; padding: 0; display: grid; gap: .45rem; }
+.simulation-timeline li { display: flex; gap: .55rem; align-items: center; color: var(--customer-muted); }
+.simulation-timeline li[data-state="done"] { color: var(--customer-ink); }
+.simulation-timeline li[data-state="current"] { color: var(--customer-ink); font-weight: 700; }
+.simulation-timeline__mark { display: inline-grid; place-items: center; inline-size: 1.4rem; block-size: 1.4rem; border: 1px solid currentColor; border-radius: 50%; font-size: .8rem; }
+.simulation-timeline li[data-state="current"] .simulation-timeline__mark { background: var(--customer-lime, var(--customer-olive)); color: #11140d; border-color: transparent; }
+.simulation-history { margin: .4rem 0 0; padding-inline-start: 1.1rem; font-size: .9rem; }
+.simulation-review-actions input { min-height: 2.6rem; padding: .55rem; border: 1px solid var(--workspace-line); border-radius: .5rem; background: var(--workspace-surface); color: var(--workspace-ink); font: inherit; }
+.simulation-delivery .simulation-status { background: var(--customer-panel); color: var(--customer-ink); }

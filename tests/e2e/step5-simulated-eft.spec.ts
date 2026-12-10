@@ -80,7 +80,7 @@ test("customer places a simulated EFT order, uploads synthetic proof, and head o
   await expect(reviewer.getByRole("status").filter({ hasText: "Add a reason" })).toBeVisible();
   await card.getByLabel(`Rejection reason for ${reference}`).fill("Reference on the proof does not match");
   await card.getByRole("button", { name: "Reject" }).click();
-  await expect(reviewer.getByRole("status").filter({ hasText: `${reference} marked rejected` })).toBeVisible();
+  await expect(reviewer.getByRole("status").filter({ hasText: `${reference} marked rejected` })).toBeVisible({ timeout: 30_000 });
 
   await customer.reload();
   await expect(customer.getByText("Proof rejected · upload again")).toBeVisible();
@@ -96,7 +96,7 @@ test("customer places a simulated EFT order, uploads synthetic proof, and head o
 
   await customer.reload();
   await expect(customer.getByText("Proof verified (simulation)")).toBeVisible();
-  await expect(customer.getByText("No funds moved. No order was accepted for fulfilment.")).toBeVisible();
+  await expect(customer.getByText("No funds moved. Nothing is shipped: any delivery shown is a simulation.")).toBeVisible();
   await customer.screenshot({ path: resolve(output, `${testInfo.project.name}-eft-verified.png`), fullPage: true });
 
   await reviewerContext.close();

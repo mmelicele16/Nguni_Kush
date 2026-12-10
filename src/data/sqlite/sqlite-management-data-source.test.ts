@@ -23,7 +23,7 @@ describe("local SQLite management adapter", () => {
     expect(branches.map((branch) => branch.id)).toEqual([
       "development-branch-01", "development-branch-02", "development-branch-03", "development-branch-04",
     ]);
-    expect(database.prepare("SELECT version FROM schema_migrations ORDER BY version").all()).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }, {version:5}, {version:6}, {version:7}, {version:8}, {version:9}, {version:10}, {version:11},{version:12},{version:13},{version:14},{version:15},{version:16}]);
+    expect(database.prepare("SELECT version FROM schema_migrations ORDER BY version").all()).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }, {version:5}, {version:6}, {version:7}, {version:8}, {version:9}, {version:10}, {version:11},{version:12},{version:13},{version:14},{version:15},{version:16},{version:17}]);
     await source.updateBranch(branches[0].id, { ...branchInput(branches[0]), displayName: "Local renamed branch" });
     seedDevelopmentDatabase(database);
     expect((await source.getBranch(branches[0].id))?.displayName).toBe("Local renamed branch");
