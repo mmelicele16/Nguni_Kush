@@ -20,6 +20,6 @@ test("synthetic catalogue, product media and authorized inventory workspaces ren
  await page.screenshot({path:resolve(screenshots,"item-detail-desktop.png"),fullPage:true});
  await page.setViewportSize({width:390,height:844});await page.goto("/merchandise");await page.screenshot({path:resolve(screenshots,"catalogue-mobile.png"),fullPage:true});
  await page.goto("/head-office/products");await expect(page.getByRole("heading",{name:/Product information/})).toBeVisible();await page.screenshot({path:resolve(screenshots,"product-information-editor.png"),fullPage:true});
- await page.goto("/branch/inventory?branchId=development-branch-01");await expect(page.getByRole("heading",{name:/Inventory preview/})).toBeVisible();await expect(page.getByRole("cell",{name:"Reference NK-DEMO-001"})).toBeVisible();await page.screenshot({path:resolve(screenshots,"branch-inventory.png"),fullPage:true});
+ await page.goto("/branch/inventory?branchId=development-branch-01");await expect(page.getByRole("heading",{name:/Inventory preview/})).toBeVisible();await expect(page.getByRole("cell",{name:"Reference NK-DEMO-101"})).toBeVisible();await page.screenshot({path:resolve(screenshots,"branch-inventory.png"),fullPage:true});
  await page.goto("/head-office/inventory");await expect(page.getByRole("heading",{name:/Consolidated inventory preview/})).toBeVisible();await expect(page.getByRole("cell",{name:"Branch 01 · placeholder"}).first()).toBeVisible();await page.screenshot({path:resolve(screenshots,"consolidated-inventory.png"),fullPage:true});
 });

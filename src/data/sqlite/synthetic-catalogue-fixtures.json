@@ -17,7 +17,7 @@
     {
       "id": "demo-nk-single-pre-roll",
       "name": "Single pre-roll",
-      "reference": "NK-DEMO-001",
+      "reference": "NK-DEMO-101",
       "categoryId": "demo-category-nk-prerolls",
       "category": "Pre-rolls",
       "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
@@ -45,7 +45,7 @@
     {
       "id": "demo-nk-pre-roll-3-pack",
       "name": "Pre-roll 3-pack",
-      "reference": "NK-DEMO-002",
+      "reference": "NK-DEMO-102",
       "categoryId": "demo-category-nk-prerolls",
       "category": "Pre-rolls",
       "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
@@ -73,7 +73,7 @@
     {
       "id": "demo-nk-heritage-tube-set",
       "name": "Heritage tube set",
-      "reference": "NK-DEMO-003",
+      "reference": "NK-DEMO-103",
       "categoryId": "demo-category-nk-prerolls",
       "category": "Pre-rolls",
       "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
@@ -101,7 +101,7 @@
     {
       "id": "demo-nk-chocolate-bar",
       "name": "Chocolate bar",
-      "reference": "NK-DEMO-004",
+      "reference": "NK-DEMO-104",
       "categoryId": "demo-category-nk-edibles",
       "category": "Edibles",
       "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
@@ -129,7 +129,7 @@
     {
       "id": "demo-nk-cookie",
       "name": "Cookie",
-      "reference": "NK-DEMO-005",
+      "reference": "NK-DEMO-105",
       "categoryId": "demo-category-nk-edibles",
       "category": "Edibles",
       "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
@@ -157,7 +157,7 @@
     {
       "id": "demo-nk-fruit-chews",
       "name": "Fruit chews",
-      "reference": "NK-DEMO-006",
+      "reference": "NK-DEMO-106",
       "categoryId": "demo-category-nk-edibles",
       "category": "Edibles",
       "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
@@ -185,7 +185,7 @@
     {
       "id": "demo-nk-infused-tea",
       "name": "Infused tea",
-      "reference": "NK-DEMO-007",
+      "reference": "NK-DEMO-107",
       "categoryId": "demo-category-nk-edibles",
       "category": "Edibles",
       "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
@@ -213,7 +213,7 @@
     {
       "id": "demo-nk-cap",
       "name": "Cap",
-      "reference": "NK-DEMO-008",
+      "reference": "NK-DEMO-108",
       "categoryId": "demo-category-nk-merch",
       "category": "Merch",
       "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
@@ -241,7 +241,7 @@
     {
       "id": "demo-nk-t-shirt",
       "name": "T-shirt",
-      "reference": "NK-DEMO-009",
+      "reference": "NK-DEMO-109",
       "categoryId": "demo-category-nk-merch",
       "category": "Merch",
       "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",

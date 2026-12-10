@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 afterEach(() => { cleanup(); window.localStorage.clear(); });
 
 const demoCategories: DemoCatalogueCategory[] = [{ id: "apparel", name: "Apparel" }, { id: "empty", name: "Stationery" }];
-const demoProducts: DemoCatalogueProduct[] = [{ id: "demo-tee", reference: "NK-DEMO-001", name: "T-shirt", description: "A synthetic neutral merchandise fixture.", categoryId: "apparel", category: "Apparel", priceZarCents: 20000, regulated: false, image: "/development-fixtures/catalogue/demo-nk-t-shirt.webp", gallery: [], alt: "Synthetic tee illustration", attributes: {}, internalReviewStatus: "draft", branchIds: ["development-branch-01"], developmentFixture: true }];
+const demoProducts: DemoCatalogueProduct[] = [{ id: "demo-tee", reference: "NK-DEMO-101", name: "T-shirt", description: "A synthetic neutral merchandise fixture.", categoryId: "apparel", category: "Apparel", priceZarCents: 20000, regulated: false, image: "/development-fixtures/catalogue/demo-nk-t-shirt.webp", gallery: [], alt: "Synthetic tee illustration", attributes: {}, internalReviewStatus: "draft", branchIds: ["development-branch-01"], developmentFixture: true }];
 const demoProps = { demoCategories, demoProducts };
 
 describe("storefront branch and category selection", () => {
