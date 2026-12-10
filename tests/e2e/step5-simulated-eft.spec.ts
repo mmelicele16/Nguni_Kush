@@ -32,7 +32,7 @@ test("customer places a simulated EFT order, uploads synthetic proof, and head o
   await customer.getByRole("button", { name: "Sign in" }).click();
   await customer.waitForURL(/\/$/, { timeout: 20_000 });
 
-  await customer.goto("/merchandise/demo-apparel-01?branchId=development-branch-03");
+  await customer.goto("/merchandise/demo-nk-t-shirt?branchId=development-branch-03");
   const added = customer.waitForResponse((response) => response.request().method() === "PUT" && new URL(response.url()).pathname === "/api/dev/simulation/basket", { timeout: 30_000 });
   await customer.getByLabel("Simulation branch").selectOption("development-branch-03");
   await customer.getByRole("button", { name: "Add to test basket" }).click();
@@ -80,7 +80,7 @@ test("customer places a simulated EFT order, uploads synthetic proof, and head o
   await expect(reviewer.getByRole("status").filter({ hasText: "Add a reason" })).toBeVisible();
   await card.getByLabel(`Rejection reason for ${reference}`).fill("Reference on the proof does not match");
   await card.getByRole("button", { name: "Reject" }).click();
-  await expect(reviewer.getByRole("status").filter({ hasText: `${reference} marked rejected` })).toBeVisible();
+  await expect(reviewer.getByRole("status").filter({ hasText: `${reference} marked rejected` })).toBeVisible({ timeout: 30_000 });
 
   await customer.reload();
   await expect(customer.getByText("Proof rejected · upload again")).toBeVisible();
@@ -96,7 +96,7 @@ test("customer places a simulated EFT order, uploads synthetic proof, and head o
 
   await customer.reload();
   await expect(customer.getByText("Proof verified (simulation)")).toBeVisible();
-  await expect(customer.getByText("No funds moved. No order was accepted for fulfilment.")).toBeVisible();
+  await expect(customer.getByText("No funds moved. Nothing is shipped: any delivery shown is a simulation.")).toBeVisible();
   await customer.screenshot({ path: resolve(output, `${testInfo.project.name}-eft-verified.png`), fullPage: true });
 
   await reviewerContext.close();

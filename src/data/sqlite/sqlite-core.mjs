@@ -59,22 +59,22 @@ export function seedSyntheticCatalogue(database, storageRoot = join(process.cwd(
   }));
   if (
     allAssetsExist &&
-    fixtureCount("local_synthetic_catalogue", "product_information_id LIKE 'pim-demo-%'") === expected.products &&
-    fixtureCount("product_information_categories", "id LIKE 'demo-category-%'") === expected.categories &&
-    fixtureCount("product_information_media", "record_id LIKE 'pim-demo-%'") === expected.media &&
-    fixtureCount("product_information_branch_associations", "record_id LIKE 'pim-demo-%'") === expected.branches &&
-    fixtureCount("local_synthetic_catalogue_listings", "product_information_id LIKE 'pim-demo-%'") === expected.branches &&
-    fixtureCount("local_branch_inventory", "item_id LIKE 'stock-demo-%'") === expected.stock
+    fixtureCount("local_synthetic_catalogue", "product_information_id LIKE 'pim-demo-nk-%'") === expected.products &&
+    fixtureCount("product_information_categories", "id LIKE 'demo-category-nk-%'") === expected.categories &&
+    fixtureCount("product_information_media", "record_id LIKE 'pim-demo-nk-%'") === expected.media &&
+    fixtureCount("product_information_branch_associations", "record_id LIKE 'pim-demo-nk-%'") === expected.branches &&
+    fixtureCount("local_synthetic_catalogue_listings", "product_information_id LIKE 'pim-demo-nk-%'") === expected.branches &&
+    fixtureCount("local_branch_inventory", "item_id LIKE 'stock-demo-nk-%'") === expected.stock
   ) return;
   database.exec("BEGIN IMMEDIATE;");
   try {
   const now = new Date().toISOString();
   const category = database.prepare("INSERT INTO product_information_categories(id,name,description,parent_id,created_at,updated_at) VALUES(?,?,?,NULL,?,?) ON CONFLICT(id) DO NOTHING");
-  for (const item of catalogueSeed.categories) category.run(item.id,item.name,`Synthetic neutral merchandise category used for local application development.`,now,now);
+  for (const item of catalogueSeed.categories) category.run(item.id,item.name,`Category copied from the ngunikush.co.za demonstration site; local development fixture only.`,now,now);
   const insertProduct = database.prepare(`INSERT INTO product_information_records(id,internal_identifier,reference_code,display_name,description,category_id,tags_json,internal_notes,status,version,created_at,updated_at)
-    VALUES(?,?,?,?,?,?,?,'Synthetic local fixture; never represents actual client inventory or a commercial listing.','draft',1,?,?) ON CONFLICT(id) DO NOTHING`);
+    VALUES(?,?,?,?,?,?,?,'Local demonstration fixture copied from the ngunikush.co.za demonstration site; not verified client inventory or a commercial listing.','draft',1,?,?) ON CONFLICT(id) DO NOTHING`);
   const insertInventory = database.prepare("INSERT INTO local_inventory_items(id,reference,label,development_fixture,created_at) VALUES(?,?,?,1,?) ON CONFLICT(id) DO NOTHING");
-  const insertSynthetic = database.prepare("INSERT INTO local_synthetic_catalogue(product_information_id,synthetic_price_zar_cents,inventory_item_id,internal_review_status) VALUES(?,?,?,'draft') ON CONFLICT(product_information_id) DO NOTHING");
+  const insertSynthetic = database.prepare("INSERT INTO local_synthetic_catalogue(product_information_id,synthetic_price_zar_cents,inventory_item_id,internal_review_status,regulated_gate) VALUES(?,?,?,'draft',?) ON CONFLICT(product_information_id) DO NOTHING");
   const insertListing = database.prepare("INSERT INTO local_synthetic_catalogue_listings(product_information_id,branch_id) VALUES(?,?) ON CONFLICT DO NOTHING");
   const insertAssociation = database.prepare("INSERT INTO product_information_branch_associations(record_id,branch_id,created_at) VALUES(?,?,?) ON CONFLICT DO NOTHING");
   const insertMedia = database.prepare(`INSERT INTO media_assets(id,storage_key,original_filename,mime_type,size_bytes,width,height,title,description,alt_text,scope,branch_id,source_information,ownership_information,provenance,review_status,created_at,updated_at,content_sha256,has_transparency,transformation_json)
@@ -83,21 +83,21 @@ export function seedSyntheticCatalogue(database, storageRoot = join(process.cwd(
   const insertRevision = database.prepare("INSERT INTO product_information_revisions(record_id,version,action,occurred_at,snapshot_json) VALUES(?,1,'synthetic_fixture_seeded',?,?) ON CONFLICT DO NOTHING");
   const insertAttribute = database.prepare("INSERT INTO product_information_attribute_definitions(id,name,description,value_type,required,options_json,created_at,updated_at) VALUES(?,?,?,'text',0,'[]',?,?) ON CONFLICT(id) DO NOTHING");
   const insertValue = database.prepare("INSERT INTO product_information_attribute_values(record_id,attribute_id,value_json) VALUES(?,?,?) ON CONFLICT DO NOTHING");
-  insertAttribute.run('demo-attribute-material','Material','Illustrative material label for synthetic neutral merchandise.',now,now);
-  insertAttribute.run('demo-attribute-finish','Finish','Illustrative finish label for synthetic neutral merchandise.',now,now);
+  insertAttribute.run('demo-attribute-material','Material','Material label; not supplied for demonstration products.',now,now);
+  insertAttribute.run('demo-attribute-finish','Finish','Finish label; not supplied for demonstration products.',now,now);
   const branches = seed.branches.map(branch => branch.id);
   const inventoryRows = database.prepare("INSERT INTO local_branch_inventory(item_id,branch_id,on_hand,low_stock_threshold,updated_at) VALUES(?,?,0,0,?) ON CONFLICT(item_id,branch_id) DO NOTHING");
   for (const product of catalogueSeed.products) {
     const recordId = `pim-${product.id}`;
     const mediaId = `asset-${product.id}`;
     const itemId = `stock-${product.id}`;
-    insertProduct.run(recordId,product.reference,product.reference,product.name,product.description,product.categoryId,JSON.stringify(['synthetic','neutral-merchandise']),now,now);
+    insertProduct.run(recordId,product.reference,product.reference,product.name,product.description,product.categoryId,JSON.stringify(product.regulated?['demonstration','regulated-gate']:['demonstration']),now,now);
     insertInventory.run(itemId,product.reference,product.name,now);
-    insertSynthetic.run(recordId,product.priceZarCents,itemId);
+    insertSynthetic.run(recordId,product.priceZarCents,itemId,product.regulated?1:0);
     product.gallery.forEach((assetPath,position)=>{
       const fileName=assetPath.split('/').at(-1);const galleryMediaId=position===0?mediaId:`${mediaId}-detail`;const sourcePath=resolve('public','development-fixtures','catalogue',fileName);const mediaPath=join(storageRoot,`${galleryMediaId}.webp`);
       if(!existsSync(mediaPath))copyFileSync(sourcePath,mediaPath);const bytes=readFileSync(mediaPath);const hash=createHash('sha256').update(bytes).digest('hex');const size=statSync(mediaPath).size;
-      insertMedia.run(galleryMediaId,`${galleryMediaId}.webp`,fileName,size,`${product.name}${position?' · alternate view':''}`,product.description,product.alt,'Original locally authored neutral vector illustration for synthetic development merchandise.','Created within this local project as a synthetic demo asset; no client product or photography represented.',now,now,hash);
+      insertMedia.run(galleryMediaId,`${galleryMediaId}.webp`,fileName,size,`${product.name}${position?' · alternate view':''}`,product.description,product.alt,'Concept image from the ngunikush.co.za demonstration site, resized for local development.','Image supplied by the project owner via their demonstration site; the site states images are concepts. Rights and product accuracy are unverified.',now,now,hash);
       insertProductMedia.run(recordId,galleryMediaId,position,position===0?1:0);
     });
     insertValue.run(recordId,'demo-attribute-material',JSON.stringify(product.attributes.material));

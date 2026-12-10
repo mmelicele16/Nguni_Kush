@@ -57,7 +57,7 @@ const proofParams = (proofId: string) => ({ params: Promise.resolve({ proofId })
 const count = (sql: string, ...args: string[]) => (db().prepare(sql).get(...args) as { count: number }).count;
 
 async function placeEftOrder(customer: TestSession): Promise<SimulationOrder> {
-  expect((await putBasket(jsonRequest("/api/dev/simulation/basket", customer, "PUT", { branchId: "development-branch-02", lines: [{ productId: "demo-apparel-01", quantity: 2 }] }))).status).toBe(200);
+  expect((await putBasket(jsonRequest("/api/dev/simulation/basket", customer, "PUT", { branchId: "development-branch-02", lines: [{ productId: "demo-nk-t-shirt", quantity: 2 }] }))).status).toBe(200);
   const response = await createOrder(jsonRequest("/api/dev/simulation/checkout", customer, "POST", {
     branchId: "development-branch-02", customerLabel: "EFT Tester", customerEmail: "eft@example.test", outcome: "eft", idempotencyKey: randomUUID(),
   }));
@@ -92,6 +92,14 @@ afterAll(() => {
 });
 
 describe("simulated EFT checkout", () => {
+  it("refuses regulated products at the basket boundary with a clear 400 and stores nothing", async () => {
+    for (const slug of ["single-pre-roll", "chocolate-bar", "infused-tea"]) {
+      const response = await putBasket(jsonRequest("/api/dev/simulation/basket", customer, "PUT", { branchId: "development-branch-02", lines: [{ productId: `demo-nk-${slug}`, quantity: 1 }] }));
+      expect(response.status).toBe(400);
+      expect(JSON.stringify(await response.json())).toMatch(/regulated product.*switched off/);
+    }
+    expect(count("SELECT COUNT(*) AS count FROM local_simulation_basket_lines l JOIN local_synthetic_catalogue d ON d.product_information_id=l.product_information_id WHERE d.regulated_gate=1")).toBe(0);
+  });
   it("snapshots an EFT order with a server-calculated amount and empties the basket", async () => {
     const order = await placeEftOrder(customer);
     expect(order).toMatchObject({ status: "simulated_eft_pending", paymentOutcome: "eft_pending", paymentMethod: "simulated_eft" });
@@ -101,7 +109,7 @@ describe("simulated EFT checkout", () => {
   });
 
   it("rejects card and forged-amount checkout requests without creating records", async () => {
-    await putBasket(jsonRequest("/api/dev/simulation/basket", customer, "PUT", { branchId: "development-branch-01", lines: [{ productId: "demo-apparel-01", quantity: 1 }] }));
+    await putBasket(jsonRequest("/api/dev/simulation/basket", customer, "PUT", { branchId: "development-branch-01", lines: [{ productId: "demo-nk-t-shirt", quantity: 1 }] }));
     const before = count("SELECT COUNT(*) AS count FROM local_simulation_eft_payments");
     const base = { branchId: "development-branch-01", customerLabel: "Tester", customerEmail: "t@example.test", idempotencyKey: randomUUID() };
     const card = await createOrder(jsonRequest("/api/dev/simulation/checkout", customer, "POST", { ...base, outcome: "card" }));

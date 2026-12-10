@@ -28,8 +28,8 @@ test("customer entry points, local account and authorized workspace selection ar
 test("local inventory movements are functional and visible through branch and head-office routes",async({page})=>{
   await page.goto("/branch/inventory?branchId=development-branch-01");
   await expect(page.getByRole("heading",{name:"Inventory preview", exact:true})).toBeVisible();
-  await expect(page.getByRole("cell",{name:"NK-DEMO-001",exact:true})).toBeVisible();
-  await page.getByRole("combobox",{name:"Item"}).first().selectOption({label:"NK-DEMO-001 · Fieldwork Tee"});
+  await expect(page.getByRole("cell",{name:"NK-DEMO-101",exact:true})).toBeVisible();
+  await page.getByRole("combobox",{name:"Item"}).first().selectOption({label:"NK-DEMO-101 · Single pre-roll"});
   await page.getByRole("combobox",{name:"Movement"}).selectOption("receipt");
   await page.getByLabel("Quantity change").fill("2");
   await page.getByLabel("Reason").fill("Playwright local receipt");
@@ -37,7 +37,7 @@ test("local inventory movements are functional and visible through branch and he
   await page.getByRole("button",{name:"Save local movement"}).click();
   expect((await movementResponse).status()).toBe(201);
   await expect(page.locator(".workspace-notice[role='status']")).toContainText("movement saved");
-  await expect(page.locator(".inventory-table tr").filter({hasText:"NK-DEMO-001"})).toContainText("2");
+  await expect(page.locator(".inventory-table tr").filter({hasText:"NK-DEMO-101"})).toContainText("2");
   await page.goto("/head-office/inventory");
   await expect(page.getByRole("heading",{name:"Inventory preview",exact:true})).toBeVisible();
   await expect(page.getByText("Playwright local receipt")).toBeVisible();

@@ -74,7 +74,7 @@ The exact current permission set is visible in **Local administration → Role a
 ## Demonstration dataset inventory
 
 - One provisional organisation and four generic branch placeholders. No actual identities, addresses, contact details, hours or location facts are represented.
-- 40 synthetic neutral merchandise records across Apparel, Headwear, Drinkware, Stationery and Lifestyle accessories, each with locally authored illustrative images and synthetic ZAR values.
+- 9 demonstration records copied from the ngunikush.co.za demonstration site (Pre-rolls, Edibles, Merch), each with a concept image and a price in coins. Pre-rolls and edibles are display-only behind the regulated gate; only the Cap and T-shirt can be added to a test basket. Earlier synthetic items are retired.
 - Four neutral informational carousel fixture slides. They are local fixtures and are not regulated-product promotions.
 - Branch-specific neutral merchandise inventory ledgers initialized at zero; any later quantity change is a synthetic, attributed movement.
 - Local test baskets and isolated synthetic test orders created only by the customer simulation. Simulated outcomes do not create business sales, payments, inventory reservations, delivery or fulfilment records.
@@ -87,8 +87,8 @@ In `/admin`, **Development dataset** shows current persisted counts. **Verify / 
 1. Sign in as `customer@ngunikush.test` using the locally retrieved credential; confirm the profile identifies the customer-preview role.
 2. Open **Explore** or `/merchandise`, choose a placeholder branch, search/filter/sort the neutral fixture catalogue, and open a product detail.
 3. Add a synthetic item to the test basket. Open `/basket` and change quantity or remove it; the server recalculates synthetic totals.
-4. Continue to `/checkout`; use a demonstration label and an email ending in `.test`. Choose a simulated success, failure or cancellation outcome. No real payment is attempted.
-5. Open `/orders` and the individual test order. The test order belongs only to the signed-in identity. A failure or cancellation intentionally preserves the basket for another local exercise.
+4. Continue to `/checkout`; use a demonstration label and an email ending in `.test`. Choose a courier or collect-in-store delivery (simulated), then a simulated success, failure or cancellation outcome, or a manual EFT. No real payment is attempted and no address is collected.
+5. Open `/orders` and the individual test order. The test order belongs only to the signed-in identity. A failure or cancellation intentionally preserves the basket for another local exercise. A successful order shows a delivery timeline that head office advances (see the head-office journey).
 
 ## Branch manager testing journey
 
@@ -106,6 +106,7 @@ In `/admin`, **Development dataset** shows current persisted counts. **Verify / 
 3. Review organisation settings, staff, roles and permissions, approvals, compliance, audit history, reporting, internal content, product information, neutral inventory, media, Visual Studio, `/head-office/hero-carousel`, and `/head-office/simulation-orders`.
 4. Use only synthetic or client-approved local test material. Internal approvals are workflow states and do not establish legal status or public/commercial authorization.
 5. Confirm a branch-only identity cannot open head-office pages or read cross-branch data through API requests.
+6. Open `/head-office/simulation-deliveries` and move a paid test order through dispatch, a failed attempt, retry and delivery (or ready for collection and collected). Manual-EFT orders start only after `/head-office/simulation-payments` verifies the payment. All of this is simulated; nothing is shipped.
 
 ## Administrator testing journey
 

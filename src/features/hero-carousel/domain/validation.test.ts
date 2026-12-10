@@ -4,13 +4,13 @@ import { validateHeroCarouselInput } from "./validation";
 describe("hero carousel input validation", () => {
   it("accepts persisted media identifiers used by neutral development fixtures", () => {
     const result = validateHeroCarouselInput({
-      mediaId: "asset-demo-apparel-01",
+      mediaId: "asset-demo-nk-t-shirt",
       title: "Informational slide",
       description: "A local-only draft.",
       destination: "branches",
     });
 
-    expect(result.value?.mediaId).toBe("asset-demo-apparel-01");
+    expect(result.value?.mediaId).toBe("asset-demo-nk-t-shirt");
   });
 
   it("rejects malformed media identifiers and leaves existence checks to the data adapter", () => {

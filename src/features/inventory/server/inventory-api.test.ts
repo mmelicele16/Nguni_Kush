@@ -26,7 +26,7 @@ describe("local inventory API authorization",()=>{
   it("allows an assigned branch and denies another branch without creating records",async()=>{
     const allowed=await GET(request("/api/dev/inventory?branchId=development-branch-01",branchSession!));expect(allowed.status).toBe(200);
     const before=(db().prepare("SELECT COUNT(*) AS count FROM local_inventory_movements").get() as {count:number}).count;
-    const denied=await POST(request("/api/dev/inventory",branchSession!,{action:"movement",branchId:"development-branch-02",itemId:"stock-demo-apparel-01",kind:"receipt",delta:4,reason:"Forged branch request"}));expect(denied.status).toBe(403);
+    const denied=await POST(request("/api/dev/inventory",branchSession!,{action:"movement",branchId:"development-branch-02",itemId:"stock-demo-nk-t-shirt",kind:"receipt",delta:4,reason:"Forged branch request"}));expect(denied.status).toBe(403);
     expect((db().prepare("SELECT COUNT(*) AS count FROM local_inventory_movements").get() as {count:number}).count).toBe(before);
   });
   it("rejects malformed movement payloads without a movement or success audit event",async()=>{

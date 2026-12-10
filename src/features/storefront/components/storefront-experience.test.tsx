@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 afterEach(() => { cleanup(); window.localStorage.clear(); });
 
 const demoCategories: DemoCatalogueCategory[] = [{ id: "apparel", name: "Apparel" }, { id: "empty", name: "Stationery" }];
-const demoProducts: DemoCatalogueProduct[] = [{ id: "demo-tee", reference: "NK-DEMO-001", name: "Fieldwork Tee", description: "A synthetic neutral merchandise fixture.", categoryId: "apparel", category: "Apparel", priceZarCents: 28900, image: "/development-fixtures/catalogue/demo-apparel-01.webp", gallery: [], alt: "Synthetic tee illustration", attributes: {}, internalReviewStatus: "draft", branchIds: ["development-branch-01"], developmentFixture: true }];
+const demoProducts: DemoCatalogueProduct[] = [{ id: "demo-tee", reference: "NK-DEMO-101", name: "T-shirt", description: "A synthetic neutral merchandise fixture.", categoryId: "apparel", category: "Apparel", priceZarCents: 20000, regulated: false, image: "/development-fixtures/catalogue/demo-nk-t-shirt.webp", gallery: [], alt: "Synthetic tee illustration", attributes: {}, internalReviewStatus: "draft", branchIds: ["development-branch-01"], developmentFixture: true }];
 const demoProps = { demoCategories, demoProducts };
 
 describe("storefront branch and category selection", () => {
@@ -68,7 +68,7 @@ describe("storefront branch and category selection", () => {
   it("links a demonstration item to its full detail route", async () => {
     const data = await new DevelopmentStorefrontDataSource().getHomeData();
     render(<StorefrontExperience data={data} branchCatalogues={{}} {...demoProps} />);
-    expect(screen.getByRole("link", { name: /Fieldwork Tee/ }).getAttribute("href")).toBe("/merchandise/demo-tee");
+    expect(screen.getByRole("link", { name: /T-shirt/ }).getAttribute("href")).toBe("/merchandise/demo-tee");
     expect(screen.getByText(/Synthetic merchandise · demo only/)).toBeTruthy();
   });
 

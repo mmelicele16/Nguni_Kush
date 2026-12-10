@@ -33,8 +33,8 @@ describe("local media file storage", () => {
   it("reads only explicitly named neutral catalogue fixture assets", () => {
     const directory = mkdtempSync(join(tmpdir(), "nguni-kush-media-fixture-")); directories.push(directory);
     const bytes = Buffer.from("synthetic catalogue illustration");
-    writeFileSync(join(directory, "asset-demo-apparel-01-detail.webp"), bytes);
-    expect(new LocalMediaFileStorage(directory).read("asset-demo-apparel-01-detail.webp")).toEqual(bytes);
+    writeFileSync(join(directory, "asset-demo-nk-t-shirt-detail.webp"), bytes);
+    expect(new LocalMediaFileStorage(directory).read("asset-demo-nk-t-shirt-detail.webp")).toEqual(bytes);
     expect(() => new LocalMediaFileStorage(directory).read("asset-demo-../private.webp")).toThrow("Invalid local media storage key");
   });
 
