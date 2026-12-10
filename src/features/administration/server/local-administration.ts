@@ -1,3 +1,4 @@
+import { isLocalRuntimeEnabled } from "@/server/runtime-mode";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
@@ -6,7 +7,7 @@ import { getDevelopmentDatabase } from "@/data/sqlite/sqlite-core.mjs";
 
 export interface SafeLocalAdministrationOverview {
   readonly applicationVersion: string;
-  readonly runtime: "development" | "unavailable";
+  readonly runtime: "development" | "client-demo" | "unavailable";
   readonly database: { readonly engine: "SQLite"; readonly schemaVersion: number; readonly latestMigration: string; readonly migrationsApplied: number; readonly migrationsPending: number; readonly status: "current" | "pending"; readonly databaseSizeBytes: number };
   readonly localMediaSizeBytes: number;
   readonly dataset: { readonly branches: number; readonly localAccounts: number; readonly staffRecords: number; readonly neutralMerchandise: number; readonly heroSlides: number; readonly testOrders: number; readonly inventoryMovements: number };
@@ -67,7 +68,7 @@ export function getSafeLocalAdministrationOverview(
 
   return {
     applicationVersion: JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version as string,
-    runtime: process.env.NODE_ENV === "development" ? "development" : "unavailable",
+    runtime: process.env.NODE_ENV === "development" ? "development" : isLocalRuntimeEnabled() ? "client-demo" : "unavailable",
     database: {
       engine: "SQLite",
       schemaVersion: latest ? Number(latest.version) : 0,

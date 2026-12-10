@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { DemoProductDetail } from "@/features/demo-catalogue/components/demo-catalogue";
 import { getDemoCatalogueDataSource } from "@/server/demo-catalogue";
 import { getManagementDataSource } from "@/server/management";
+import { isLocalRuntimeEnabled } from "@/server/runtime-mode";
 
 type MerchandiseItemPageProps = { params: Promise<{ productId: string }>; searchParams: Promise<{ branchId?: string | string[] }> };
 
@@ -13,7 +14,7 @@ async function MerchandiseItemContent({params,searchParams}: MerchandiseItemPage
  const management=getManagementDataSource();
  const [branch,branchRecords]=await Promise.all([branchId?management.getBranch(branchId):Promise.resolve(null),management.listBranches()]);
  const branches=branchRecords.map(({id,displayName})=>({id,displayName}));
- return <DemoProductDetail product={product} branchName={branch?.displayName??"Development branch placeholders"} branchId={branchId} branches={branches}/>;
+ return <DemoProductDetail product={product} branchName={branch?.displayName??"Development branch placeholders"} branchId={branchId} branches={branches} simulationAvailable={isLocalRuntimeEnabled()}/>;
 }
 
 export default function MerchandiseItemPage(props: MerchandiseItemPageProps) {

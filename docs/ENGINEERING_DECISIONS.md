@@ -135,3 +135,13 @@ Payment state lives in a separate `local_simulation_eft_payments` row whose only
 **Boundaries.** No address, fee, courier integration, stock movement or fulfilment record is created, and the regulated fulfilment gate is not consulted because nothing is fulfilled. Regulated products still cannot enter a basket, so they cannot reach delivery.
 
 **Trade-off.** Head office advancing statuses by hand is deliberately manual rather than timer-driven: it is deterministic to test and makes the simulated journey easy to demonstrate. A timer or webhook can replace the button later without changing the model.
+
+# Decision: hosted client demo mode
+
+**Context.** The project owner asked for the simulated storefront to be reviewable online by the client. Every local identity, simulation and mutation route was gated on `NODE_ENV === "development"`, which a hosted production build cannot satisfy, and `AGENTS.md` requires those routes to stay unavailable outside development.
+
+**Decision.** Replace the scattered checks with one fail-closed function, `isLocalRuntimeEnabled()` (`src/server/runtime-mode.ts`). A production build qualifies only when `NGUNI_KUSH_CLIENT_DEMO` is exactly `enabled` and `NGUNI_KUSH_DB_PATH` names a persistent file. First-run bootstrap stays development-only. Forwarded proxy headers are trusted for the same-origin and `Secure` cookie checks only in this mode. A `Dockerfile` and `scripts/demo-start.mjs` provision two named demo accounts from host-supplied passwords. See `docs/CLIENT_DEMO_HOSTING.md`.
+
+**Also fixed.** Twelve GET route handlers were being prerendered at build time under cache components, so a production build served frozen 404/empty responses; they now call `connection()`. The product-detail client component received its availability from `NODE_ENV` (inlined at build) and now takes it from the server.
+
+**Trade-off.** This deliberately widens where the development-grade identity may run, which `AGENTS.md` treats as a guarded boundary. It is limited to a clearly labelled synthetic demo on an operator-chosen host and is off unless two explicit settings are present. It is not production identity and gives no compliance claim. Hosting that survives restarts needs a persistent disk and a single instance, because the data layer is SQLite.

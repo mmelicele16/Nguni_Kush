@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { getRequestPrincipal, isLocalAuthAvailable } from "@/features/identity/server/local-auth";
 import { parseReportFilters } from "@/features/reporting/domain/filters";
 import { getReportingService, isLocalReportingAvailable, ReportingAccessError } from "@/server/reporting";
@@ -8,7 +8,7 @@ function csvCell(value: string): string {
   const safe = /^[\s\uFEFF]*[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   return `"${safe.replaceAll('"', '""')}"`;
 }
-export async function GET(request: Request) {
+export async function GET(request: Request) {await connection();
   if (!isLocalReportingAvailable() || !isLocalAuthAvailable()) return fail("Local reporting is unavailable.", 404);
   const principal = await getRequestPrincipal(request);
   if (!principal) return fail("Sign in is required.", 401);

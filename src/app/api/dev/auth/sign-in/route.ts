@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { authenticate, getDefaultWorkspacePath, isLocalAuthAvailable, isSameOriginRequest, localAuthCookies } from "@/features/identity/server/local-auth";
+import { authenticate, getDefaultWorkspacePath, isLocalAuthAvailable, isSameOriginRequest, localAuthCookies, requestProtocol } from "@/features/identity/server/local-auth";
 
 export async function POST(request: Request) {
   if (!isLocalAuthAvailable()) return NextResponse.json({ message: "Local authentication is unavailable." }, { status: 404 });
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const remote = `local:${value.username.trim().toLocaleLowerCase().slice(0,100)}`;
   const result = await authenticate(value.username, value.password, remote);
   if (!result) return NextResponse.json({ message: "The sign-in details were not accepted." }, { status: 401, headers: { "Cache-Control": "no-store" } });
-  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
+  const secure = requestProtocol(request) === "https" ? "; Secure" : "";
   const response = NextResponse.json({ identity: { username: result.identity.username, displayName: result.identity.display_name }, defaultPath: getDefaultWorkspacePath(result.identity.id) }, { headers: { "Cache-Control": "no-store" } });
   response.headers.append("Set-Cookie", `${localAuthCookies.session}=${result.session.token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${localAuthCookies.maxAge}${secure}`);
   response.headers.append("Set-Cookie", `${localAuthCookies.csrf}=${result.session.csrf}; Path=/; SameSite=Strict; Max-Age=${localAuthCookies.maxAge}${secure}`);

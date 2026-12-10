@@ -1,3 +1,4 @@
+import { isLocalRuntimeEnabled } from "@/server/runtime-mode";
 import { SqliteReportingDataSource } from "@/data/sqlite/sqlite-reporting-data-source";
 import type { ReportingDataSource } from "@/features/reporting/domain/models";
 import type { LocalPrincipal } from "@/features/identity/domain/permissions";
@@ -45,4 +46,4 @@ export class LocalReportingService {
 }
 let service: LocalReportingService | undefined;
 export function getReportingService() { service ??= new LocalReportingService(new SqliteReportingDataSource()); return service; }
-export function isLocalReportingAvailable() { return process.env.NODE_ENV === "development"; }
+export function isLocalReportingAvailable() { return isLocalRuntimeEnabled(); }

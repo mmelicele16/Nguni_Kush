@@ -11,6 +11,13 @@ const nextConfig: NextConfig = {
   // hide the Next.js route badge so it does not obscure the mobile interface.
   // Build and runtime errors still surface in the terminal and error overlay.
   devIndicators: false,
+  // The hosted client demo is for private review only: keep it out of search
+  // results. Set at build time by the Dockerfile; no effect on local builds.
+  async headers() {
+    return process.env.NGUNI_KUSH_CLIENT_DEMO === "enabled"
+      ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]
+      : [];
+  },
 };
 
 export default nextConfig;

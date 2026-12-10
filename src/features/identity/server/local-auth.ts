@@ -1,3 +1,4 @@
+import { isClientDemoRuntime, isLocalRuntimeEnabled } from "@/server/runtime-mode";
 import { createHash, randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { getDevelopmentDatabase } from "@/data/sqlite/sqlite-core.mjs";
@@ -151,9 +152,9 @@ export async function bootstrapLocalAdministrator(input: { username: string; dis
 }
 
 export function isBootstrapAvailable(): boolean {
-  return isLocalAuthAvailable() && ((getDevelopmentDatabase().prepare("SELECT COUNT(*) AS count FROM local_identities").get() as { count: number }).count === 0);
+  return process.env.NODE_ENV === "development" && isLocalAuthAvailable() && ((getDevelopmentDatabase().prepare("SELECT COUNT(*) AS count FROM local_identities").get() as { count: number }).count === 0);
 }
-export function isLocalAuthAvailable(): boolean { return process.env.NODE_ENV === "development"; }
+export function isLocalAuthAvailable(): boolean { return isLocalRuntimeEnabled(); }
 export function isAuthenticatedAndAllowed(request: Request, permission: PermissionId, branchId?: string | null, requireBranchScope = true): Promise<{ principal?: LocalPrincipal; response?: Response }> {
   return getRequestPrincipal(request).then((principal) => {
     if (!principal) return { response: Response.json({ message: "Sign in is required." }, { status: 401, headers: { "Cache-Control": "no-store" } }) };
@@ -171,10 +172,25 @@ export function validateCsrf(request: Request): boolean {
   const session = sessionQuery(token); return !!session && constantEqual(digest(csrf), session.csrf_hash);
 }
 
+/**
+ * The protocol the browser used. Behind the hosted client demo's TLS-terminating
+ * proxy the app only sees plain HTTP, so there (and only there) the first
+ * X-Forwarded-Proto value is honoured. Local development ignores forwarded headers.
+ */
+export function requestProtocol(request: Request): "http" | "https" {
+  const direct = new URL(request.url).protocol === "https:" ? "https" : "http";
+  if (!isClientDemoRuntime()) return direct;
+  const forwarded = request.headers.get("x-forwarded-proto")?.split(",")[0].trim().toLowerCase();
+  return forwarded === "https" || forwarded === "http" ? forwarded : direct;
+}
+
 export function isSameOriginRequest(request: Request): boolean {
   const origin=request.headers.get("origin"); if(!origin)return false;
   const target=new URL(request.url); const host=request.headers.get("host");
-  return origin===target.origin || (!!host && origin===`${target.protocol}//${host}`);
+  if (origin===target.origin || (!!host && origin===`${target.protocol}//${host}`)) return true;
+  if (!isClientDemoRuntime()) return false;
+  const forwardedHost=request.headers.get("x-forwarded-host")?.split(",")[0].trim() || host;
+  return !!forwardedHost && origin===`${requestProtocol(request)}://${forwardedHost}`;
 }
 
 export const localAuthCookies = { session: SESSION_COOKIE, csrf: CSRF_COOKIE, maxAge: SESSION_SECONDS };

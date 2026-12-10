@@ -51,7 +51,7 @@ export function LocalAdministrationTools({ overview, events }: { overview: SafeL
       <p>Safe local runtime summary. Secrets, environment values and protected paths are never displayed here.</p>
       <dl className="admin-diagnostics-grid">
         <div><dt>Application version</dt><dd>{overview.applicationVersion}</dd></div>
-        <div><dt>Runtime</dt><dd>{overview.runtime === "development" ? "Local development" : "Unavailable"}</dd></div>
+        <div><dt>Runtime</dt><dd>{overview.runtime === "development" ? "Local development" : overview.runtime === "client-demo" ? "Hosted client demo (synthetic)" : "Unavailable"}</dd></div>
         <div><dt>Data adapter</dt><dd>{overview.database.engine} · local file</dd></div>
         <div><dt>Schema version</dt><dd>{overview.database.schemaVersion} · {overview.database.status === "current" ? "migrations current" : `${overview.database.migrationsPending} pending`}</dd></div>
         <div><dt>Latest migration</dt><dd>{overview.database.latestMigration}</dd></div>
