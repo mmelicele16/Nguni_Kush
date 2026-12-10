@@ -28,6 +28,10 @@ The `Dockerfile` builds the app and runs `scripts/demo-start.mjs`, which:
 
 Usernames can be changed with `DEMO_CUSTOMER_USERNAME` / `DEMO_REVIEWER_USERNAME`.
 
+## Container image
+
+A GitHub Action (`.github/workflows/demo-image.yml`) builds the `Dockerfile` on each push to `feature/client-demo-hosting` and publishes `ghcr.io/<owner>/nguni-kush-demo:latest`. The image contains code only; the host supplies the passwords at run time. Any host that can run a container image can use it.
+
 ## Settings on the host
 
 | Setting | Value |
