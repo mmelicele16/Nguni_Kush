@@ -6,7 +6,7 @@ The broad product schema below remains a backend-neutral candidate model, not a 
 
 ## Implemented local management slice
 
-- SQLite uses Node.js built-in `node:sqlite`; no package or database service is installed.
+- SQLite is reached through the libSQL client (`@libsql/client`, ADR-020): a local file or `:memory:` by default, or a hosted libSQL (Turso) database for the hosted client demo. All data access is asynchronous. Uploaded files use the `stored_files` table when file storage is `database`.
 - Schema migrations live at `src/data/sqlite/migrations/` and are recorded in `schema_migrations`.
 - `organizations` contains one provisional local organisation with display name, address, email, phone, and update time.
 - `branches` contains four generic development placeholders with independent display name, address, contact fields, administrative status, optional weekly operating hours, and update time.

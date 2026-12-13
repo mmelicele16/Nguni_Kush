@@ -2,7 +2,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { randomBytes } from "node:crypto";
 import { deflateSync } from "node:zlib";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
+import { removeDirectory } from "@/test-support/remove-directory";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GET as getMediaFile } from "@/app/api/dev/management/media/[mediaId]/file/route";
@@ -42,18 +43,18 @@ beforeAll(async () => {
   admin = await authenticate("media-access-admin", password, "media-access-admin");
   adminPrincipal = (await getRequestPrincipal(new Request("http://localhost:3000", { headers: { cookie: `${localAuthCookies.session}=${admin!.session.token}; ${localAuthCookies.csrf}=${admin!.session.csrf}` } })))!;
   for (const [branchId, username] of [["development-branch-01", "media-branch-one"], ["development-branch-02", "media-branch-two"]] as const) {
-    const staff = createStaff({ staffIdentifier: `MEDIA-${branchId.slice(-2)}`, displayName: `Synthetic ${username}`, email: "", phone: "", jobTitle: "Local test manager", status: "active" }, adminPrincipal);
-    await provisionAccount(staff.id, username, password, adminPrincipal); assignBranches(staff.id, [branchId], adminPrincipal); assignRoles(staff.id, ["branch-manager"], adminPrincipal);
+    const staff = await createStaff({ staffIdentifier: `MEDIA-${branchId.slice(-2)}`, displayName: `Synthetic ${username}`, email: "", phone: "", jobTitle: "Local test manager", status: "active" }, adminPrincipal);
+    await provisionAccount(staff.id, username, password, adminPrincipal); await assignBranches(staff.id, [branchId], adminPrincipal); await assignRoles(staff.id, ["branch-manager"], adminPrincipal);
     if (branchId === "development-branch-01") { branchOneStaffId = staff.id; branchOne = await authenticate(username, password, username); }
   }
   const id = "4b654b67-dc95-4b72-8f9b-23f2870102d1"; mediaId = id;
-  const key = getMediaFileStorage().store(id, { mimeType: "image/png", extension: "png", width: 1, height: 1 }, Buffer.from("synthetic private image bytes"));
+  const key = await getMediaFileStorage().store(id, { mimeType: "image/png", extension: "png", width: 1, height: 1 }, Buffer.from("synthetic private image bytes"));
   await getContentMediaDataSource().createMedia({ id, originalFilename: "synthetic-private.png", mimeType: "image/png", sizeBytes: 28, width: 1, height: 1, title: "Synthetic branch asset", description: "", altText: "", scope: "branch", branchId: "development-branch-01", sourceInformation: "Synthetic fixture", ownershipInformation: "Rights not verified", provenance: "original_photograph", sourceMediaId: null, storageKey: key });
 });
 
-afterAll(() => {
-  getDevelopmentDatabase().close();
-  rmSync(mediaDirectory, { recursive: true, force: true });
+afterAll(async () => {
+  await getDevelopmentDatabase().close();
+  removeDirectory(mediaDirectory);
   delete process.env.NGUNI_KUSH_DB_PATH; delete process.env.NGUNI_KUSH_MEDIA_PATH;
   vi.unstubAllEnvs();
 });
@@ -79,7 +80,7 @@ describe("protected local Visual Studio file access", () => {
     const anonymousResponse = await getMediaFile(sessionRequest(undefined), { params: Promise.resolve({ mediaId }) });
     expect(anonymousResponse.status).toBe(401);
 
-    assignRoles(branchOneStaffId, [], adminPrincipal);
+    await assignRoles(branchOneStaffId, [], adminPrincipal);
     const revokedPermissionResponse = await getMediaFile(sessionRequest(branchOne!.session.token, branchOne!.session.csrf), { params: Promise.resolve({ mediaId }) });
     expect(revokedPermissionResponse.status).toBe(403);
 

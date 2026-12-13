@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from "react";
 import Image from "next/image";
 
 export type EvidencePreviewItem = {
@@ -13,9 +13,20 @@ export type EvidencePreviewItem = {
 };
 
 export function EvidencePreview({ item, onClose }: { item: EvidencePreviewItem; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<"loading" | "ready" | "error" | "unsupported">("loading");
   const supported = ["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(item.media_type);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || dialog.open) return;
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    return () => {
+      if (dialog.open && typeof dialog.close === "function") dialog.close();
+    };
+  }, []);
 
   useEffect(() => {
     let objectUrl = "";
@@ -38,13 +49,40 @@ export function EvidencePreview({ item, onClose }: { item: EvidencePreviewItem; 
     return () => { controller.abort(); if (objectUrl && item.media_type !== "application/pdf") URL.revokeObjectURL(objectUrl); };
   }, [item.id, item.media_type, supported]);
 
-  const closeOnEscape = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") onClose();
+  const closeDialog = () => {
+    const dialog = dialogRef.current;
+    if (dialog?.open && typeof dialog.close === "function") dialog.close();
+    onClose();
   };
 
-  return <div className="evidence-preview-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <section className="evidence-preview" role="dialog" aria-modal="true" aria-labelledby="evidence-preview-title" onKeyDown={closeOnEscape}>
-      <header className="evidence-preview__header"><div><p className="eyebrow">Private local evidence · Version {item.version}</p><h2 id="evidence-preview-title">{item.original_filename}</h2></div><button className="text-button" type="button" onClick={onClose} autoFocus>Close preview</button></header>
+  const closeOnBackdrop = (event: MouseEvent<HTMLDialogElement>) => {
+    if (event.target === event.currentTarget) closeDialog();
+  };
+  const containTabFocus = (event: KeyboardEvent<HTMLDialogElement>) => {
+    if (event.key !== "Tab") return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+      'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])',
+    )).filter(element => element.getClientRects().length > 0 && element.tabIndex >= 0);
+    const first = focusable[0];
+    const last = focusable.at(-1);
+    if (event.shiftKey && document.activeElement === first && last) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last && first) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+  const closeOnCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    event.preventDefault();
+    closeDialog();
+  };
+
+  return <dialog ref={dialogRef} className="evidence-preview-dialog" aria-labelledby="evidence-preview-title" onClick={closeOnBackdrop} onCancel={closeOnCancel} onKeyDown={containTabFocus}>
+    <section className="evidence-preview">
+      <header className="evidence-preview__header"><div><p className="eyebrow">Private local evidence · Version {item.version}</p><h2 id="evidence-preview-title">{item.original_filename}</h2></div><button className="text-button" type="button" onClick={closeDialog} autoFocus>Close preview</button></header>
       <dl className="evidence-preview__metadata"><div><dt>Format</dt><dd>{item.media_type}</dd></div><div><dt>File size</dt><dd>{Math.ceil(item.byte_size / 1024)} KB</dd></div><div><dt>Source information</dt><dd>{item.source_information || "Not provided"}</dd></div></dl>
       <div className="evidence-preview__body" aria-live="polite">
         {!supported ? <p role="status">This format cannot be previewed. Use the authorized download instead.</p> : null}
@@ -55,5 +93,5 @@ export function EvidencePreview({ item, onClose }: { item: EvidencePreviewItem; 
       </div>
       <footer className="evidence-preview__footer"><a className="button-secondary" href={`/api/dev/governance/compliance/evidence/${encodeURIComponent(item.id)}/file`} download={item.original_filename}>Download private file</a></footer>
     </section>
-  </div>;
+  </dialog>;
 }

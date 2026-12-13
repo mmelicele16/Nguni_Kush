@@ -13,9 +13,11 @@
     "test:e2e": "playwright test",
     "db:seed": "node scripts/seed-local-db.mjs",
     "db:provision-local": "node scripts/provision-local-identities.mjs",
-    "db:retrieve-credentials": "node scripts/retrieve-local-credentials.mjs"
+    "db:retrieve-credentials": "node scripts/retrieve-local-credentials.mjs",
+    "db:provision-demo": "node scripts/demo-provision.mjs"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"

@@ -4,7 +4,7 @@ import { bootstrapLocalAdministrator, isBootstrapAvailable, isSameOriginRequest 
 export async function POST(request: Request) {
   if (process.env.NODE_ENV !== "development") return NextResponse.json({ message: "Local authentication is unavailable." }, { status: 404 });
   if (!isSameOriginRequest(request)) return NextResponse.json({ message: "Same-origin setup is required." }, { status: 403 });
-  if (!isBootstrapAvailable()) return NextResponse.json({ message: "Initial setup is already complete." }, { status: 409 });
+  if (!await isBootstrapAvailable()) return NextResponse.json({ message: "Initial setup is already complete." }, { status: 409 });
   let body: unknown; try { body = await request.json(); } catch { return NextResponse.json({ message: "Submit valid JSON." }, { status: 400 }); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ message: "Submit setup details as an object." }, { status: 400 });
   const value = body as Record<string, unknown>;

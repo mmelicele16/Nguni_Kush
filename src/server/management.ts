@@ -1,3 +1,4 @@
+import { isLocalRuntimeEnabled } from "@/server/runtime-mode";
 import { SqliteManagementDataSource } from "@/data/sqlite/sqlite-management-data-source";
 import type { ManagementDataSource } from "@/features/management/domain/models";
 
@@ -9,5 +10,5 @@ export function getManagementDataSource(): ManagementDataSource {
 }
 
 export function isDevelopmentManagementAvailable(): boolean {
-  return process.env.NODE_ENV === "development";
+  return isLocalRuntimeEnabled();
 }

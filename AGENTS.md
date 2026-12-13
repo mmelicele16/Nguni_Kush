@@ -52,7 +52,7 @@ This file governs all work in this repository. Read it before changing code. Pro
 
 ## Database and migration discipline
 
-- Local persistence for the implemented organisation/branch profile slice uses Node.js built-in SQLite. Keep SQLite-specific code in `src/data/sqlite/` behind domain-owned data-access interfaces. PostgreSQL/Supabase remain optional future choices, not local prerequisites.
+- Local persistence for the implemented organisation/branch profile slice uses SQLite through the libSQL client (`@libsql/client`; ADR-020), which also opens a hosted libSQL/Turso database for the client demo. Keep SQLite/libSQL-specific code in `src/data/sqlite/` behind domain-owned data-access interfaces. PostgreSQL/Supabase remain optional future choices, not local prerequisites.
 - Temporary development fixtures must be deterministic, clearly named as fixtures, and visibly identified anywhere they are presented. Never create fabricated production data or use real customer data in local fixtures.
 - Version all local SQLite schema changes as reviewable, repeatable migrations. Never make undocumented manual schema changes or rewrite an applied migration; add a forward migration.
 - If PostgreSQL/Supabase is selected later, define constraints, grants, RLS policies, indexes, generated types, and database tests in that backend adapter and its migrations. They must preserve the same domain contracts and branch/head-office scopes.

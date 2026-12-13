@@ -1,4 +1,4 @@
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "@/data/sqlite/database.mjs";
 import type {
   BranchUpdate,
   LocalAuditEvent,
@@ -18,14 +18,14 @@ type BranchRow = { id: string; display_name: string; address: string; contact_na
 type AuditRow = { id: number; scope: "organization" | "branch"; target_id: string; action: string; actor: typeof localActor; occurred_at: string; changes_json: string };
 
 export class SqliteManagementDataSource implements ManagementDataSource {
-  constructor(private readonly database: DatabaseSync = getDevelopmentDatabase()) {}
+  constructor(private readonly database: Database = getDevelopmentDatabase()) {}
 
   async getOrganization(): Promise<OrganizationProfile> {
-    return this.readOrganization();
+    return await this.readOrganization();
   }
 
-  private readOrganization(): OrganizationProfile {
-    const row = this.database.prepare("SELECT * FROM organizations WHERE id = ?").get(organizationId) as OrganizationRow | undefined;
+  private async readOrganization(): Promise<OrganizationProfile> {
+    const row = await this.database.prepare("SELECT * FROM organizations WHERE id = ?").get(organizationId) as OrganizationRow | undefined;
     if (!row) throw new Error("The local development organization seed is missing. Run npm run db:seed.");
     return mapOrganization(row);
   }
@@ -33,47 +33,47 @@ export class SqliteManagementDataSource implements ManagementDataSource {
   async updateOrganization(input: OrganizationUpdate, actor: string = localActor): Promise<OrganizationProfile> {
     const updatedAt = new Date().toISOString();
     let after: OrganizationProfile;
-    this.inTransaction(() => {
-      const before = this.readOrganization();
-      after = { ...before, ...input, updatedAt };
-      this.database.prepare("UPDATE organizations SET display_name = ?, address = ?, contact_email = ?, contact_phone = ?, updated_at = ? WHERE id = ?")
-        .run(input.displayName, input.address, input.contactEmail, input.contactPhone, updatedAt, organizationId);
-      this.recordChanges("organization", organizationId, before, after, actor);
-    });
-    return this.readOrganization();
+    await this.inTransaction(async () => {
+            const before = await this.readOrganization();
+            after = { ...before, ...input, updatedAt };
+            await this.database.prepare("UPDATE organizations SET display_name = ?, address = ?, contact_email = ?, contact_phone = ?, updated_at = ? WHERE id = ?")
+                      .run(input.displayName, input.address, input.contactEmail, input.contactPhone, updatedAt, organizationId);
+            await this.recordChanges("organization", organizationId, before, after, actor);
+          });
+    return await this.readOrganization();
   }
 
   async listBranches(options: { readonly includeInactive?: boolean } = {}): Promise<readonly ManagedBranch[]> {
     const query = options.includeInactive ? "SELECT * FROM branches ORDER BY id" : "SELECT * FROM branches WHERE administrative_status = 'active' ORDER BY id";
-    return (this.database.prepare(query).all() as BranchRow[]).map(mapBranch);
+    return (await this.database.prepare(query).all() as BranchRow[]).map(mapBranch);
   }
 
   async getBranch(id: string): Promise<ManagedBranch | null> {
-    return this.readBranch(id);
+    return await this.readBranch(id);
   }
 
-  private readBranch(id: string): ManagedBranch | null {
-    const row = this.database.prepare("SELECT * FROM branches WHERE id = ?").get(id) as BranchRow | undefined;
+  private async readBranch(id: string): Promise<ManagedBranch | null> {
+    const row = await this.database.prepare("SELECT * FROM branches WHERE id = ?").get(id) as BranchRow | undefined;
     return row ? mapBranch(row) : null;
   }
 
   async updateBranch(id: string, input: BranchUpdate, actor: string = localActor): Promise<ManagedBranch | null> {
     const updatedAt = new Date().toISOString();
     let exists = false;
-    this.inTransaction(() => {
-      const before = this.readBranch(id);
-      if (!before) return;
-      exists = true;
-      const after = { ...before, ...input, updatedAt };
-      this.database.prepare("UPDATE branches SET display_name = ?, address = ?, contact_name = ?, contact_email = ?, contact_phone = ?, administrative_status = ?, operating_hours_json = ?, updated_at = ? WHERE id = ?")
-        .run(input.displayName, input.address, input.contactName, input.contactEmail, input.contactPhone, input.administrativeStatus, JSON.stringify(input.operatingHours), updatedAt, id);
-      this.recordChanges("branch", id, before, after, actor);
-    });
-    return exists ? this.readBranch(id) : null;
+    await this.inTransaction(async () => {
+            const before = await this.readBranch(id);
+            if (!before) return;
+            exists = true;
+            const after = { ...before, ...input, updatedAt };
+            await this.database.prepare("UPDATE branches SET display_name = ?, address = ?, contact_name = ?, contact_email = ?, contact_phone = ?, administrative_status = ?, operating_hours_json = ?, updated_at = ? WHERE id = ?")
+                      .run(input.displayName, input.address, input.contactName, input.contactEmail, input.contactPhone, input.administrativeStatus, JSON.stringify(input.operatingHours), updatedAt, id);
+            await this.recordChanges("branch", id, before, after, actor);
+          });
+    return exists ? await this.readBranch(id) : null;
   }
 
   async listActivity(): Promise<readonly LocalAuditEvent[]> {
-    return (this.database.prepare("SELECT * FROM audit_events ORDER BY id DESC LIMIT 200").all() as AuditRow[]).map((row) => ({
+    return (await this.database.prepare("SELECT * FROM audit_events ORDER BY id DESC LIMIT 200").all() as AuditRow[]).map((row) => ({
       id: row.id,
       scope: row.scope,
       targetId: row.target_id,
@@ -84,26 +84,22 @@ export class SqliteManagementDataSource implements ManagementDataSource {
     }));
   }
 
-  private inTransaction(operation: () => void): void {
-    this.database.exec("BEGIN IMMEDIATE;");
-    try {
-      operation();
-      this.database.exec("COMMIT;");
-    } catch (error) {
-      this.database.exec("ROLLBACK;");
-      throw error;
-    }
+  private async inTransaction(operation: () => Promise<void> | void): Promise<void> {
+    await this.database.transaction(async () => {
+      await operation();
+
+      });
   }
 
-  private recordChanges(scope: LocalAuditEvent["scope"], targetId: string, before: object, after: object, actor: string): void {
+  private async recordChanges(scope: LocalAuditEvent["scope"], targetId: string, before: object, after: object, actor: string): Promise<void> {
     const previous = before as Record<string, unknown>;
     const next = after as Record<string, unknown>;
     const changes = Object.fromEntries(Object.keys(next)
       .filter((key) => key !== "updatedAt" && JSON.stringify(previous[key]) !== JSON.stringify(next[key]))
       .map((key) => [key, { before: previous[key], after: next[key] }]));
     if (Object.keys(changes).length === 0) return;
-    this.database.prepare("INSERT INTO audit_events (scope, target_id, action, actor, occurred_at, changes_json) VALUES (?, ?, ?, ?, ?, ?)")
-      .run(scope, targetId, "updated", actor, new Date().toISOString(), JSON.stringify(changes));
+    await this.database.prepare("INSERT INTO audit_events (scope, target_id, action, actor, occurred_at, changes_json) VALUES (?, ?, ?, ?, ?, ?)")
+            .run(scope, targetId, "updated", actor, new Date().toISOString(), JSON.stringify(changes));
   }
 }
 

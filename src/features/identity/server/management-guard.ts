@@ -14,10 +14,10 @@ async function getBranchScope(path: string, request: Request): Promise<string | 
     if (resource === "media" && ["collections","quality"].includes(parts[managementIndex + 2] ?? "")) return null;
     const queryBranch = new URL(request.url).searchParams.get("branchId"); if (queryBranch) return queryBranch;
     if (resource === "content" && parts[managementIndex + 2] && parts[managementIndex + 2] !== "categories") {
-      const row = db.prepare("SELECT branch_id FROM internal_content_records WHERE id=?").get(parts[managementIndex + 2]) as {branch_id:string|null}|undefined; return row?.branch_id ?? null;
+      const row = await db.prepare("SELECT branch_id FROM internal_content_records WHERE id=?").get(parts[managementIndex + 2]) as {branch_id:string|null}|undefined; return row?.branch_id ?? null;
     }
     if (resource === "media" && parts[managementIndex + 2]) {
-      const row = db.prepare("SELECT branch_id FROM media_assets WHERE id=?").get(parts[managementIndex + 2]) as {branch_id:string|null}|undefined; return row?.branch_id ?? null;
+      const row = await db.prepare("SELECT branch_id FROM media_assets WHERE id=?").get(parts[managementIndex + 2]) as {branch_id:string|null}|undefined; return row?.branch_id ?? null;
     }
     if (request.method !== "GET") {
       const query = new URL(request.url).searchParams.get("branchId"); if (query) return query;
@@ -55,7 +55,7 @@ export async function authorizeManagementApi(request: Request): Promise<Response
   if (!isLocalAuthAvailable()) return Response.json({ message: "Development management endpoints are unavailable." }, { status: 404 });
   const permission = requiredPermission(request);
   if (!permission) return Response.json({ message: "This operation is not available." }, { status: 404 });
-  if (!(["GET", "HEAD", "OPTIONS"].includes(request.method)) && !validateCsrf(request)) return Response.json({ message: "The local security token is missing or invalid. Refresh and retry." }, { status: 403 });
+  if (!(["GET", "HEAD", "OPTIONS"].includes(request.method)) && !await validateCsrf(request)) return Response.json({ message: "The local security token is missing or invalid. Refresh and retry." }, { status: 403 });
   const path=new URL(request.url).pathname; const categoryScope=path.includes("/content/categories");
   const organizationMediaConfig=path.includes("/media/collections")||path.includes("/media/quality");
   const currentBranchId = await getBranchScope(path, request);
@@ -77,14 +77,14 @@ export async function authorizeManagementApi(request: Request): Promise<Response
 
 export async function authorizeStaffApi(request: Request, permission: "staff.read" | "staff.manage" | "roles.read" | "roles.manage", branchId?: string | null, staffId?: string): Promise<{ principal?: import("../domain/permissions").LocalPrincipal; response?: Response }> {
   if (!isLocalAuthAvailable()) return { response: Response.json({ message: "Local development access endpoints are unavailable." }, { status: 404 }) };
-  if (!["GET", "HEAD", "OPTIONS"].includes(request.method) && !validateCsrf(request)) return { response: Response.json({ message: "The local security token is missing or invalid. Refresh and retry." }, { status: 403 }) };
+  if (!["GET", "HEAD", "OPTIONS"].includes(request.method) && !await validateCsrf(request)) return { response: Response.json({ message: "The local security token is missing or invalid. Refresh and retry." }, { status: 403 }) };
   const principal = await getRequestPrincipal(request);
   if (!principal) return { response: Response.json({ message: "Sign in is required." }, { status: 401 }) };
   if (!can(principal, permission)) return { response: Response.json({ message: "You do not have permission for this action." }, { status: 403 }) };
   const localSystemAdministrator = principal.roleIds.includes("system-administrator");
   if (staffId && !hasHeadOfficeScope(principal) && !localSystemAdministrator) {
     const db = getDevelopmentDatabase();
-    const assigned = db.prepare("SELECT branch_id FROM branch_memberships WHERE staff_id=? AND revoked_at IS NULL").all(staffId) as Array<{branch_id:string}>;
+    const assigned = await db.prepare("SELECT branch_id FROM branch_memberships WHERE staff_id=? AND revoked_at IS NULL").all(staffId) as Array<{branch_id:string}>;
     if (!assigned.some((item) => principal.branchIds.includes(item.branch_id))) return { response: Response.json({ message: "This staff record is outside your assigned access." }, { status: 403 }) };
     if(permission.endsWith("manage") && assigned.some((item)=>!principal.branchIds.includes(item.branch_id)))return {response:Response.json({message:"This staff member has access to another branch and requires head-office administration."},{status:403})};
   }

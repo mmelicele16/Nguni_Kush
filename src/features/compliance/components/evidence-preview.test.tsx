@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EvidencePreview, type EvidencePreviewItem } from "./evidence-preview";
 
@@ -25,8 +25,19 @@ describe("protected evidence preview states", () => {
     expect(screen.getByRole("status").textContent).toContain("Loading protected preview");
   });
 
+  it("uses a native modal dialog and routes Escape through the close action", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
+    const onClose = vi.fn();
+    render(<EvidencePreview item={item} onClose={onClose} />);
+    const dialog = screen.getByRole("dialog", { name: "synthetic-evidence.pdf" });
+    expect(dialog.tagName).toBe("DIALOG");
+    expect(dialog.hasAttribute("open")).toBe(true);
+    fireEvent(dialog, new Event("cancel", { bubbles: true, cancelable: true }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("shows an actionable error state if access or retrieval fails", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(null, { status: 403 }))));
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.resolve(new Response(null, { status: 403 }))));
     render(<EvidencePreview item={item} onClose={() => undefined} />);
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toContain("download the private file");
@@ -41,7 +52,7 @@ describe("protected evidence preview states", () => {
   });
 
   it("loads a protected PDF in an inline frame and retains its version metadata", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response("%PDF-1.4", { headers: { "content-type": "application/pdf" } }))));
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.resolve(new Response("%PDF-1.4", { headers: { "content-type": "application/pdf" } }))));
     render(<EvidencePreview item={item} onClose={() => undefined} />);
     const frame = await waitFor(() => screen.getByTitle("Preview of synthetic-evidence.pdf"));
     expect(frame.getAttribute("src")).toContain("preview=1");

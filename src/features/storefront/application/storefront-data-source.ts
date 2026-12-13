@@ -14,19 +14,19 @@ export interface StorefrontDataSource {
 export async function getStorefrontHome(
   dataSource: StorefrontDataSource,
 ): Promise<StorefrontHomeData> {
-  return dataSource.getHomeData();
+  return await dataSource.getHomeData();
 }
 
 export async function getStorefrontProduct(
   dataSource: StorefrontDataSource,
   id: string,
 ): Promise<StorefrontProduct | null> {
-  return dataSource.getProductById(id);
+  return await dataSource.getProductById(id);
 }
 
 export async function getStorefrontBranchCatalogue(
   dataSource: StorefrontDataSource,
   branchId: string,
 ): Promise<BranchCatalogue | null> {
-  return dataSource.getBranchCatalogue(branchId);
+  return await dataSource.getBranchCatalogue(branchId);
 }

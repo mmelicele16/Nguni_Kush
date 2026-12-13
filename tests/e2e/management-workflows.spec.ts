@@ -31,14 +31,14 @@ test("organisation and branch edits persist while customer branch labels stay wi
   await page.goto("/branch?branchId=development-branch-04");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(updatedBranchName);
   await page.goto("/");
-  await page.getByRole("button", { name: "Choose a preview branch" }).click();
-  const branchSheet = page.getByRole("dialog", { name: "Choose a branch" });
+  const branchOptions = page.getByRole("combobox", { name: "Your branch" }).locator("option");
   // Branch administration has no public-display authorization field, so
   // internal edits must not be projected into the customer directory.
-  await expect(branchSheet.getByRole("button", { name: /Branch 04 · placeholder/ })).toHaveCount(1);
-  await expect(branchSheet.getByRole("button", { name: new RegExp(updatedBranchName) })).toHaveCount(0);
+  await expect(branchOptions.filter({ hasText: /Branch 04 · placeholder/ })).toHaveCount(1);
+  await expect(branchOptions.filter({ hasText: new RegExp(updatedBranchName) })).toHaveCount(0);
   await expect(page.getByText("Example address entered by the developer")).toHaveCount(0);
-  await branchSheet.getByRole("button", { name: /Branch 04 · placeholder/ }).click();
+  await page.getByRole("combobox", { name: "Your branch" }).selectOption("development-branch-04");
+  await page.getByRole("link", { name: /View Branch 04 · placeholder/ }).click();
   await expect(page).toHaveURL(/\/branches\/development-branch-04$/);
   await expect(page.locator(".branch-information-panel")).toContainText("Branch 04 · placeholder");
   await expect(page.locator(".branch-information-panel")).not.toContainText("Example address entered by the developer");

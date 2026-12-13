@@ -1,23 +1,23 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { DatabaseSync } from "node:sqlite";
+import { openDatabase, type Database } from "@/data/sqlite/database.mjs";
 import { applyMigrations, seedDevelopmentDatabase } from "@/data/sqlite/sqlite-core.mjs";
 import { getSafeLocalAdministrationOverview } from "./local-administration";
 
 describe("safe local administration diagnostics", () => {
-  let database: DatabaseSync | undefined;
+  let database: Database | undefined;
   afterEach(() => { database?.close(); database = undefined; });
 
-  it("reports migration, fixture and feature-gate state without secret values or paths", () => {
-    database = new DatabaseSync(":memory:");
-    database.exec("PRAGMA foreign_keys=ON;");
-    applyMigrations(database);
-    seedDevelopmentDatabase(database);
+  it("reports migration, fixture and feature-gate state without secret values or paths", async () => {
+    database = await openDatabase({ kind: "memory", url: ":memory:", label: ":memory:" });
+    await database.exec("PRAGMA foreign_keys=ON;");
+    await applyMigrations(database);
+    await seedDevelopmentDatabase(database);
 
-    const overview = getSafeLocalAdministrationOverview(database, {
-      projectRoot: process.cwd(),
-      databasePath: ":memory:",
-      mediaPath: "C:/private/local-media-path",
-    });
+    const overview = await getSafeLocalAdministrationOverview(database, {
+          projectRoot: process.cwd(),
+          databasePath: ":memory:",
+          mediaPath: "C:/private/local-media-path",
+        });
     const serialized = JSON.stringify(overview);
 
     expect(overview.database.engine).toBe("SQLite");

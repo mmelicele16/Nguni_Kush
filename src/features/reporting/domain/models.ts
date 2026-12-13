@@ -55,10 +55,10 @@ export interface HeadOfficeDashboardData {
   };
 }
 export interface ReportingDataSource {
-  headOfficeDashboard(identityId: string): HeadOfficeDashboardData;
-  branchDashboard(branchId: string, identityId: string): BranchDashboardData | null;
-  report(filters: ReportFilters): { rows: ReportRow[]; total: number };
-  recordExport(identityId: string, report: ReportId, filters: ReportFilters, count: number): void;
+  headOfficeDashboard(identityId: string): Promise<HeadOfficeDashboardData>;
+  branchDashboard(branchId: string, identityId: string): Promise<BranchDashboardData | null>;
+  report(filters: ReportFilters): Promise<{ rows: ReportRow[]; total: number }>;
+  recordExport(identityId: string, report: ReportId, filters: ReportFilters, count: number): Promise<void>;
 }
 
 export const reportLabels: Record<ReportId, string> = {

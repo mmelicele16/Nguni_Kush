@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const [slides, reviewers, allMedia] = await Promise.all([
       source.list({ includeArchived }),
       source.listReviewers(),
-      principal && can(principal,"media.read") ? getContentMediaDataSource().listMedia({scope:"organization"}) : Promise.resolve([]),
+      principal && can(principal,"media.read") ? await getContentMediaDataSource().listMedia({scope:"organization"}) : Promise.resolve([]),
     ]);
     const media = allMedia.filter((item) => item.scope === "organization" && item.branchId === null && item.reviewStatus !== "archived").map((item) => ({
       id:item.id,title:item.title,description:item.description,altText:item.altText,reviewStatus:item.reviewStatus,

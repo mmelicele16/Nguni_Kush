@@ -1,46 +1,38 @@
 {
   "categories": [
     {
-      "id": "demo-category-apparel",
-      "name": "Apparel"
+      "id": "demo-category-nk-prerolls",
+      "name": "Pre-rolls"
     },
     {
-      "id": "demo-category-headwear",
-      "name": "Headwear"
+      "id": "demo-category-nk-edibles",
+      "name": "Edibles"
     },
     {
-      "id": "demo-category-drinkware",
-      "name": "Drinkware"
-    },
-    {
-      "id": "demo-category-stationery",
-      "name": "Stationery"
-    },
-    {
-      "id": "demo-category-lifestyle",
-      "name": "Lifestyle accessories"
+      "id": "demo-category-nk-merch",
+      "name": "Merch"
     }
   ],
   "products": [
     {
-      "id": "demo-apparel-01",
-      "name": "Fieldwork Tee",
-      "reference": "NK-DEMO-001",
-      "categoryId": "demo-category-apparel",
-      "category": "Apparel",
-      "description": "A relaxed cotton jersey silhouette with a reinforced neckline and understated chest detail.",
-      "priceZarCents": 28900,
-      "image": "/development-fixtures/catalogue/demo-apparel-01.webp",
+      "id": "demo-nk-single-pre-roll",
+      "name": "Single pre-roll",
+      "reference": "NK-DEMO-101",
+      "categoryId": "demo-category-nk-prerolls",
+      "category": "Pre-rolls",
+      "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
+      "priceZarCents": 10000,
+      "image": "/development-fixtures/catalogue/demo-nk-single-pre-roll.webp",
       "gallery": [
-        "/development-fixtures/catalogue/demo-apparel-01.webp",
-        "/development-fixtures/catalogue/demo-apparel-01-detail.webp"
+        "/development-fixtures/catalogue/demo-nk-single-pre-roll.webp"
       ],
-      "alt": "Original locally authored neutral apparel merchandise illustration: Fieldwork Tee.",
+      "alt": "Concept image from the ngunikush.co.za demonstration site: Single pre-roll.",
       "attributes": {
-        "material": "Cotton canvas",
-        "finish": "Natural",
+        "material": "Not supplied",
+        "finish": "Not supplied",
         "fixture": true
       },
+      "regulated": true,
       "internalReviewStatus": "draft",
       "branchIds": [
         "development-branch-01",
@@ -51,24 +43,24 @@
       "developmentFixture": true
     },
     {
-      "id": "demo-apparel-02",
-      "name": "Heritage Crew",
-      "reference": "NK-DEMO-002",
-      "categoryId": "demo-category-apparel",
-      "category": "Apparel",
-      "description": "A mid-weight layer with ribbed cuffs, a softly structured fit and clean finishing.",
-      "priceZarCents": 74500,
-      "image": "/development-fixtures/catalogue/demo-apparel-02.webp",
+      "id": "demo-nk-pre-roll-3-pack",
+      "name": "Pre-roll 3-pack",
+      "reference": "NK-DEMO-102",
+      "categoryId": "demo-category-nk-prerolls",
+      "category": "Pre-rolls",
+      "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
+      "priceZarCents": 27000,
+      "image": "/development-fixtures/catalogue/demo-nk-pre-roll-3-pack.webp",
       "gallery": [
-        "/development-fixtures/catalogue/demo-apparel-02.webp",
-        "/development-fixtures/catalogue/demo-apparel-02-detail.webp"
+        "/development-fixtures/catalogue/demo-nk-pre-roll-3-pack.webp"
       ],
-      "alt": "Original locally authored neutral apparel merchandise illustration: Heritage Crew.",
+      "alt": "Concept image from the ngunikush.co.za demonstration site: Pre-roll 3-pack.",
       "attributes": {
-        "material": "Recycled paper",
-        "finish": "Olive",
+        "material": "Not supplied",
+        "finish": "Not supplied",
         "fixture": true
       },
+      "regulated": true,
       "internalReviewStatus": "draft",
       "branchIds": [
         "development-branch-01",
@@ -79,24 +71,24 @@
       "developmentFixture": true
     },
     {
-      "id": "demo-apparel-03",
-      "name": "Everyday Pullover",
-      "reference": "NK-DEMO-003",
-      "categoryId": "demo-category-apparel",
-      "category": "Apparel",
-      "description": "A versatile everyday piece designed around durable fabric and easy layering.",
-      "priceZarCents": 42500,
-      "image": "/development-fixtures/catalogue/demo-apparel-03.webp",
+      "id": "demo-nk-heritage-tube-set",
+      "name": "Heritage tube set",
+      "reference": "NK-DEMO-103",
+      "categoryId": "demo-category-nk-prerolls",
+      "category": "Pre-rolls",
+      "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
+      "priceZarCents": 35000,
+      "image": "/development-fixtures/catalogue/demo-nk-heritage-tube-set.webp",
       "gallery": [
-        "/development-fixtures/catalogue/demo-apparel-03.webp",
-        "/development-fixtures/catalogue/demo-apparel-03-detail.webp"
+        "/development-fixtures/catalogue/demo-nk-heritage-tube-set.webp"
       ],
-      "alt": "Original locally authored neutral apparel merchandise illustration: Everyday Pullover.",
+      "alt": "Concept image from the ngunikush.co.za demonstration site: Heritage tube set.",
       "attributes": {
-        "material": "Stainless steel",
-        "finish": "Stone",
+        "material": "Not supplied",
+        "finish": "Not supplied",
         "fixture": true
       },
+      "regulated": true,
       "internalReviewStatus": "draft",
       "branchIds": [
         "development-branch-01",
@@ -107,24 +99,24 @@
       "developmentFixture": true
     },
     {
-      "id": "demo-apparel-04",
-      "name": "Canvas Overshirt",
-      "reference": "NK-DEMO-004",
-      "categoryId": "demo-category-apparel",
-      "category": "Apparel",
-      "description": "A utility-inspired cut with considered pockets, sturdy buttons and a comfortable drape.",
-      "priceZarCents": 109500,
-      "image": "/development-fixtures/catalogue/demo-apparel-04.webp",
+      "id": "demo-nk-chocolate-bar",
+      "name": "Chocolate bar",
+      "reference": "NK-DEMO-104",
+      "categoryId": "demo-category-nk-edibles",
+      "category": "Edibles",
+      "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
+      "priceZarCents": 12000,
+      "image": "/development-fixtures/catalogue/demo-nk-chocolate-bar.webp",
       "gallery": [
-        "/development-fixtures/catalogue/demo-apparel-04.webp",
-        "/development-fixtures/catalogue/demo-apparel-04-detail.webp"
+        "/development-fixtures/catalogue/demo-nk-chocolate-bar.webp"
       ],
-      "alt": "Original locally authored neutral apparel merchandise illustration: Canvas Overshirt.",
+      "alt": "Concept image from the ngunikush.co.za demonstration site: Chocolate bar.",
       "attributes": {
-        "material": "Woven textile",
-        "finish": "Forest",
+        "material": "Not supplied",
+        "finish": "Not supplied",
         "fixture": true
       },
+      "regulated": true,
       "internalReviewStatus": "draft",
       "branchIds": [
         "development-branch-01",
@@ -135,24 +127,24 @@
       "developmentFixture": true
     },
     {
-      "id": "demo-apparel-05",
-      "name": "Ridge Long Sleeve",
-      "reference": "NK-DEMO-005",
-      "categoryId": "demo-category-apparel",
-      "category": "Apparel",
-      "description": "A long-sleeve staple with a smooth hand feel and a neat, easy-care finish.",
-      "priceZarCents": 63500,
-      "image": "/development-fixtures/catalogue/demo-apparel-05.webp",
+      "id": "demo-nk-cookie",
+      "name": "Cookie",
+      "reference": "NK-DEMO-105",
+      "categoryId": "demo-category-nk-edibles",
+      "category": "Edibles",
+      "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
+      "priceZarCents": 6000,
+      "image": "/development-fixtures/catalogue/demo-nk-cookie.webp",
       "gallery": [
-        "/development-fixtures/catalogue/demo-apparel-05.webp",
-        "/development-fixtures/catalogue/demo-apparel-05-detail.webp"
+        "/development-fixtures/catalogue/demo-nk-cookie.webp"
       ],
-      "alt": "Original locally authored neutral apparel merchandise illustration: Ridge Long Sleeve.",
+      "alt": "Concept image from the ngunikush.co.za demonstration site: Cookie.",
       "attributes": {
-        "material": "Cotton canvas",
-        "finish": "Natural",
+        "material": "Not supplied",
+        "finish": "Not supplied",
         "fixture": true
       },
+      "regulated": true,
       "internalReviewStatus": "draft",
       "branchIds": [
         "development-branch-01",
@@ -163,24 +155,24 @@
       "developmentFixture": true
     },
     {
-      "id": "demo-apparel-06",
-      "name": "Studio Sweatshirt",
-      "reference": "NK-DEMO-006",
-      "categoryId": "demo-category-apparel",
-      "category": "Apparel",
-      "description": "A soft brushed layer with a balanced fit and durable rib trim.",
-      "priceZarCents": 34500,
-      "image": "/development-fixtures/catalogue/demo-apparel-06.webp",
+      "id": "demo-nk-fruit-chews",
+      "name": "Fruit chews",
+      "reference": "NK-DEMO-106",
+      "categoryId": "demo-category-nk-edibles",
+      "category": "Edibles",
+      "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
+      "priceZarCents": 9000,
+      "image": "/development-fixtures/catalogue/demo-nk-fruit-chews.webp",
       "gallery": [
-        "/development-fixtures/catalogue/demo-apparel-06.webp",
-        "/development-fixtures/catalogue/demo-apparel-06-detail.webp"
+        "/development-fixtures/catalogue/demo-nk-fruit-chews.webp"
       ],
-      "alt": "Original locally authored neutral apparel merchandise illustration: Studio Sweatshirt.",
+      "alt": "Concept image from the ngunikush.co.za demonstration site: Fruit chews.",
       "attributes": {
-        "material": "Recycled paper",
-        "finish": "Olive",
+        "material": "Not supplied",
+        "finish": "Not supplied",
         "fixture": true
       },
+      "regulated": true,
       "internalReviewStatus": "draft",
       "branchIds": [
         "development-branch-01",
@@ -191,24 +183,24 @@
       "developmentFixture": true
     },
     {
-      "id": "demo-apparel-07",
-      "name": "Trail Pocket Tee",
-      "reference": "NK-DEMO-007",
-      "categoryId": "demo-category-apparel",
-      "category": "Apparel",
-      "description": "A breathable short-sleeve design with a practical pocket and simple construction.",
-      "priceZarCents": 89500,
-      "image": "/development-fixtures/catalogue/demo-apparel-07.webp",
+      "id": "demo-nk-infused-tea",
+      "name": "Infused tea",
+      "reference": "NK-DEMO-107",
+      "categoryId": "demo-category-nk-edibles",
+      "category": "Edibles",
+      "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
+      "priceZarCents": 8000,
+      "image": "/development-fixtures/catalogue/demo-nk-infused-tea.webp",
       "gallery": [
-        "/development-fixtures/catalogue/demo-apparel-07.webp",
-        "/development-fixtures/catalogue/demo-apparel-07-detail.webp"
+        "/development-fixtures/catalogue/demo-nk-infused-tea.webp"
       ],
-      "alt": "Original locally authored neutral apparel merchandise illustration: Trail Pocket Tee.",
+      "alt": "Concept image from the ngunikush.co.za demonstration site: Infused tea.",
       "attributes": {
-        "material": "Stainless steel",
-        "finish": "Stone",
+        "material": "Not supplied",
+        "finish": "Not supplied",
         "fixture": true
       },
+      "regulated": true,
       "internalReviewStatus": "draft",
       "branchIds": [
         "development-branch-01",
@@ -219,24 +211,24 @@
       "developmentFixture": true
     },
     {
-      "id": "demo-apparel-08",
-      "name": "Workshop Shirt",
-      "reference": "NK-DEMO-008",
-      "categoryId": "demo-category-apparel",
-      "category": "Apparel",
-      "description": "A crisp woven shirt with a relaxed shape and reinforced seams.",
-      "priceZarCents": 51500,
-      "image": "/development-fixtures/catalogue/demo-apparel-08.webp",
+      "id": "demo-nk-cap",
+      "name": "Cap",
+      "reference": "NK-DEMO-108",
+      "categoryId": "demo-category-nk-merch",
+      "category": "Merch",
+      "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
+      "priceZarCents": 15000,
+      "image": "/development-fixtures/catalogue/demo-nk-cap.webp",
       "gallery": [
-        "/development-fixtures/catalogue/demo-apparel-08.webp",
-        "/development-fixtures/catalogue/demo-apparel-08-detail.webp"
+        "/development-fixtures/catalogue/demo-nk-cap.webp"
       ],
-      "alt": "Original locally authored neutral apparel merchandise illustration: Workshop Shirt.",
+      "alt": "Concept image from the ngunikush.co.za demonstration site: Cap.",
       "attributes": {
-        "material": "Woven textile",
-        "finish": "Forest",
+        "material": "Not supplied",
+        "finish": "Not supplied",
         "fixture": true
       },
+      "regulated": false,
       "internalReviewStatus": "draft",
       "branchIds": [
         "development-branch-01",
@@ -247,892 +239,24 @@
       "developmentFixture": true
     },
     {
-      "id": "demo-headwear-01",
-      "name": "Canvas Six Panel",
-      "reference": "NK-DEMO-009",
-      "categoryId": "demo-category-headwear",
-      "category": "Headwear",
-      "description": "A structured six-panel cap in washed cotton with an adjustable rear strap.",
-      "priceZarCents": 53200,
-      "image": "/development-fixtures/catalogue/demo-headwear-01.webp",
+      "id": "demo-nk-t-shirt",
+      "name": "T-shirt",
+      "reference": "NK-DEMO-109",
+      "categoryId": "demo-category-nk-merch",
+      "category": "Merch",
+      "description": "Demonstration listing taken from the ngunikush.co.za demonstration site. Product details have not been supplied or verified.",
+      "priceZarCents": 20000,
+      "image": "/development-fixtures/catalogue/demo-nk-t-shirt.webp",
       "gallery": [
-        "/development-fixtures/catalogue/demo-headwear-01.webp",
-        "/development-fixtures/catalogue/demo-headwear-01-detail.webp"
+        "/development-fixtures/catalogue/demo-nk-t-shirt.webp"
       ],
-      "alt": "Original locally authored neutral headwear merchandise illustration: Canvas Six Panel.",
+      "alt": "Concept image from the ngunikush.co.za demonstration site: T-shirt.",
       "attributes": {
-        "material": "Recycled paper",
-        "finish": "Olive",
+        "material": "Not supplied",
+        "finish": "Not supplied",
         "fixture": true
       },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-headwear-02",
-      "name": "Ridge Five Panel",
-      "reference": "NK-DEMO-010",
-      "categoryId": "demo-category-headwear",
-      "category": "Headwear",
-      "description": "A low-profile five-panel shape with a softly curved brim and tonal stitching.",
-      "priceZarCents": 30600,
-      "image": "/development-fixtures/catalogue/demo-headwear-02.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-headwear-02.webp",
-        "/development-fixtures/catalogue/demo-headwear-02-detail.webp"
-      ],
-      "alt": "Original locally authored neutral headwear merchandise illustration: Ridge Five Panel.",
-      "attributes": {
-        "material": "Stainless steel",
-        "finish": "Stone",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-headwear-03",
-      "name": "Soft Brim Cap",
-      "reference": "NK-DEMO-011",
-      "categoryId": "demo-category-headwear",
-      "category": "Headwear",
-      "description": "A lightweight cotton cap with a flexible crown and discreet side eyelets.",
-      "priceZarCents": 76200,
-      "image": "/development-fixtures/catalogue/demo-headwear-03.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-headwear-03.webp",
-        "/development-fixtures/catalogue/demo-headwear-03-detail.webp"
-      ],
-      "alt": "Original locally authored neutral headwear merchandise illustration: Soft Brim Cap.",
-      "attributes": {
-        "material": "Woven textile",
-        "finish": "Forest",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-headwear-04",
-      "name": "Trail Bucket Hat",
-      "reference": "NK-DEMO-012",
-      "categoryId": "demo-category-headwear",
-      "category": "Headwear",
-      "description": "A packable bucket silhouette with a stitched brim and breathable cotton weave.",
-      "priceZarCents": 44200,
-      "image": "/development-fixtures/catalogue/demo-headwear-04.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-headwear-04.webp",
-        "/development-fixtures/catalogue/demo-headwear-04-detail.webp"
-      ],
-      "alt": "Original locally authored neutral headwear merchandise illustration: Trail Bucket Hat.",
-      "attributes": {
-        "material": "Cotton canvas",
-        "finish": "Natural",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-headwear-05",
-      "name": "Washed Cotton Cap",
-      "reference": "NK-DEMO-013",
-      "categoryId": "demo-category-headwear",
-      "category": "Headwear",
-      "description": "A broken-in cotton cap with a simple adjustable closure and clean front panel.",
-      "priceZarCents": 111200,
-      "image": "/development-fixtures/catalogue/demo-headwear-05.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-headwear-05.webp",
-        "/development-fixtures/catalogue/demo-headwear-05-detail.webp"
-      ],
-      "alt": "Original locally authored neutral headwear merchandise illustration: Washed Cotton Cap.",
-      "attributes": {
-        "material": "Recycled paper",
-        "finish": "Olive",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-headwear-06",
-      "name": "Corduroy Peak",
-      "reference": "NK-DEMO-014",
-      "categoryId": "demo-category-headwear",
-      "category": "Headwear",
-      "description": "A textured corduroy cap with a rounded crown and understated metal clasp.",
-      "priceZarCents": 65200,
-      "image": "/development-fixtures/catalogue/demo-headwear-06.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-headwear-06.webp",
-        "/development-fixtures/catalogue/demo-headwear-06-detail.webp"
-      ],
-      "alt": "Original locally authored neutral headwear merchandise illustration: Corduroy Peak.",
-      "attributes": {
-        "material": "Stainless steel",
-        "finish": "Stone",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-headwear-07",
-      "name": "Everyday Visor",
-      "reference": "NK-DEMO-015",
-      "categoryId": "demo-category-headwear",
-      "category": "Headwear",
-      "description": "A light, open-top design with a broad curved peak and adjustable band.",
-      "priceZarCents": 36200,
-      "image": "/development-fixtures/catalogue/demo-headwear-07.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-headwear-07.webp",
-        "/development-fixtures/catalogue/demo-headwear-07-detail.webp"
-      ],
-      "alt": "Original locally authored neutral headwear merchandise illustration: Everyday Visor.",
-      "attributes": {
-        "material": "Woven textile",
-        "finish": "Forest",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-headwear-08",
-      "name": "Field Hat",
-      "reference": "NK-DEMO-016",
-      "categoryId": "demo-category-headwear",
-      "category": "Headwear",
-      "description": "A durable brimmed hat with a soft crown and practical chin cord.",
-      "priceZarCents": 91200,
-      "image": "/development-fixtures/catalogue/demo-headwear-08.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-headwear-08.webp",
-        "/development-fixtures/catalogue/demo-headwear-08-detail.webp"
-      ],
-      "alt": "Original locally authored neutral headwear merchandise illustration: Field Hat.",
-      "attributes": {
-        "material": "Cotton canvas",
-        "finish": "Natural",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-drinkware-01",
-      "name": "Insulated Travel Cup",
-      "reference": "NK-DEMO-017",
-      "categoryId": "demo-category-drinkware",
-      "category": "Drinkware",
-      "description": "A double-wall insulated vessel with a secure lid for everyday carry.",
-      "priceZarCents": 92900,
-      "image": "/development-fixtures/catalogue/demo-drinkware-01.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-drinkware-01.webp",
-        "/development-fixtures/catalogue/demo-drinkware-01-detail.webp"
-      ],
-      "alt": "Original locally authored neutral drinkware merchandise illustration: Insulated Travel Cup.",
-      "attributes": {
-        "material": "Stainless steel",
-        "finish": "Stone",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-drinkware-02",
-      "name": "Stoneware Tumbler",
-      "reference": "NK-DEMO-018",
-      "categoryId": "demo-category-drinkware",
-      "category": "Drinkware",
-      "description": "A tactile glazed tumbler with a weighted base and comfortable lip.",
-      "priceZarCents": 54900,
-      "image": "/development-fixtures/catalogue/demo-drinkware-02.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-drinkware-02.webp",
-        "/development-fixtures/catalogue/demo-drinkware-02-detail.webp"
-      ],
-      "alt": "Original locally authored neutral drinkware merchandise illustration: Stoneware Tumbler.",
-      "attributes": {
-        "material": "Woven textile",
-        "finish": "Forest",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-drinkware-03",
-      "name": "Trail Flask",
-      "reference": "NK-DEMO-019",
-      "categoryId": "demo-category-drinkware",
-      "category": "Drinkware",
-      "description": "A compact stainless-steel flask with a screw top and rounded shoulders.",
-      "priceZarCents": 32300,
-      "image": "/development-fixtures/catalogue/demo-drinkware-03.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-drinkware-03.webp",
-        "/development-fixtures/catalogue/demo-drinkware-03-detail.webp"
-      ],
-      "alt": "Original locally authored neutral drinkware merchandise illustration: Trail Flask.",
-      "attributes": {
-        "material": "Cotton canvas",
-        "finish": "Natural",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-drinkware-04",
-      "name": "Daily Bottle",
-      "reference": "NK-DEMO-020",
-      "categoryId": "demo-category-drinkware",
-      "category": "Drinkware",
-      "description": "A reusable bottle with a wide opening and a simple carry loop.",
-      "priceZarCents": 77900,
-      "image": "/development-fixtures/catalogue/demo-drinkware-04.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-drinkware-04.webp",
-        "/development-fixtures/catalogue/demo-drinkware-04-detail.webp"
-      ],
-      "alt": "Original locally authored neutral drinkware merchandise illustration: Daily Bottle.",
-      "attributes": {
-        "material": "Recycled paper",
-        "finish": "Olive",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-drinkware-05",
-      "name": "Camp Mug",
-      "reference": "NK-DEMO-021",
-      "categoryId": "demo-category-drinkware",
-      "category": "Drinkware",
-      "description": "A sturdy enamel-look mug with a broad handle and easy-clean finish.",
-      "priceZarCents": 45900,
-      "image": "/development-fixtures/catalogue/demo-drinkware-05.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-drinkware-05.webp",
-        "/development-fixtures/catalogue/demo-drinkware-05-detail.webp"
-      ],
-      "alt": "Original locally authored neutral drinkware merchandise illustration: Camp Mug.",
-      "attributes": {
-        "material": "Stainless steel",
-        "finish": "Stone",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-drinkware-06",
-      "name": "Glass Infuser Bottle",
-      "reference": "NK-DEMO-022",
-      "categoryId": "demo-category-drinkware",
-      "category": "Drinkware",
-      "description": "A clear reusable bottle with a removable infuser basket and sealed cap.",
-      "priceZarCents": 112900,
-      "image": "/development-fixtures/catalogue/demo-drinkware-06.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-drinkware-06.webp",
-        "/development-fixtures/catalogue/demo-drinkware-06-detail.webp"
-      ],
-      "alt": "Original locally authored neutral drinkware merchandise illustration: Glass Infuser Bottle.",
-      "attributes": {
-        "material": "Woven textile",
-        "finish": "Forest",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-drinkware-07",
-      "name": "Wide Mouth Flask",
-      "reference": "NK-DEMO-023",
-      "categoryId": "demo-category-drinkware",
-      "category": "Drinkware",
-      "description": "A wide-mouth bottle designed for easy filling and straightforward cleaning.",
-      "priceZarCents": 66900,
-      "image": "/development-fixtures/catalogue/demo-drinkware-07.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-drinkware-07.webp",
-        "/development-fixtures/catalogue/demo-drinkware-07-detail.webp"
-      ],
-      "alt": "Original locally authored neutral drinkware merchandise illustration: Wide Mouth Flask.",
-      "attributes": {
-        "material": "Cotton canvas",
-        "finish": "Natural",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-drinkware-08",
-      "name": "Thermal Pour Cup",
-      "reference": "NK-DEMO-024",
-      "categoryId": "demo-category-drinkware",
-      "category": "Drinkware",
-      "description": "A vacuum insulated cup with a press-fit lid and comfortable tapered profile.",
-      "priceZarCents": 37900,
-      "image": "/development-fixtures/catalogue/demo-drinkware-08.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-drinkware-08.webp",
-        "/development-fixtures/catalogue/demo-drinkware-08-detail.webp"
-      ],
-      "alt": "Original locally authored neutral drinkware merchandise illustration: Thermal Pour Cup.",
-      "attributes": {
-        "material": "Recycled paper",
-        "finish": "Olive",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-stationery-01",
-      "name": "Field Notes Journal",
-      "reference": "NK-DEMO-025",
-      "categoryId": "demo-category-stationery",
-      "category": "Stationery",
-      "description": "A thread-bound journal with uncoated pages and a durable flexible cover.",
-      "priceZarCents": 39600,
-      "image": "/development-fixtures/catalogue/demo-stationery-01.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-stationery-01.webp",
-        "/development-fixtures/catalogue/demo-stationery-01-detail.webp"
-      ],
-      "alt": "Original locally authored neutral stationery merchandise illustration: Field Notes Journal.",
-      "attributes": {
-        "material": "Woven textile",
-        "finish": "Forest",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-stationery-02",
-      "name": "Grid Study Notebook",
-      "reference": "NK-DEMO-026",
-      "categoryId": "demo-category-stationery",
-      "category": "Stationery",
-      "description": "A lay-flat notebook with fine grid pages for sketches, notes and lists.",
-      "priceZarCents": 94600,
-      "image": "/development-fixtures/catalogue/demo-stationery-02.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-stationery-02.webp",
-        "/development-fixtures/catalogue/demo-stationery-02-detail.webp"
-      ],
-      "alt": "Original locally authored neutral stationery merchandise illustration: Grid Study Notebook.",
-      "attributes": {
-        "material": "Cotton canvas",
-        "finish": "Natural",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-stationery-03",
-      "name": "Pocket Sketchbook",
-      "reference": "NK-DEMO-027",
-      "categoryId": "demo-category-stationery",
-      "category": "Stationery",
-      "description": "A pocket-sized sketchbook with heavyweight paper and rounded corners.",
-      "priceZarCents": 56600,
-      "image": "/development-fixtures/catalogue/demo-stationery-03.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-stationery-03.webp",
-        "/development-fixtures/catalogue/demo-stationery-03-detail.webp"
-      ],
-      "alt": "Original locally authored neutral stationery merchandise illustration: Pocket Sketchbook.",
-      "attributes": {
-        "material": "Recycled paper",
-        "finish": "Olive",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-stationery-04",
-      "name": "Daily Planner",
-      "reference": "NK-DEMO-028",
-      "categoryId": "demo-category-stationery",
-      "category": "Stationery",
-      "description": "An undated planner with weekly spreads and space for short daily notes.",
-      "priceZarCents": 34000,
-      "image": "/development-fixtures/catalogue/demo-stationery-04.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-stationery-04.webp",
-        "/development-fixtures/catalogue/demo-stationery-04-detail.webp"
-      ],
-      "alt": "Original locally authored neutral stationery merchandise illustration: Daily Planner.",
-      "attributes": {
-        "material": "Stainless steel",
-        "finish": "Stone",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-stationery-05",
-      "name": "Archive Paper Pad",
-      "reference": "NK-DEMO-029",
-      "categoryId": "demo-category-stationery",
-      "category": "Stationery",
-      "description": "A recycled-paper pad with a sturdy backboard and clean perforated sheets.",
-      "priceZarCents": 79600,
-      "image": "/development-fixtures/catalogue/demo-stationery-05.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-stationery-05.webp",
-        "/development-fixtures/catalogue/demo-stationery-05-detail.webp"
-      ],
-      "alt": "Original locally authored neutral stationery merchandise illustration: Archive Paper Pad.",
-      "attributes": {
-        "material": "Woven textile",
-        "finish": "Forest",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-stationery-06",
-      "name": "Studio Pencil Set",
-      "reference": "NK-DEMO-030",
-      "categoryId": "demo-category-stationery",
-      "category": "Stationery",
-      "description": "A set of graphite pencils in three grades with a compact paper sleeve.",
-      "priceZarCents": 47600,
-      "image": "/development-fixtures/catalogue/demo-stationery-06.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-stationery-06.webp",
-        "/development-fixtures/catalogue/demo-stationery-06-detail.webp"
-      ],
-      "alt": "Original locally authored neutral stationery merchandise illustration: Studio Pencil Set.",
-      "attributes": {
-        "material": "Cotton canvas",
-        "finish": "Natural",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-stationery-07",
-      "name": "Canvas Document Wallet",
-      "reference": "NK-DEMO-031",
-      "categoryId": "demo-category-stationery",
-      "category": "Stationery",
-      "description": "A cotton canvas folder with a secure snap and two internal pockets.",
-      "priceZarCents": 114600,
-      "image": "/development-fixtures/catalogue/demo-stationery-07.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-stationery-07.webp",
-        "/development-fixtures/catalogue/demo-stationery-07-detail.webp"
-      ],
-      "alt": "Original locally authored neutral stationery merchandise illustration: Canvas Document Wallet.",
-      "attributes": {
-        "material": "Recycled paper",
-        "finish": "Olive",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-stationery-08",
-      "name": "Desk Note Set",
-      "reference": "NK-DEMO-032",
-      "categoryId": "demo-category-stationery",
-      "category": "Stationery",
-      "description": "A coordinated set of blank cards and envelopes for everyday correspondence.",
-      "priceZarCents": 68600,
-      "image": "/development-fixtures/catalogue/demo-stationery-08.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-stationery-08.webp",
-        "/development-fixtures/catalogue/demo-stationery-08-detail.webp"
-      ],
-      "alt": "Original locally authored neutral stationery merchandise illustration: Desk Note Set.",
-      "attributes": {
-        "material": "Stainless steel",
-        "finish": "Stone",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-lifestyle-01",
-      "name": "Canvas Market Tote",
-      "reference": "NK-DEMO-033",
-      "categoryId": "demo-category-lifestyle",
-      "category": "Lifestyle accessories",
-      "description": "A reinforced cotton canvas carryall with boxed corners and sturdy handles.",
-      "priceZarCents": 70300,
-      "image": "/development-fixtures/catalogue/demo-lifestyle-01.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-lifestyle-01.webp",
-        "/development-fixtures/catalogue/demo-lifestyle-01-detail.webp"
-      ],
-      "alt": "Original locally authored neutral lifestyle accessories merchandise illustration: Canvas Market Tote.",
-      "attributes": {
-        "material": "Cotton canvas",
-        "finish": "Natural",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-lifestyle-02",
-      "name": "Woven Utility Pouch",
-      "reference": "NK-DEMO-034",
-      "categoryId": "demo-category-lifestyle",
-      "category": "Lifestyle accessories",
-      "description": "A compact woven pouch with a zip closure and a softly lined interior.",
-      "priceZarCents": 41300,
-      "image": "/development-fixtures/catalogue/demo-lifestyle-02.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-lifestyle-02.webp",
-        "/development-fixtures/catalogue/demo-lifestyle-02-detail.webp"
-      ],
-      "alt": "Original locally authored neutral lifestyle accessories merchandise illustration: Woven Utility Pouch.",
-      "attributes": {
-        "material": "Recycled paper",
-        "finish": "Olive",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-lifestyle-03",
-      "name": "Everyday Key Loop",
-      "reference": "NK-DEMO-035",
-      "categoryId": "demo-category-lifestyle",
-      "category": "Lifestyle accessories",
-      "description": "A simple webbing loop with a durable ring and secure stitched finish.",
-      "priceZarCents": 96300,
-      "image": "/development-fixtures/catalogue/demo-lifestyle-03.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-lifestyle-03.webp",
-        "/development-fixtures/catalogue/demo-lifestyle-03-detail.webp"
-      ],
-      "alt": "Original locally authored neutral lifestyle accessories merchandise illustration: Everyday Key Loop.",
-      "attributes": {
-        "material": "Stainless steel",
-        "finish": "Stone",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-lifestyle-04",
-      "name": "Travel Wash Bag",
-      "reference": "NK-DEMO-036",
-      "categoryId": "demo-category-lifestyle",
-      "category": "Lifestyle accessories",
-      "description": "A water-resistant zip pouch with a wipe-clean lining and grab handle.",
-      "priceZarCents": 58300,
-      "image": "/development-fixtures/catalogue/demo-lifestyle-04.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-lifestyle-04.webp",
-        "/development-fixtures/catalogue/demo-lifestyle-04-detail.webp"
-      ],
-      "alt": "Original locally authored neutral lifestyle accessories merchandise illustration: Travel Wash Bag.",
-      "attributes": {
-        "material": "Woven textile",
-        "finish": "Forest",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-lifestyle-05",
-      "name": "Foldaway Carry Bag",
-      "reference": "NK-DEMO-037",
-      "categoryId": "demo-category-lifestyle",
-      "category": "Lifestyle accessories",
-      "description": "A lightweight reusable bag that folds into its own compact storage pocket.",
-      "priceZarCents": 35700,
-      "image": "/development-fixtures/catalogue/demo-lifestyle-05.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-lifestyle-05.webp",
-        "/development-fixtures/catalogue/demo-lifestyle-05-detail.webp"
-      ],
-      "alt": "Original locally authored neutral lifestyle accessories merchandise illustration: Foldaway Carry Bag.",
-      "attributes": {
-        "material": "Cotton canvas",
-        "finish": "Natural",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-lifestyle-06",
-      "name": "Leatherette Card Sleeve",
-      "reference": "NK-DEMO-038",
-      "categoryId": "demo-category-lifestyle",
-      "category": "Lifestyle accessories",
-      "description": "A slim card sleeve with three slots and a clean stitched edge.",
-      "priceZarCents": 81300,
-      "image": "/development-fixtures/catalogue/demo-lifestyle-06.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-lifestyle-06.webp",
-        "/development-fixtures/catalogue/demo-lifestyle-06-detail.webp"
-      ],
-      "alt": "Original locally authored neutral lifestyle accessories merchandise illustration: Leatherette Card Sleeve.",
-      "attributes": {
-        "material": "Recycled paper",
-        "finish": "Olive",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-lifestyle-07",
-      "name": "Picnic Cloth",
-      "reference": "NK-DEMO-039",
-      "categoryId": "demo-category-lifestyle",
-      "category": "Lifestyle accessories",
-      "description": "A soft woven cloth with a checked border and generous square format.",
-      "priceZarCents": 49300,
-      "image": "/development-fixtures/catalogue/demo-lifestyle-07.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-lifestyle-07.webp",
-        "/development-fixtures/catalogue/demo-lifestyle-07-detail.webp"
-      ],
-      "alt": "Original locally authored neutral lifestyle accessories merchandise illustration: Picnic Cloth.",
-      "attributes": {
-        "material": "Stainless steel",
-        "finish": "Stone",
-        "fixture": true
-      },
-      "internalReviewStatus": "draft",
-      "branchIds": [
-        "development-branch-01",
-        "development-branch-02",
-        "development-branch-03",
-        "development-branch-04"
-      ],
-      "developmentFixture": true
-    },
-    {
-      "id": "demo-lifestyle-08",
-      "name": "Desk Catchall Tray",
-      "reference": "NK-DEMO-040",
-      "categoryId": "demo-category-lifestyle",
-      "category": "Lifestyle accessories",
-      "description": "A flexible tray with snap corners for keeping small everyday items together.",
-      "priceZarCents": 116300,
-      "image": "/development-fixtures/catalogue/demo-lifestyle-08.webp",
-      "gallery": [
-        "/development-fixtures/catalogue/demo-lifestyle-08.webp",
-        "/development-fixtures/catalogue/demo-lifestyle-08-detail.webp"
-      ],
-      "alt": "Original locally authored neutral lifestyle accessories merchandise illustration: Desk Catchall Tray.",
-      "attributes": {
-        "material": "Woven textile",
-        "finish": "Forest",
-        "fixture": true
-      },
+      "regulated": false,
       "internalReviewStatus": "draft",
       "branchIds": [
         "development-branch-01",

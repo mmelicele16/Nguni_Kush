@@ -11,16 +11,16 @@ type TestSession = { token: string; csrf: string; identity: string };
 const db = () => getDevelopmentDatabase();
 const sessions: TestSession[] = [];
 
-function session(role: string): TestSession {
+async function session(role: string): Promise<TestSession> {
   const identity = randomUUID();
   const token = randomBytes(32).toString("hex");
   const csrf = randomBytes(32).toString("hex");
   const now = new Date().toISOString();
-  db().prepare("INSERT INTO local_identities(id,username,password_hash,password_salt,password_parameters,status,created_at,updated_at) VALUES(?,?, 'x','x','{}','active',?,?)")
-    .run(identity, `${role}-${identity}@ngunikush.test`, now, now);
-  db().prepare("INSERT INTO identity_role_assignments(identity_id,role_id,assigned_at) VALUES(?,?,?)").run(identity, role, now);
-  db().prepare("INSERT INTO local_sessions(id,identity_id,token_hash,csrf_hash,created_at,expires_at,last_seen_at) VALUES(?,?,?,?,?,?,?)")
-    .run(randomUUID(), identity, createHash("sha256").update(token).digest("hex"), createHash("sha256").update(csrf).digest("hex"), now, new Date(Date.now() + 3600000).toISOString(), now);
+  await db().prepare("INSERT INTO local_identities(id,username,password_hash,password_salt,password_parameters,status,created_at,updated_at) VALUES(?,?, 'x','x','{}','active',?,?)")
+        .run(identity, `${role}-${identity}@ngunikush.test`, now, now);
+  await db().prepare("INSERT INTO identity_role_assignments(identity_id,role_id,assigned_at) VALUES(?,?,?)").run(identity, role, now);
+  await db().prepare("INSERT INTO local_sessions(id,identity_id,token_hash,csrf_hash,created_at,expires_at,last_seen_at) VALUES(?,?,?,?,?,?,?)")
+        .run(randomUUID(), identity, createHash("sha256").update(token).digest("hex"), createHash("sha256").update(csrf).digest("hex"), now, new Date(Date.now() + 3600000).toISOString(), now);
   const value = { token, csrf, identity };
   sessions.push(value);
   return value;
@@ -42,17 +42,17 @@ let customer: TestSession;
 let otherCustomer: TestSession;
 let office: TestSession;
 
-beforeAll(() => {
+beforeAll(async () => {
   vi.stubEnv("NODE_ENV", "development");
   process.env.NGUNI_KUSH_DB_PATH = ":memory:";
   void db();
-  customer = session("customer-preview");
-  otherCustomer = session("customer-preview");
-  office = session("head-office-administrator");
+  customer = await session("customer-preview");
+  otherCustomer = await session("customer-preview");
+  office = await session("head-office-administrator");
 });
 
-afterAll(() => {
-  db().close();
+afterAll(async () => {
+  await db().close();
   delete process.env.NGUNI_KUSH_DB_PATH;
   vi.unstubAllEnvs();
 });
@@ -61,9 +61,9 @@ describe("local simulation API security and integrity", () => {
   it("rejects forged prices, unexpected fields and invalid quantities without changing a basket", async () => {
     expect((await getBasket(request("/api/dev/simulation/basket?branchId=development-branch-01", customer))).status).toBe(200);
     const malformedBodies = [
-      { branchId: "development-branch-01", lines: [{ productId: "demo-apparel-01", quantity: 1, price: 1 }] },
-      { branchId: "development-branch-01", lines: [{ productId: "demo-apparel-01", quantity: 99 }] },
-      { branchId: "development-branch-01", lines: [{ productId: "demo-apparel-01", quantity: "1" }] },
+      { branchId: "development-branch-01", lines: [{ productId: "demo-nk-t-shirt", quantity: 1, price: 1 }] },
+      { branchId: "development-branch-01", lines: [{ productId: "demo-nk-t-shirt", quantity: 99 }] },
+      { branchId: "development-branch-01", lines: [{ productId: "demo-nk-t-shirt", quantity: "1" }] },
     ];
     for (const body of malformedBodies) {
       expect((await putBasket(request("/api/dev/simulation/basket", customer, "PUT", body))).status).toBe(400);
@@ -73,8 +73,8 @@ describe("local simulation API security and integrity", () => {
   });
 
   it("requires synthetic checkout details and creates no order or audit event for invalid requests", async () => {
-    const beforeOrders = (db().prepare("SELECT COUNT(*) AS count FROM local_simulation_orders").get() as { count: number }).count;
-    const beforeAudits = (db().prepare("SELECT COUNT(*) AS count FROM access_audit_events WHERE action='simulation.test_order_created'").get() as { count: number }).count;
+    const beforeOrders = (await db().prepare("SELECT COUNT(*) AS count FROM local_simulation_orders").get() as { count: number }).count;
+    const beforeAudits = (await db().prepare("SELECT COUNT(*) AS count FROM access_audit_events WHERE action='simulation.test_order_created'").get() as { count: number }).count;
     const base = { branchId: "development-branch-01", customerLabel: "Tester", customerEmail: "tester@example.test", outcome: "succeeded", idempotencyKey: randomUUID() };
     const invalid = [
       { ...base, customerLabel: " " },
@@ -84,13 +84,13 @@ describe("local simulation API security and integrity", () => {
     for (const body of invalid) {
       expect((await createOrder(request("/api/dev/simulation/checkout", customer, "POST", body))).status).toBe(400);
     }
-    expect((db().prepare("SELECT COUNT(*) AS count FROM local_simulation_orders").get() as { count: number }).count).toBe(beforeOrders);
-    expect((db().prepare("SELECT COUNT(*) AS count FROM access_audit_events WHERE action='simulation.test_order_created'").get() as { count: number }).count).toBe(beforeAudits);
+    expect((await db().prepare("SELECT COUNT(*) AS count FROM local_simulation_orders").get() as { count: number }).count).toBe(beforeOrders);
+    expect((await db().prepare("SELECT COUNT(*) AS count FROM access_audit_events WHERE action='simulation.test_order_created'").get() as { count: number }).count).toBe(beforeAudits);
   });
 
   it("persists every outcome once and limits consolidated inspection to head office", async () => {
     const initialBasket = await putBasket(request("/api/dev/simulation/basket", customer, "PUT", {
-      branchId: "development-branch-01", lines: [{ productId: "demo-apparel-01", quantity: 2 }],
+      branchId: "development-branch-01", lines: [{ productId: "demo-nk-t-shirt", quantity: 2 }],
     }));
     expect(initialBasket.status).toBe(200);
     const failedPayload = { branchId: "development-branch-01", customerLabel: "Local Tester", customerEmail: "tester@example.test", outcome: "failed", idempotencyKey: randomUUID() };
@@ -104,7 +104,7 @@ describe("local simulation API security and integrity", () => {
     expect((await managementOrders(request("/api/dev/management/simulation/orders", customer))).status).toBe(403);
 
     for (const outcome of ["succeeded", "cancelled"] as const) {
-      await putBasket(request("/api/dev/simulation/basket", customer, "PUT", { branchId: "development-branch-01", lines: [{ productId: "demo-apparel-01", quantity: 1 }] }));
+      await putBasket(request("/api/dev/simulation/basket", customer, "PUT", { branchId: "development-branch-01", lines: [{ productId: "demo-nk-t-shirt", quantity: 1 }] }));
       const response = await createOrder(request("/api/dev/simulation/checkout", customer, "POST", {
         branchId: "development-branch-01", customerLabel: "Local Tester", customerEmail: "tester@example.test", outcome, idempotencyKey: randomUUID(),
       }));
@@ -116,12 +116,12 @@ describe("local simulation API security and integrity", () => {
     expect(report.status).toBe(200);
     const orders = (await report.json() as { orders: Array<{ id: string; status: string; paymentOutcome: string; lines: Array<{ name: string; quantity: number }> }> }).orders;
     expect(orders).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: failedRecord.order.id, status: "simulated_failure", paymentOutcome: "failed", lines: [expect.objectContaining({ name: "Fieldwork Tee", quantity: 2 })] }),
+      expect.objectContaining({ id: failedRecord.order.id, status: "simulated_failure", paymentOutcome: "failed", lines: [expect.objectContaining({ name: "T-shirt", quantity: 2 })] }),
       expect.objectContaining({ status: "simulated_success", paymentOutcome: "succeeded" }),
       expect.objectContaining({ status: "simulated_cancelled", paymentOutcome: "cancelled" }),
     ]));
-    expect((db().prepare("SELECT COUNT(*) AS count FROM local_simulation_orders").get() as { count: number }).count).toBe(3);
-    expect((db().prepare("SELECT COUNT(*) AS count FROM access_audit_events WHERE action='simulation.test_order_created'").get() as { count: number }).count).toBe(3);
+    expect((await db().prepare("SELECT COUNT(*) AS count FROM local_simulation_orders").get() as { count: number }).count).toBe(3);
+    expect((await db().prepare("SELECT COUNT(*) AS count FROM access_audit_events WHERE action='simulation.test_order_created'").get() as { count: number }).count).toBe(3);
   });
 
   it("denies anonymous and non-head-office reads and disables simulation APIs in production", async () => {

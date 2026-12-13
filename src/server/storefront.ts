@@ -11,17 +11,17 @@ import { DevelopmentStorefrontDataSource } from "@/data/development/development-
 const storefrontDataSource: StorefrontDataSource =
   new DevelopmentStorefrontDataSource();
 
-export function loadStorefrontHome() {
+export async function loadStorefrontHome() {
   // Public branch labels come only from explicit generic fixtures. Internal
   // administrative branch names, addresses, contacts and hours have no public
   // display authorization flag and must never be projected to customer routes.
-  return getStorefrontHome(storefrontDataSource);
+  return await getStorefrontHome(storefrontDataSource);
 }
 
-export function loadStorefrontProduct(id: string) {
-  return getStorefrontProduct(storefrontDataSource, id);
+export async function loadStorefrontProduct(id: string) {
+  return await getStorefrontProduct(storefrontDataSource, id);
 }
 
-export function loadStorefrontBranchCatalogue(branchId: string) {
-  return getStorefrontBranchCatalogue(storefrontDataSource, branchId);
+export async function loadStorefrontBranchCatalogue(branchId: string) {
+  return await getStorefrontBranchCatalogue(storefrontDataSource, branchId);
 }

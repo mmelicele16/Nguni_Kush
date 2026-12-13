@@ -60,7 +60,8 @@ test("system administrator has safe local controls and cannot cross into head-of
   await expect(adminPage.getByRole("heading", { name: "Development dataset" })).toBeVisible();
   await expect(adminPage.getByRole("heading", { name: "Administration audit history" })).toBeVisible();
   await expect(adminPage.getByText("Disabled", { exact: true }).first()).toBeVisible();
-  await expect(adminPage.getByText("40", { exact: true })).toBeVisible();
+  // The neutral demonstration catalogue holds nine products (this assertion still said 40 from before the catalogue changed).
+  await expect(adminPage.locator("dt", { hasText: "Neutral merchandise fixtures" }).locator("xpath=following-sibling::dd")).toHaveText("9");
   const staffResponse = await adminPage.request.get("/api/dev/access/staff");
   expect(staffResponse.status(), await staffResponse.text()).toBe(200);
   expect((await staffResponse.json() as { staff: unknown[] }).staff.length).toBeGreaterThan(0);

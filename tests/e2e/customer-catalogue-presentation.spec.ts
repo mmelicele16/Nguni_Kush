@@ -9,13 +9,13 @@ test("catalogue cards and product detail preserve artwork at desktop and mobile 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/merchandise");
   await expect(page.getByRole("heading", { name: /Everyday goods/ })).toBeVisible();
-  await expect(page.locator(".demo-product-card")).toHaveCount(40);
+  await expect(page.locator(".demo-product-card")).toHaveCount(9);
   await expect(page.locator(".demo-product-card__reference").first()).toContainText("DEMO · NK-DEMO-");
   await expect(page.locator(".demo-product-card__image img").first()).toHaveCSS("object-fit", "contain");
   await page.screenshot({ path: resolve(screenshots, "catalogue-desktop.png") });
 
-  await page.getByRole("link", { name: /Fieldwork Tee/ }).click();
-  await expect(page.getByRole("heading", { name: "Fieldwork Tee" })).toBeVisible();
+  await page.getByRole("link", { name: /T-shirt/ }).click();
+  await expect(page.getByRole("heading", { name: "T-shirt" })).toBeVisible();
   await expect(page.locator(".demo-detail__image img")).toHaveCSS("object-fit", "contain");
   await expect(page.locator(".demo-detail__asset-note")).toContainText("Internal review: draft");
   await expect(page.locator(".demo-detail .simulation-add")).toHaveCSS("background-color", "rgb(245, 241, 231)");

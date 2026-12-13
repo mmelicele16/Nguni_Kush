@@ -18,12 +18,12 @@ const definitions = [
 const now = new Date().toISOString();
 const generated = [];
 for (const definition of definitions) {
-  if (db.prepare("SELECT 1 FROM local_identities WHERE username=? COLLATE NOCASE").get(definition.username)) {
+  if (await db.prepare("SELECT 1 FROM local_identities WHERE username=? COLLATE NOCASE").get(definition.username)) {
     console.log(`Skipped ${definition.username}: account already exists; password and roles were not changed.`);
     continue;
   }
-  if (!db.prepare("SELECT 1 FROM access_roles WHERE id=?").get(definition.roleId)) throw new Error(`Required local role is missing: ${definition.roleId}`);
-  if (definition.branchId && !db.prepare("SELECT 1 FROM branches WHERE id=?").get(definition.branchId)) throw new Error("The development branch fixture is missing.");
+  if (!await db.prepare("SELECT 1 FROM access_roles WHERE id=?").get(definition.roleId)) throw new Error(`Required local role is missing: ${definition.roleId}`);
+  if (definition.branchId && !await db.prepare("SELECT 1 FROM branches WHERE id=?").get(definition.branchId)) throw new Error("The development branch fixture is missing.");
   const password = randomBytes(36).toString("base64url");
   const salt = randomBytes(16);
   const key = await derive(password, salt);
@@ -33,18 +33,16 @@ for (const definition of definitions) {
 if (generated.length) {
   try {
     const path = saveLocalCredentials(Object.fromEntries(generated.map(({ username, password }) => [username, password])));
-    db.exec("BEGIN IMMEDIATE;");
-    try {
+    await db.transaction(async () => {
       for (const account of generated) {
-        if (account.staffId) db.prepare("INSERT INTO staff_members(id,staff_identifier,display_name,email,phone,job_title,status,created_at,updated_at) VALUES(?,?,?,?,?,'Local preview only','active',?,?)").run(account.staffId, `LOCAL-${account.id.slice(0,8)}`, account.displayName, "", "", now, now);
-        db.prepare("INSERT INTO local_identities(id,staff_id,username,display_name,password_hash,password_salt,password_parameters,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,'active',?,?)")
+        if (account.staffId) await db.prepare("INSERT INTO staff_members(id,staff_identifier,display_name,email,phone,job_title,status,created_at,updated_at) VALUES(?,?,?,?,?,'Local preview only','active',?,?)").run(account.staffId, `LOCAL-${account.id.slice(0,8)}`, account.displayName, "", "", now, now);
+        await db.prepare("INSERT INTO local_identities(id,staff_id,username,display_name,password_hash,password_salt,password_parameters,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,'active',?,?)")
           .run(account.id, account.staffId, account.username, account.displayName, account.hash, account.salt, JSON.stringify({ N: 32768, r: 8, p: 1 }), now, now);
-        db.prepare("INSERT INTO identity_role_assignments(identity_id,role_id,assigned_at) VALUES(?,?,?)").run(account.id, account.roleId, now);
-        if (account.staffId) db.prepare("INSERT INTO branch_memberships(staff_id,branch_id,assigned_at) VALUES(?,?,?)").run(account.staffId, account.branchId, now);
-        db.prepare("INSERT INTO access_audit_events(subject_identity_id,staff_id,branch_id,action,occurred_at,details_json) VALUES(?,?,?,?,?,?)").run(account.id, account.staffId, account.branchId ?? null, "identity.local_preview_provisioned", now, JSON.stringify({ roleId: account.roleId, developmentFixture: true }));
+        await db.prepare("INSERT INTO identity_role_assignments(identity_id,role_id,assigned_at) VALUES(?,?,?)").run(account.id, account.roleId, now);
+        if (account.staffId) await db.prepare("INSERT INTO branch_memberships(staff_id,branch_id,assigned_at) VALUES(?,?,?)").run(account.staffId, account.branchId, now);
+        await db.prepare("INSERT INTO access_audit_events(subject_identity_id,staff_id,branch_id,action,occurred_at,details_json) VALUES(?,?,?,?,?,?)").run(account.id, account.staffId, account.branchId ?? null, "identity.local_preview_provisioned", now, JSON.stringify({ roleId: account.roleId, developmentFixture: true }));
       }
-      db.exec("COMMIT;");
-    } catch (error) { db.exec("ROLLBACK;"); throw error; }
+    });
     console.log(`Provisioned ${generated.length} new local identities. Credentials are encrypted for this Windows user and stored in the ignored local folder.`);
     console.log(`Retrieve them once with: npm run db:retrieve-credentials`);
     console.log(`Protected local bundle: ${path}`);
