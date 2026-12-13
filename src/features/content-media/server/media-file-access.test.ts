@@ -48,7 +48,7 @@ beforeAll(async () => {
     if (branchId === "development-branch-01") { branchOneStaffId = staff.id; branchOne = await authenticate(username, password, username); }
   }
   const id = "4b654b67-dc95-4b72-8f9b-23f2870102d1"; mediaId = id;
-  const key = getMediaFileStorage().store(id, { mimeType: "image/png", extension: "png", width: 1, height: 1 }, Buffer.from("synthetic private image bytes"));
+  const key = await getMediaFileStorage().store(id, { mimeType: "image/png", extension: "png", width: 1, height: 1 }, Buffer.from("synthetic private image bytes"));
   await getContentMediaDataSource().createMedia({ id, originalFilename: "synthetic-private.png", mimeType: "image/png", sizeBytes: 28, width: 1, height: 1, title: "Synthetic branch asset", description: "", altText: "", scope: "branch", branchId: "development-branch-01", sourceInformation: "Synthetic fixture", ownershipInformation: "Rights not verified", provenance: "original_photograph", sourceMediaId: null, storageKey: key });
 });
 

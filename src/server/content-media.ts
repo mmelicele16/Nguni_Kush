@@ -34,7 +34,7 @@ export function getMediaFileStorage(): LocalMediaFileStorage {
 export async function getDevelopmentMediaFile(id: string) {
   const media = await getContentMediaDataSource().getMedia(id);
   const stored = await getSqliteDataSource().getStoredMediaFile(id);
-  const bytes = stored ? getMediaFileStorage().read(stored.storageKey) : null;
+  const bytes = stored ? await getMediaFileStorage().read(stored.storageKey) : null;
   return { media, bytes };
 }
 
@@ -92,7 +92,7 @@ export async function uploadDevelopmentMedia(form: FormData, actor?: string): Pr
 
   const id = randomUUID();
   const storageAdapter = getMediaFileStorage();
-  const storageKey = storageAdapter.store(id, image, bytes);
+  const storageKey = await storageAdapter.store(id, image, bytes);
   const input: MediaUploadInput = {
     id,
     ...validation.value,
@@ -109,7 +109,7 @@ export async function uploadDevelopmentMedia(form: FormData, actor?: string): Pr
   try {
     return await getContentMediaDataSource().createMedia(input, actor);
   } catch (error) {
-    storageAdapter.remove(storageKey);
+    await storageAdapter.remove(storageKey);
     throw error;
   }
 }

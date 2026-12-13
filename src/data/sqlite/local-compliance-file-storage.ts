@@ -1,33 +1,44 @@
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
+import { getDevelopmentDatabase } from "@/data/sqlite/sqlite-core.mjs";
+import { DatabaseFileStore, FilesystemFileStore, usesDatabaseFileStorage, type FileStore } from "@/data/sqlite/file-store.mjs";
 
+/**
+ * Compliance evidence bytes: opaque random names, never served statically, only
+ * returned through the evidence API after authorization. Stored under the
+ * ignored `.local` directory in development, or in the `stored_files` table when
+ * the application uses database file storage.
+ */
 const defaultRoot = join(process.cwd(), ".local", "compliance-evidence");
-let storageRoot = defaultRoot;
+let testDirectory: string | null = null;
 
 export function setComplianceEvidenceDirectoryForTests(directory: string | null): void {
   if (process.env.VITEST !== "true") throw new Error("TEST_ONLY");
-  storageRoot = directory ? resolve(directory) : defaultRoot;
+  testDirectory = directory ? resolve(directory) : null;
+}
+
+function store(): FileStore {
+  if (testDirectory) return new FilesystemFileStore(testDirectory);
+  return usesDatabaseFileStorage() ? new DatabaseFileStore(() => getDevelopmentDatabase(), "compliance-evidence") : new FilesystemFileStore(defaultRoot);
 }
 
 export function isSafeComplianceKey(key: string): boolean {
-  if (!/^[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/.test(key)) return false;
-  const pathFromRoot = relative(storageRoot, resolve(storageRoot, key));
-  return pathFromRoot.length > 0 && !isAbsolute(pathFromRoot) && pathFromRoot !== ".." && !pathFromRoot.startsWith(`..${process.platform === "win32" ? "\\" : "/"}`);
+  return typeof key === "string" && /^[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/.test(key);
 }
 
 export async function storeComplianceEvidence(bytes: Uint8Array, extension: "pdf" | "jpg" | "png" | "webp"): Promise<string> {
   const key = `${randomUUID()}.${extension}`;
-  await mkdir(storageRoot, { recursive: true });
-  await writeFile(join(/*turbopackIgnore: true*/ storageRoot, key), bytes, { flag: "wx", mode: 0o600 });
+  await store().put(key, bytes);
   return key;
 }
 
 export async function readComplianceEvidence(key: string): Promise<Buffer> {
   if (!isSafeComplianceKey(key)) throw new Error("INVALID_KEY");
-  return await readFile(join(/*turbopackIgnore: true*/ storageRoot, key));
+  const bytes = await store().get(key);
+  if (!bytes) throw new Error("NOT_FOUND");
+  return bytes;
 }
 
 export async function removeComplianceEvidence(key: string): Promise<void> {
-  if (isSafeComplianceKey(key)) await unlink(join(/*turbopackIgnore: true*/ storageRoot, key)).catch(() => undefined);
+  if (isSafeComplianceKey(key)) await store().remove(key).catch(() => undefined);
 }

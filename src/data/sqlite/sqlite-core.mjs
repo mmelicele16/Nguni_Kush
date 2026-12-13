@@ -1,14 +1,26 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, resolve } from "node:path";
 import { Database, openDatabase, resolveDatabaseTarget } from "./database.mjs";
+import { DatabaseFileStore, FilesystemFileStore, usesDatabaseFileStorage } from "./file-store.mjs";
 
 export { Database, openDatabase, resolveDatabaseTarget };
 
 const databaseKey = Symbol.for("nguni-kush.local-development.sqlite.v2");
-const seed = JSON.parse(readFileSync(resolve("src/data/sqlite/development-seed.json"), "utf8"));
-const catalogueSeed = JSON.parse(readFileSync(resolve("src/data/sqlite/synthetic-catalogue-fixtures.json"), "utf8"));
+// Loaded on first use so that a hosted deployment, which skips setup at
+// runtime, does not need these files in its server bundle.
+let seedCache;
+let catalogueSeedCache;
+const loadSeed = () => (seedCache ??= JSON.parse(readFileSync(resolve("src/data/sqlite/development-seed.json"), "utf8")));
+const loadCatalogueSeed = () => (catalogueSeedCache ??= JSON.parse(readFileSync(resolve("src/data/sqlite/synthetic-catalogue-fixtures.json"), "utf8")));
 const mediaRoot = () => process.env.NGUNI_KUSH_MEDIA_PATH ?? join(process.cwd(), ".local", "media");
+
+/** A directory path, a FileStore, or nothing (use the configured media storage). */
+function mediaStore(database, spec) {
+  if (spec && typeof spec === "object") return spec;
+  if (typeof spec === "string") return new FilesystemFileStore(spec);
+  return usesDatabaseFileStorage() ? new DatabaseFileStore(() => database, "media") : new FilesystemFileStore(mediaRoot());
+}
 
 /**
  * Returns the application database. The handle is returned synchronously and
@@ -31,8 +43,12 @@ export function getDevelopmentDatabase() {
   }
   // Set up once per process. A local file also re-runs setup when a migration
   // file has been added, so a hot-reloaded development server picks it up.
+  // A hosted database is set up out of band (npm run db:provision-demo), so a
+  // serverless instance does not run migrations and seeds on every cold start.
   const migrationCount = target.kind === "file" ? migrationFileCount() : state.migrationCount;
-  if (!state.initialised || migrationCount !== state.migrationCount) {
+  if (databaseSetupIsExternal(target)) {
+    state.initialised = true;
+  } else if (!state.initialised || migrationCount !== state.migrationCount) {
     const database = state.database;
     state.initialised = true;
     state.migrationCount = migrationCount;
@@ -40,13 +56,18 @@ export function getDevelopmentDatabase() {
       const connection = await database;
       await applyMigrations(connection);
       await seedDevelopmentDatabase(connection);
-      if (target.kind !== "memory") await seedHeroCarouselFixtures(connection, mediaRoot());
-      await seedSyntheticCatalogue(connection, mediaRoot());
+      if (target.kind !== "memory") await seedHeroCarouselFixtures(connection);
+      await seedSyntheticCatalogue(connection);
     });
     // A failed setup must be retried by the next caller instead of being cached forever.
     state.maintenance.catch(() => { state.initialised = false; state.migrationCount = -1; state.maintenance = Promise.resolve(); });
   }
   return new ReadyDatabase(state);
+}
+
+/** A hosted database skips setup at runtime unless NGUNI_KUSH_DB_SETUP=runtime. */
+function databaseSetupIsExternal(target) {
+  return target.kind === "remote" && process.env.NGUNI_KUSH_DB_SETUP !== "runtime";
 }
 
 /** The setup-gated database handed to application code. */
@@ -75,25 +96,28 @@ class ReadyDatabase {
 }
 
 /** Creates deterministic, explicitly synthetic neutral-merchandise fixtures without touching existing edits. */
-export async function seedSyntheticCatalogue(database, storageRoot = mediaRoot()) {
+export async function seedSyntheticCatalogue(database, storage) {
   if (!(await database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='local_synthetic_catalogue'").get())) return;
-  mkdirSync(storageRoot, { recursive: true });
+  const store = mediaStore(database, storage);
   // This seed is checked on normal application reads as well as on startup.
   // Avoid hashing and re-reading all 80 fixture images when the complete,
   // branch-associated synthetic set is already present. A missing row or file
   // falls through to the idempotent repair path below.
   const expected = {
-    products: catalogueSeed.products.length,
-    categories: catalogueSeed.categories.length,
-    media: catalogueSeed.products.reduce((total, product) => total + product.gallery.length, 0),
-    branches: catalogueSeed.products.length * seed.branches.length,
-    stock: catalogueSeed.products.length * seed.branches.length,
+    products: loadCatalogueSeed().products.length,
+    categories: loadCatalogueSeed().categories.length,
+    media: loadCatalogueSeed().products.reduce((total, product) => total + product.gallery.length, 0),
+    branches: loadCatalogueSeed().products.length * loadSeed().branches.length,
+    stock: loadCatalogueSeed().products.length * loadSeed().branches.length,
   };
   const fixtureCount = async (table, where) => Number((await database.prepare(`SELECT COUNT(*) AS count FROM ${table} WHERE ${where}`).get()).count);
-  const allAssetsExist = catalogueSeed.products.every((product) => product.gallery.every((_, position) => {
-    const suffix = position === 0 ? "" : "-detail";
-    return existsSync(join(storageRoot, `asset-${product.id}${suffix}.webp`));
-  }));
+  let allAssetsExist = true;
+  for (const product of loadCatalogueSeed().products) {
+    for (const position of product.gallery.keys()) {
+      if (!(await store.exists(`asset-${product.id}${position === 0 ? "" : "-detail"}.webp`))) { allAssetsExist = false; break; }
+    }
+    if (!allAssetsExist) break;
+  }
   if (
     allAssetsExist &&
     (await fixtureCount("local_synthetic_catalogue", "product_information_id LIKE 'pim-demo-nk-%'")) === expected.products &&
@@ -110,11 +134,11 @@ export async function seedSyntheticCatalogue(database, storageRoot = mediaRoot()
     VALUES(?,?,?,?,?,?,?,'Local demonstration fixture copied from the ngunikush.co.za demonstration site; not verified client inventory or a commercial listing.','draft',1,?,?) ON CONFLICT(id) DO NOTHING`;
   const INSERT_MEDIA = `INSERT INTO media_assets(id,storage_key,original_filename,mime_type,size_bytes,width,height,title,description,alt_text,scope,branch_id,source_information,ownership_information,provenance,review_status,created_at,updated_at,content_sha256,has_transparency,transformation_json)
     VALUES(?,?,?,'image/webp',?,440,520,?,?,?,'organization',NULL,?,?,'unknown_source','draft',?,?,?,0,'{}') ON CONFLICT(id) DO NOTHING`;
-  for (const item of catalogueSeed.categories) add("INSERT INTO product_information_categories(id,name,description,parent_id,created_at,updated_at) VALUES(?,?,?,NULL,?,?) ON CONFLICT(id) DO NOTHING", item.id, item.name, `Category copied from the ngunikush.co.za demonstration site; local development fixture only.`, now, now);
+  for (const item of loadCatalogueSeed().categories) add("INSERT INTO product_information_categories(id,name,description,parent_id,created_at,updated_at) VALUES(?,?,?,NULL,?,?) ON CONFLICT(id) DO NOTHING", item.id, item.name, `Category copied from the ngunikush.co.za demonstration site; local development fixture only.`, now, now);
   add("INSERT INTO product_information_attribute_definitions(id,name,description,value_type,required,options_json,created_at,updated_at) VALUES(?,?,?,'text',0,'[]',?,?) ON CONFLICT(id) DO NOTHING", 'demo-attribute-material', 'Material', 'Material label; not supplied for demonstration products.', now, now);
   add("INSERT INTO product_information_attribute_definitions(id,name,description,value_type,required,options_json,created_at,updated_at) VALUES(?,?,?,'text',0,'[]',?,?) ON CONFLICT(id) DO NOTHING", 'demo-attribute-finish', 'Finish', 'Finish label; not supplied for demonstration products.', now, now);
-  const branches = seed.branches.map(branch => branch.id);
-  for (const product of catalogueSeed.products) {
+  const branches = loadSeed().branches.map(branch => branch.id);
+  for (const product of loadCatalogueSeed().products) {
     const recordId = `pim-${product.id}`;
     const mediaId = `asset-${product.id}`;
     const itemId = `stock-${product.id}`;
@@ -122,8 +146,8 @@ export async function seedSyntheticCatalogue(database, storageRoot = mediaRoot()
     add("INSERT INTO local_inventory_items(id,reference,label,development_fixture,created_at) VALUES(?,?,?,1,?) ON CONFLICT(id) DO NOTHING", itemId, product.reference, product.name, now);
     add("INSERT INTO local_synthetic_catalogue(product_information_id,synthetic_price_zar_cents,inventory_item_id,internal_review_status,regulated_gate) VALUES(?,?,?,'draft',?) ON CONFLICT(product_information_id) DO NOTHING", recordId, product.priceZarCents, itemId, product.regulated ? 1 : 0);
     for (const [position, assetPath] of product.gallery.entries()) {
-      const fileName = assetPath.split('/').at(-1); const galleryMediaId = position === 0 ? mediaId : `${mediaId}-detail`; const sourcePath = resolve('public', 'development-fixtures', 'catalogue', fileName); const mediaPath = join(storageRoot, `${galleryMediaId}.webp`);
-      if (!existsSync(mediaPath)) copyFileSync(sourcePath, mediaPath); const bytes = readFileSync(mediaPath); const hash = createHash('sha256').update(bytes).digest('hex'); const size = statSync(mediaPath).size;
+      const fileName = assetPath.split('/').at(-1); const galleryMediaId = position === 0 ? mediaId : `${mediaId}-detail`; const sourcePath = resolve('public', 'development-fixtures', 'catalogue', fileName); const storageKey = `${galleryMediaId}.webp`;
+      let bytes = await store.get(storageKey); if (!bytes) { bytes = readFileSync(sourcePath); await store.put(storageKey, bytes, { onConflict: 'ignore' }); } const hash = createHash('sha256').update(bytes).digest('hex'); const size = bytes.length;
       add(INSERT_MEDIA, galleryMediaId, `${galleryMediaId}.webp`, fileName, size, `${product.name}${position ? ' · alternate view' : ''}`, product.description, product.alt, 'Concept image from the ngunikush.co.za demonstration site, resized for local development.', 'Image supplied by the project owner via their demonstration site; the site states images are concepts. Rights and product accuracy are unverified.', now, now, hash);
       add("INSERT INTO product_information_media(record_id,media_id,position,is_primary) VALUES(?,?,?,?) ON CONFLICT DO NOTHING", recordId, galleryMediaId, position, position === 0 ? 1 : 0);
     }
@@ -161,8 +185,8 @@ export async function seedDevelopmentDatabase(database) {
   const now = new Date().toISOString();
   const emptyHours = JSON.stringify(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((day) => ({ day, closed: false, opensAt: "", closesAt: "" })));
   const statements = [
-    ["INSERT INTO organizations (id, display_name, address, contact_email, contact_phone, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING", seed.organization.id, seed.organization.displayName, seed.organization.address, seed.organization.contactEmail, seed.organization.contactPhone, now],
-    ...seed.branches.map((branch) => ["INSERT INTO branches (id, display_name, address, contact_name, contact_email, contact_phone, administrative_status, operating_hours_json, updated_at) VALUES (?, ?, '', '', '', '', 'active', ?, ?) ON CONFLICT(id) DO NOTHING", branch.id, branch.displayName, emptyHours, now]),
+    ["INSERT INTO organizations (id, display_name, address, contact_email, contact_phone, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING", loadSeed().organization.id, loadSeed().organization.displayName, loadSeed().organization.address, loadSeed().organization.contactEmail, loadSeed().organization.contactPhone, now],
+    ...loadSeed().branches.map((branch) => ["INSERT INTO branches (id, display_name, address, contact_name, contact_email, contact_phone, administrative_status, operating_hours_json, updated_at) VALUES (?, ?, '', '', '', '', 'active', ?, ?) ON CONFLICT(id) DO NOTHING", branch.id, branch.displayName, emptyHours, now]),
   ];
   // These rows are clearly marked neutral merchandise fixtures. ON CONFLICT
   // preserves branch quantities and thresholds changed during local testing.
@@ -184,13 +208,14 @@ const heroCarouselFixtureSlides = [
  * files are never replaced. Slide approval and publication remain explicit
  * head-office workflows after the development seed runs.
  */
-export async function seedHeroCarouselFixtures(database, storageRoot = mediaRoot()) {
+export async function seedHeroCarouselFixtures(database, storage) {
   if (!(await database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='hero_carousel_slides'").get())) return;
-  mkdirSync(storageRoot, { recursive: true });
+  const store = mediaStore(database, storage);
   const fixtureIds = heroCarouselFixtureSlides.map((slide) => slide.id);
   const fixturesPresent = Number((await database.prepare("SELECT COUNT(*) AS count FROM hero_carousel_slides WHERE id IN (?,?,?,?) AND development_fixture=1").get(...fixtureIds)).count) === heroCarouselFixtureSlides.length;
   const fixtureMediaPresent = Number((await database.prepare("SELECT COUNT(*) AS count FROM media_assets WHERE id IN (?,?,?,?)").get(...heroCarouselFixtureSlides.map((slide) => slide.mediaId))).count) === heroCarouselFixtureSlides.length;
-  const fixtureFilesPresent = heroCarouselFixtureSlides.every((slide) => existsSync(resolve(storageRoot, `${slide.mediaId}.webp`)));
+  let fixtureFilesPresent = true;
+  for (const slide of heroCarouselFixtureSlides) if (!(await store.exists(`${slide.mediaId}.webp`))) { fixtureFilesPresent = false; break; }
   if (fixturesPresent && fixtureMediaPresent && fixtureFilesPresent) return;
   const INSERT_MEDIA = `INSERT INTO media_assets(
     id,storage_key,original_filename,mime_type,size_bytes,width,height,title,description,alt_text,scope,branch_id,
@@ -203,12 +228,11 @@ export async function seedHeroCarouselFixtures(database, storageRoot = mediaRoot
   const statements = [];
   for (const [position, slide] of heroCarouselFixtureSlides.entries()) {
     const staticPath = resolve("public", "development-fixtures", slide.file);
-    const mediaPath = resolve(storageRoot, `${slide.mediaId}.webp`);
-    if (!existsSync(mediaPath)) copyFileSync(staticPath, mediaPath);
-    const bytes = readFileSync(mediaPath);
-    const staticBytes = statSync(mediaPath);
+    const storageKey = `${slide.mediaId}.webp`;
+    let bytes = await store.get(storageKey);
+    if (!bytes) { bytes = readFileSync(staticPath); await store.put(storageKey, bytes, { onConflict: "ignore" }); }
     const hash = createHash("sha256").update(bytes).digest("hex");
-    statements.push([INSERT_MEDIA, slide.mediaId, `${slide.mediaId}.webp`, slide.file, "image/webp", staticBytes.size, 1600, 900, slide.title, slide.description, slide.alt,
+    statements.push([INSERT_MEDIA, slide.mediaId, `${slide.mediaId}.webp`, slide.file, "image/webp", bytes.length, 1600, 900, slide.title, slide.description, slide.alt,
       "Local neutral development illustration; not approved for public use.", "Project-local generated fixture; ownership and production use have not been reviewed.", now, now, hash]);
     statements.push([INSERT_SLIDE, slide.id, slide.mediaId, slide.title, slide.description, slide.destination, position, now, now]);
   }
