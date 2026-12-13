@@ -1,5 +1,5 @@
 # Hosted CLIENT DEMO image (synthetic data only). See docs/CLIENT_DEMO_HOSTING.md.
-# Requires Node 22.5+ for the built-in node:sqlite module used by the data layer.
+# The data layer uses libSQL (@libsql/client), which also opens plain SQLite files.
 FROM node:24-slim
 WORKDIR /app
 

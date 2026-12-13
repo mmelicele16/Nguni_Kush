@@ -45,9 +45,9 @@ export function resolveDatabaseTarget(environment = process.env) {
     return { kind: "remote", url: remoteUrl, authToken: environment.NGUNI_KUSH_DB_AUTH_TOKEN || undefined, label: remoteUrl };
   }
   const configured = environment.NGUNI_KUSH_DB_PATH;
-  const path = configured || resolve(process.cwd(), ".local", "nguni-kush-development.sqlite");
+  const path = configured || resolve(/* turbopackIgnore: true */ process.cwd(), ".local", "nguni-kush-development.sqlite");
   if (path === ":memory:") return { kind: "memory", url: ":memory:", label: ":memory:" };
-  const absolute = resolve(path);
+  const absolute = resolve(/* turbopackIgnore: true */ path);
   return { kind: "file", url: `file:${absolute.replaceAll("\\", "/")}`, path: absolute, label: absolute };
 }
 
