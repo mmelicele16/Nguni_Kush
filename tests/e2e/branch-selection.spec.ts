@@ -8,14 +8,12 @@ test("selected placeholder branch is reflected in the storefront", async ({ page
   await page.screenshot({ path: test.info().outputPath(`customer-home-mobile-${project}.png`), fullPage: true });
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  const branchPicker = page.getByRole("button", { name: "Choose a preview branch" });
-  await expect(page.getByRole("heading", { name: "One digital home. Four local shops." })).toBeVisible();
-  await expect(page.locator(".customer-branch-card")).toHaveCount(4);
-  await expect(page.locator(".customer-branch-select-card")).toHaveCount(0);
-  await branchPicker.click();
-  const branchSheet = page.getByRole("dialog", { name: "Choose a branch" });
-  await expect(branchSheet).toBeVisible();
-  await branchSheet.getByRole("button", { name: /Branch 03 · placeholder/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Four shops\.\s*One Nguni Kush\./ })).toBeVisible();
+  const branchSelect = page.getByRole("combobox", { name: "Your branch" });
+  await expect(branchSelect.locator("option")).toHaveCount(5);
+  await branchSelect.selectOption("development-branch-03");
+  await expect(page).toHaveURL("/");
+  await page.getByRole("link", { name: /View Branch 03 · placeholder/ }).click();
   await expect(page).toHaveURL(/\/branches\/development-branch-03$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Branch 03 · placeholder");
   await expect(page.locator(".branch-information-panel")).toContainText("No public listings configured");

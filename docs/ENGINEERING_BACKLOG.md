@@ -53,6 +53,16 @@ This is the project backlog for engineering quality follow-ups that do not block
 - **Scope:** Measure image decoding, memory and transfer volume for a large library of maximum-size local assets. Consider local-generated thumbnails or responsive private variants, while preserving source bytes, media authorization and cache privacy. Review canvas memory behavior on low-memory mobile devices.
 - **Acceptance:** Capture measured transfer/decode behavior for representative files and viewports; size previews without exposing storage keys or public URLs; verify authorization and original-file integrity after any derivative/thumbnail work.
 
+### UX-04 — Replace the reference shop photo on the home page
+
+- **State:** open. **Scope:** `/`.
+- **Acceptance:** an owned or licensed photo of a Nguni Kush shop, supplied by the client, replaces `store-interior-reference.jpg` and its caption.
+
+### UX-05 — Remove styles left behind by the previous home page
+
+- **State:** open. **Scope:** `src/app/design-system.css`, `src/app/globals.css`.
+- **Acceptance:** rules for the unused `customer-editorial-hero`, `customer-branch-*`, `customer-studies`, `customer-boundary`, `product-grid`, `product-card` and `category-nav` classes are removed (leaving `demo-product-card` untouched), with screenshots showing no change to other pages.
+
 ## Resolved investigations
 
 ### BUILD-01 — Windows Next.js static-generation EPERM

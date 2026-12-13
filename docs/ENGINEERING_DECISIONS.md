@@ -156,4 +156,4 @@ Payment state lives in a separate `local_simulation_eft_payments` row whose only
 
 **Trade-offs.** Every query is now a network round trip on a hosted database, so the Vercel function region should match the Turso region (`dub1` with AWS Ireland). Local file transactions use a separate connection, so a competing writer waits up to 5 seconds before failing. On Windows the native SQLite handle is released only at garbage collection, so tests that delete a database file tolerate EPERM. Files in the database are loaded fully into memory, so this suits the demonstration, not a media library. A new runtime dependency (`@libsql/client`, with its native `libsql` binaries per platform) replaces the zero-dependency built-in SQLite; it is pinned through the lockfile.
 
-**Not yet verified.** A real Turso database and the first Vercel deployment.
+**Verification.** On 2026-12-13 a Turso database was provisioned and the first Vercel deployment served the storefront and a customer sign-in. The reviewer flow has not been exercised on the hosted site.

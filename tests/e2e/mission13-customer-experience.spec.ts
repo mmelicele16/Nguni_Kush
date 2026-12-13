@@ -2,9 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("public placeholder branch selection survives reload and is reflected in context", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Choose a preview branch" }).click();
-  const picker = page.getByRole("dialog", { name: "Choose a branch" });
-  await picker.getByRole("button", { name: /Branch 03 · placeholder/ }).click();
+  await page.getByRole("combobox", { name: "Your branch" }).selectOption("development-branch-03");
+  await page.getByRole("link", { name: /View Branch 03 · placeholder/ }).click();
   await expect(page.locator(".branch-information-panel")).toContainText("Branch 03 · placeholder");
   await expect(page).toHaveURL(/\/branches\/development-branch-03$/);
   await page.reload();
@@ -150,14 +149,10 @@ test("public navigation is keyboard accessible and layouts fit target widths", a
     if (await page.getByRole("link", { name: "Skip to content" }).evaluate((element) => element === document.activeElement)) break;
   }
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
-  await page.getByRole("button", { name: "Choose a preview branch" }).focus();
-  await page.keyboard.press("Enter");
-  const picker = page.getByRole("dialog", { name: "Choose a branch" });
-  await expect(picker).toBeVisible();
-  await page.screenshot({ path: test.info().outputPath(`mission13-branch-picker-mobile-${test.info().project.name}.png`) });
-  await page.keyboard.press("Escape");
-  await expect(picker).toBeHidden();
-  await expect(page.getByRole("button", { name: "Choose a preview branch" })).toBeFocused();
+  const branchSelect = page.getByRole("combobox", { name: "Your branch" });
+  await branchSelect.focus();
+  await expect(branchSelect).toBeFocused();
+  await page.screenshot({ path: test.info().outputPath(`mission13-branch-select-mobile-${test.info().project.name}.png`) });
   await page.screenshot({ path: test.info().outputPath(`mission13-storefront-mobile-nav-${test.info().project.name}.png`), fullPage: true });
 
   // Use a fresh page because full-page screenshots above temporarily alter

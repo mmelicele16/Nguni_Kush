@@ -66,6 +66,16 @@ Some existing selectors use context-specific values in addition to these root to
 - Use logical properties, flexible grids, `minmax(0, 1fr)`, and safe-area insets where fixed mobile navigation is present. Prevent page-level horizontal overflow.
 - Do not let fixed navigation obscure content or focused controls. Reserve bottom space and check drawers/dialogs against short viewports.
 
+### Customer home page (approved 2026-12-13)
+
+The project owner chose "option A" from three home page directions and asked for the same single-column arrangement on phone and desktop. It keeps the existing palette and replaces the earlier hero, numbered branch cards and development notices on `/` only.
+
+- Order: one-line demonstration notice, header, full-width shop photo, headline, branch dropdown, a divider drawn from the triangle band in the logo, four demonstration goods, the managed information carousel, footer.
+- Choosing a branch in the dropdown records the preference only. A separate "View" link opens the branch page, so keyboard users can move through the options without being navigated away.
+- Headlines use Besley (`--font-besley`, self-hosted by `next/font`), chosen to sit close to the logo lettering. Body text is unchanged.
+- The notice "Demonstration site. No real orders, payments or deliveries." and the line "Demonstration items, not real stock." must stay visible while the content is fixture data.
+- The shop photo is a third-party reference image, captioned as not being a Nguni Kush shop. Replace it with an owned, licensed photo before any use beyond the client demo.
+
 ## Components and interaction patterns
 
 - **Navigation:** preserve distinct customer, branch, and head-office information architecture. Use the existing active states and accessible names. Branch selection changes preview context only; it is not an authorization decision.
