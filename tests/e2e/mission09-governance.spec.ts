@@ -114,8 +114,17 @@ test("head office can review local governance, private evidence, notices, and hi
   await expect(preview.getByText("Version 2")).toBeVisible();
   await expect(preview.locator("img[alt^='Evidence preview']")).toBeVisible();
   await expect(preview.getByRole("link", { name: "Download private file" })).toBeVisible();
+  const closePreview = preview.getByRole("button", { name: "Close preview" });
+  const downloadPreview = preview.getByRole("link", { name: "Download private file" });
+  await expect(closePreview).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(downloadPreview).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(closePreview).toBeFocused();
   await page.screenshot({ path: `test-results/mission09-evidence-preview-${testInfo.project.name}.png`, fullPage: false });
-  await preview.getByRole("button", { name: "Close preview" }).click();
+  await page.keyboard.press("Escape");
+  await expect(preview).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Preview", exact: true }).first()).toBeFocused();
   await page.getByRole("button", { name: "Preview", exact: true }).nth(1).click();
   const pdfPreview = page.getByTitle("Preview of synthetic-evidence.pdf");
   await expect(pdfPreview).toBeVisible();

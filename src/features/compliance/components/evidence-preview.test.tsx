@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EvidencePreview, type EvidencePreviewItem } from "./evidence-preview";
 
@@ -23,6 +23,17 @@ describe("protected evidence preview states", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
     render(<EvidencePreview item={item} onClose={() => undefined} />);
     expect(screen.getByRole("status").textContent).toContain("Loading protected preview");
+  });
+
+  it("uses a native modal dialog and routes Escape through the close action", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
+    const onClose = vi.fn();
+    render(<EvidencePreview item={item} onClose={onClose} />);
+    const dialog = screen.getByRole("dialog", { name: "synthetic-evidence.pdf" });
+    expect(dialog.tagName).toBe("DIALOG");
+    expect(dialog.hasAttribute("open")).toBe(true);
+    fireEvent(dialog, new Event("cancel", { bubbles: true, cancelable: true }));
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("shows an actionable error state if access or retrieval fails", async () => {
