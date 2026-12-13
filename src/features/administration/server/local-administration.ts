@@ -76,7 +76,8 @@ export async function getSafeLocalAdministrationOverview(
       migrationsApplied: applied.size,
       migrationsPending: migrationNames.filter((name) => !applied.has(Number(name.split("_")[0]))).length,
       status: migrationNames.every((name) => applied.has(Number(name.split("_")[0]))) ? "current" : "pending",
-      databaseSizeBytes: safeFileSize(databasePath),
+      // libSQL runs local files in WAL mode, so recent writes sit in the -wal file until a checkpoint.
+      databaseSizeBytes: safeFileSize(databasePath) + safeFileSize(`${databasePath}-wal`),
     },
     localMediaSizeBytes: safeDirectorySize(mediaPath),
     dataset: {

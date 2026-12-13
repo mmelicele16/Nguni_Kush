@@ -19,7 +19,7 @@ afterEach(async () => { for (const database of databases.splice(0)) await databa
 describe("SQLite internal content and media adapter", () => {
   it("applies schema version 2 and keeps branch drafts scoped, versioned, archived and audited", async () => {
     const { database, source } = await createSource();
-    expect(await database.prepare("SELECT version FROM schema_migrations ORDER BY version").all()).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }, { version: 5 }, { version: 6 }, { version: 7 }, { version: 8 }, { version: 9 }, {version:10}, {version:11},{version:12},{version:13},{version:14},{version:15},{version:16},{ version: 17 }, { version: 18 }]);
+    expect(await database.prepare("SELECT version FROM schema_migrations ORDER BY version").all()).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }, { version: 5 }, { version: 6 }, { version: 7 }, { version: 8 }, { version: 9 }, {version:10}, {version:11},{version:12},{version:13},{version:14},{version:15},{version:16},{ version: 17 }, { version: 18 }, { version: 19 }]);
     const category = await source.createCategory({ name: "Internal notes" });
     const record = await source.createContent({ scope: "branch", branchId: "development-branch-01", title: "Local draft", body: "Private", categoryId: category.id, tags: ["staff"] },"Synthetic local operator (operator-test)");
     expect(await database.prepare("SELECT actor FROM internal_content_revisions WHERE record_id=?").get(record.id)).toEqual({actor:"Synthetic local operator (operator-test)"});

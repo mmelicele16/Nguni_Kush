@@ -50,7 +50,7 @@ Mission 10 adds permission-aware local dashboards, a management attention worksp
 
 Mission 11 adds internal-only product information management at `/head-office/products`, with read-only branch references at `/branch/product-information`. Records, configurable categories and descriptive attributes, protected internal media references, branch associations, review history, and administrative metrics are stored locally in SQLite. They remain unpublished. Internal acceptance does not imply public use, commercial availability, legal permission, stock, or pricing. No public catalogue or sales workflow is implemented.
 
-The application creates `.local/nguni-kush-development.sqlite` on first use using Node.js `node:sqlite`. SQL migrations are versioned under `src/data/sqlite/migrations/`. Seed the four generic branch placeholders idempotently with:
+The application creates `.local/nguni-kush-development.sqlite` on first use using the libSQL client (`@libsql/client`). SQL migrations are versioned under `src/data/sqlite/migrations/`. Seed the four generic branch placeholders idempotently with:
 
 ```powershell
 npm run db:seed

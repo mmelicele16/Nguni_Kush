@@ -12,7 +12,8 @@ const SESSION_COOKIE = "nguni_dev_session";
 const CSRF_COOKIE = "nguni_dev_csrf";
 const SESSION_SECONDS = 8 * 60 * 60;
 const SCRYPT_OPTIONS: { N: number; r: number; p: number; maxmem: number } = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
-const loginAttempts = new Map<string, { count: number; windowStart: number; lockedUntil: number }>();
+const THROTTLE_WINDOW_MS = 15 * 60_000;
+const THROTTLE_MAX_FAILURES = 8;
 
 type IdentityRow = { id: string; staff_id: string | null; username: string; status: string; staff_status?: string | null; display_name: string };
 type SessionRow = { id: string; identity_id: string; csrf_hash: string; expires_at: string; username: string; status: string; staff_status: string | null; staff_id: string | null; display_name: string };
@@ -108,9 +109,11 @@ export async function getLocalSignInRedirect(returnTo: string): Promise<string> 
 }
 
 export async function authenticate(username: string, password: string, remoteKey: string): Promise<{ identity: IdentityRow; session: { token: string; csrf: string } } | null> {
-  const now = Date.now(); const attempts = loginAttempts.get(remoteKey) ?? { count: 0, windowStart: now, lockedUntil: 0 };
+  const now = Date.now();
+  const throttleRow = await getDevelopmentDatabase().prepare("SELECT failures,window_started_at,locked_until FROM login_throttle WHERE throttle_key=?").get(remoteKey) as { failures: number; window_started_at: number; locked_until: number } | undefined;
+  const attempts = { count: throttleRow?.failures ?? 0, windowStart: throttleRow?.window_started_at ?? now, lockedUntil: throttleRow?.locked_until ?? 0 };
   if (attempts.lockedUntil > now) return null;
-  if (now - attempts.windowStart > 15 * 60_000) { attempts.count = 0; attempts.windowStart = now; }
+  if (now - attempts.windowStart > THROTTLE_WINDOW_MS) { attempts.count = 0; attempts.windowStart = now; }
   const row = await getDevelopmentDatabase().prepare(`SELECT i.id,i.staff_id,i.username,i.password_hash,i.password_salt,i.password_parameters,i.status,st.status AS staff_status,COALESCE(NULLIF(i.display_name,''),st.display_name,i.username) AS display_name FROM local_identities i LEFT JOIN staff_members st ON st.id=i.staff_id WHERE i.username=? COLLATE NOCASE`).get(username) as (IdentityRow & { password_hash: string; password_salt: string; password_parameters: string }) | undefined;
   let valid = false;
   if (row) {
@@ -121,11 +124,14 @@ export async function authenticate(username: string, password: string, remoteKey
     await derivePassword(password, Buffer.alloc(16), SCRYPT_OPTIONS); // comparable work for unknown usernames
   }
   if (!valid || !row) {
-    attempts.count += 1; if (attempts.count >= 8) attempts.lockedUntil = now + 15 * 60_000; loginAttempts.set(remoteKey, attempts);
+    attempts.count += 1; if (attempts.count >= THROTTLE_MAX_FAILURES) attempts.lockedUntil = now + THROTTLE_WINDOW_MS;
+    await getDevelopmentDatabase().prepare("INSERT INTO login_throttle(throttle_key,failures,window_started_at,locked_until) VALUES(?,?,?,?) ON CONFLICT(throttle_key) DO UPDATE SET failures=excluded.failures,window_started_at=excluded.window_started_at,locked_until=excluded.locked_until").run(remoteKey, attempts.count, attempts.windowStart, attempts.lockedUntil);
+    // Expired rows hold nothing worth keeping; trim them opportunistically.
+    await getDevelopmentDatabase().prepare("DELETE FROM login_throttle WHERE locked_until<? AND window_started_at<?").run(now, now - THROTTLE_WINDOW_MS);
     await appendAudit("authentication.rejected", null, row?.id ?? null, row?.staff_id ?? null);
     return null;
   }
-  loginAttempts.delete(remoteKey);
+  if (throttleRow) await getDevelopmentDatabase().prepare("DELETE FROM login_throttle WHERE throttle_key=?").run(remoteKey);
   const db = getDevelopmentDatabase(); const token = randomBytes(32).toString("hex"); const csrf = randomBytes(32).toString("hex");
   const id = randomUUID(); const timestamp = new Date().toISOString(); const expiresAt = new Date(now + SESSION_SECONDS * 1000).toISOString();
   await db.prepare("INSERT INTO local_sessions(id,identity_id,token_hash,csrf_hash,created_at,expires_at,last_seen_at) VALUES(?,?,?,?,?,?,?)")

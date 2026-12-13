@@ -57,6 +57,20 @@ describe("local development identity and authorization", () => {
     await db().prepare("UPDATE local_identities SET status='active' WHERE id=?").run(identity.id);
   });
 
+  it("locks sign-in after repeated failures, keeps the lock in the database, and clears it on success", async () => {
+    const key = "local:throttle-subject";
+    for (let attempt = 0; attempt < 8; attempt += 1) expect(await authenticate("test-admin", "wrong-password-attempt", key)).toBeNull();
+    // Locked: even the correct password is refused until the lock expires.
+    expect(await authenticate("test-admin", password, key)).toBeNull();
+    const row = await db().prepare("SELECT failures,locked_until FROM login_throttle WHERE throttle_key=?").get(key) as { failures: number; locked_until: number };
+    expect(row.failures).toBe(8);
+    expect(row.locked_until).toBeGreaterThan(Date.now());
+    // Expired lock: the correct password works and the counter is removed.
+    await db().prepare("UPDATE login_throttle SET locked_until=?,window_started_at=? WHERE throttle_key=?").run(Date.now() - 1, Date.now() - 1000, key);
+    expect(await authenticate("test-admin", password, key)).not.toBeNull();
+    expect(await db().prepare("SELECT 1 FROM login_throttle WHERE throttle_key=?").get(key)).toBeUndefined();
+  });
+
   it("checks same-origin CSRF state and revokes a session at sign out", async () => {
     const token = admin!.session.token; const csrf = admin!.session.csrf;
     const request = new Request("http://localhost:3000/api/dev/access/staff", { method: "POST", headers: { origin: "http://localhost:3000", cookie: `${localAuthCookies.session}=${token}; ${localAuthCookies.csrf}=${csrf}`, "x-csrf-token": csrf } });

@@ -18,7 +18,7 @@ Open **http://localhost:3000**. If another local app uses that port, Next.js may
 
 ## Local database initialization
 
-The server uses Node.js built-in SQLite. On first database access, the application creates `.local/nguni-kush-development.sqlite`, applies the numbered forward-only migrations in `src/data/sqlite/migrations/`, and seeds missing generic organisation and branch placeholders. `npm run db:seed` repeats the deterministic seed operation safely: existing branch edits, inventory movements and quantities, accounts, baskets and simulated orders are preserved. There is no dataset reset or delete-all action in this console.
+The server uses SQLite through the libSQL client. On first database access, the application creates `.local/nguni-kush-development.sqlite`, applies the numbered forward-only migrations in `src/data/sqlite/migrations/`, and seeds missing generic organisation and branch placeholders. `npm run db:seed` repeats the deterministic seed operation safely: existing branch edits, inventory movements and quantities, accounts, baskets and simulated orders are preserved. There is no dataset reset or delete-all action in this console.
 
 Local database and uploaded-media files stay under the ignored `.local/` folder (unless a developer has set a different local path). The administration diagnostics show schema/migration status and storage sizes but do not expose filesystem paths or environment values. Take local backups manually before any operation outside the documented idempotent seed procedure.
 
