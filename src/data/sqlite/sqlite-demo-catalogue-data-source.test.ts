@@ -1,6 +1,7 @@
 // @vitest-environment node
-import { openLocalDatabase, type Database } from "@/data/sqlite/database.mjs";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { openLocalDatabase } from "@/data/sqlite/database.mjs";
+import { existsSync, mkdtempSync, readFileSync} from "node:fs";
+import { removeDirectory } from "@/test-support/remove-directory";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -10,7 +11,7 @@ import { SqliteInventoryDataSource } from "./sqlite-inventory-data-source";
 import { SqliteProductInformationDataSource } from "./sqlite-product-information-data-source";
 
 const temporary:string[]=[];
-afterEach(()=>{for(const path of temporary.splice(0))rmSync(path,{recursive:true,force:true});});
+afterEach(()=>{for(const path of temporary.splice(0))removeDirectory(path);});
 async function create(){const folder=mkdtempSync(join(tmpdir(),"nguni-demo-catalogue-"));temporary.push(folder);const dbPath=join(folder,"catalogue.sqlite");const db=await openLocalDatabase(dbPath);await applyMigrations(db);await seedDevelopmentDatabase(db);await seedSyntheticCatalogue(db,join(folder,"media"));return{folder,dbPath,db,source:new SqliteDemoCatalogueDataSource(db)};}
 
 describe("synthetic merchandise catalogue adapter",()=>{

@@ -25,13 +25,17 @@ export function getDevelopmentDatabase() {
   const target = resolveDatabaseTarget();
   let state = globalStore[databaseKey];
   if (!state || state.label !== target.label) {
-    state = { label: target.label, target, database: null, maintenance: Promise.resolve(), initialised: false };
+    state = { label: target.label, target, database: null, maintenance: Promise.resolve(), initialised: false, migrationCount: -1 };
     state.database = openDatabase(target);
     globalStore[databaseKey] = state;
   }
-  if (!state.initialised || target.kind !== "remote") {
+  // Set up once per process. A local file also re-runs setup when a migration
+  // file has been added, so a hot-reloaded development server picks it up.
+  const migrationCount = target.kind === "file" ? migrationFileCount() : state.migrationCount;
+  if (!state.initialised || migrationCount !== state.migrationCount) {
     const database = state.database;
     state.initialised = true;
+    state.migrationCount = migrationCount;
     state.maintenance = state.maintenance.then(async () => {
       const connection = await database;
       await applyMigrations(connection);
@@ -40,7 +44,7 @@ export function getDevelopmentDatabase() {
       await seedSyntheticCatalogue(connection, mediaRoot());
     });
     // A failed setup must be retried by the next caller instead of being cached forever.
-    state.maintenance.catch(() => { state.initialised = false; state.maintenance = Promise.resolve(); });
+    state.maintenance.catch(() => { state.initialised = false; state.migrationCount = -1; state.maintenance = Promise.resolve(); });
   }
   return new ReadyDatabase(state);
 }
@@ -135,15 +139,17 @@ export async function seedSyntheticCatalogue(database, storageRoot = mediaRoot()
   await database.batch(statements);
 }
 
+const migrationDirectory = () => resolve("src/data/sqlite/migrations");
+const migrationFileCount = () => readdirSync(migrationDirectory()).filter((name) => name.endsWith(".sql")).length;
+
 export async function applyMigrations(database) {
   await database.exec("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY NOT NULL, name TEXT NOT NULL, applied_at TEXT NOT NULL);");
-  const migrationDirectory = resolve("src/data/sqlite/migrations");
-  const migrationFiles = readdirSync(migrationDirectory).filter((name) => name.endsWith(".sql")).sort();
+  const migrationFiles = readdirSync(migrationDirectory()).filter((name) => name.endsWith(".sql")).sort();
   for (const name of migrationFiles) {
     const version = Number(name.split("_")[0]);
     const alreadyApplied = await database.prepare("SELECT version FROM schema_migrations WHERE version = ?").get(version);
     if (alreadyApplied) continue;
-    const sql = readFileSync(join(migrationDirectory, name), "utf8");
+    const sql = readFileSync(join(migrationDirectory(), name), "utf8");
     await database.transaction(async (transaction) => {
       await transaction.exec(sql);
       await transaction.prepare("INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)").run(version, name, new Date().toISOString());

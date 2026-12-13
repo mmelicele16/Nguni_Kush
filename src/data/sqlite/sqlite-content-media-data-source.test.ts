@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
+import { removeDirectory } from "@/test-support/remove-directory";
 import { openDatabase, openLocalDatabase, type Database } from "@/data/sqlite/database.mjs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -87,6 +88,6 @@ describe("SQLite internal content and media adapter", () => {
       const collection=await source.saveCollection({name:"Synthetic persistent set",description:"Test only"},"Synthetic reviewer");await source.setMediaCollections(media.id,[collection.id],"Synthetic curator");await source.assignMediaReviewer(media.id,"reviewer-id","author-id","Synthetic curator");await source.submitMediaForReview(media.id,"author-id","Synthetic author");
       await database.close();database=await openLocalDatabase(path);await applyMigrations(database);source=new SqliteContentMediaDataSource(database);storage=new LocalMediaFileStorage(storageDirectory);
       const restored=await source.getMedia(media.id);expect(restored).toMatchObject({contentSha256:"b".repeat(64),hasTransparency:true,sourceMediaId:original.id,versionNumber:2,transformationMetadata:{rotateDegrees:90,width:4,height:3},collectionIds:[collection.id],assignedReviewerIdentityId:"reviewer-id",reviewStatus:"pending_review"});expect(restored?.reviewEvents).toHaveLength(2);expect(await source.listCollections()).toContainEqual(expect.objectContaining({id:collection.id,name:"Synthetic persistent set"}));expect(storage.read(derivativeKey)).toEqual(derivativeBytes);expect(storage.read(originalKey)).toEqual(originalBytes);await database.close();
-    } finally { rmSync(directory,{recursive:true,force:true}); }
+    } finally { removeDirectory(directory); }
   });
 });

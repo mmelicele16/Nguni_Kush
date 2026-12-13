@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it } from "vitest";
-import { openDatabase, openLocalDatabase, type Database } from "@/data/sqlite/database.mjs";
-import { mkdtempSync, rmSync } from "node:fs";
+import { openDatabase, openLocalDatabase } from "@/data/sqlite/database.mjs";
+import { mkdtempSync } from "node:fs";
+import { removeDirectory } from "@/test-support/remove-directory";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { BranchUpdate } from "@/features/management/domain/models";
@@ -10,7 +11,7 @@ import { SqliteManagementDataSource } from "./sqlite-management-data-source";
 
 const temporaryDirectories: string[] = [];
 afterEach(() => {
-  for (const directory of temporaryDirectories.splice(0)) rmSync(directory, { recursive: true, force: true });
+  for (const directory of temporaryDirectories.splice(0)) removeDirectory(directory);
 });
 
 describe("local SQLite management adapter", () => {
@@ -54,7 +55,7 @@ describe("local SQLite management adapter", () => {
     expect(activity).toHaveLength(2);
     expect(activity.map((event) => event.scope).sort()).toEqual(["branch", "organization"]);
     expect(activity[0].actor).toBe("Synthetic local operator (operator-test)");
-    expect(async () => await database.prepare("DELETE FROM audit_events").run()).toThrow("append-only");
+    await expect((async () => await database.prepare("DELETE FROM audit_events").run())()).rejects.toThrow("append-only");
     await database.close();
   });
 

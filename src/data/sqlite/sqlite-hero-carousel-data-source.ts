@@ -208,9 +208,9 @@ export class SqliteHeroCarouselDataSource implements HeroCarouselDataSource {
     await this.db.prepare("INSERT INTO access_audit_events(actor_identity_id,action,occurred_at,details_json) VALUES(?,?,?,?)").run(actorId,action,new Date().toISOString(),JSON.stringify(details));
   }
 
-  private async transaction(run: () => void): Promise<void> {
+  private async transaction(run: () => Promise<void> | void): Promise<void> {
     await this.db.transaction(async () => {
-      run();
+      await run();
 
       });
   }

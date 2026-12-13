@@ -2,7 +2,8 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { openLocalDatabase, type Database } from "@/data/sqlite/database.mjs";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
+import { removeDirectory } from "@/test-support/remove-directory";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { applyMigrations, seedDevelopmentDatabase, seedHeroCarouselFixtures } from "./sqlite-core.mjs";
@@ -12,7 +13,7 @@ const openDatabases: Database[] = [];
 const testDirectories: string[] = [];
 afterEach(async () => {
   for (const database of openDatabases.splice(0)) await database.close();
-  for (const directory of testDirectories.splice(0)) rmSync(directory, { recursive: true, force: true });
+  for (const directory of testDirectories.splice(0)) removeDirectory(directory);
 });
 
 describe("SQLite hero carousel adapter", () => {

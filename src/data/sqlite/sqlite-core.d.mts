@@ -1,4 +1,4 @@
-import type { Database, DatabaseTarget } from "./database.mjs";
+import type { Database } from "./database.mjs";
 
 export { Database, openDatabase, resolveDatabaseTarget } from "./database.mjs";
 export type { DatabaseTarget, RunResult, SqlRow, SqlValue, Statement } from "./database.mjs";

@@ -1,12 +1,13 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it } from "vitest";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { removeDirectory } from "@/test-support/remove-directory";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { LocalMediaFileStorage } from "./local-media-file-storage";
 
 const directories: string[] = [];
-afterEach(() => { for (const path of directories.splice(0)) rmSync(path, { recursive: true, force: true }); });
+afterEach(() => { for (const path of directories.splice(0)) removeDirectory(path); });
 
 describe("local media file storage", () => {
   it("stores and reads bytes only under a generated media key, then removes them", () => {

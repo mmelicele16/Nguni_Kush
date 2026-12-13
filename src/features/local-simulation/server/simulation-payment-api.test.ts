@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync} from "node:fs";
+import { removeDirectory } from "@/test-support/remove-directory";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -86,7 +87,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await db().close();
   setSimulationProofDirectoryForTests(null);
-  rmSync(proofDirectory, { recursive: true, force: true });
+  removeDirectory(proofDirectory);
   delete process.env.NGUNI_KUSH_DB_PATH;
   vi.unstubAllEnvs();
 });
@@ -217,11 +218,11 @@ describe("head-office review", () => {
 describe("database integrity", () => {
   it("rejects illegal status transitions and edits to proofs and reviews", async () => {
     const id = (await placeEftOrder(customer)).eftPayment!.id;
-    expect(async () => await db().prepare("UPDATE local_simulation_eft_payments SET status='verified',version=version+1 WHERE id=?").run(id)).toThrow(/invalid simulated EFT payment transition/);
-    expect(async () => await db().prepare("UPDATE local_simulation_eft_payments SET amount_zar_cents=1,status='proof_submitted',version=version+1 WHERE id=?").run(id)).toThrow(/invalid simulated EFT payment transition/);
-    expect(async () => await db().prepare("DELETE FROM local_simulation_eft_payments WHERE id=?").run(id)).toThrow(/append-only/);
-    expect(async () => await db().prepare("UPDATE local_simulation_payment_proofs SET byte_size=1").run()).toThrow(/immutable/);
-    expect(async () => await db().prepare("DELETE FROM local_simulation_payment_reviews").run()).toThrow(/append-only/);
-    expect(async () => await db().prepare("DELETE FROM local_simulation_orders").run()).toThrow(/append-only/);
+    await expect((async () => await db().prepare("UPDATE local_simulation_eft_payments SET status='verified',version=version+1 WHERE id=?").run(id))()).rejects.toThrow(/invalid simulated EFT payment transition/);
+    await expect((async () => await db().prepare("UPDATE local_simulation_eft_payments SET amount_zar_cents=1,status='proof_submitted',version=version+1 WHERE id=?").run(id))()).rejects.toThrow(/invalid simulated EFT payment transition/);
+    await expect((async () => await db().prepare("DELETE FROM local_simulation_eft_payments WHERE id=?").run(id))()).rejects.toThrow(/append-only/);
+    await expect((async () => await db().prepare("UPDATE local_simulation_payment_proofs SET byte_size=1").run())()).rejects.toThrow(/immutable/);
+    await expect((async () => await db().prepare("DELETE FROM local_simulation_payment_reviews").run())()).rejects.toThrow(/append-only/);
+    await expect((async () => await db().prepare("DELETE FROM local_simulation_orders").run())()).rejects.toThrow(/append-only/);
   });
 });

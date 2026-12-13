@@ -84,9 +84,9 @@ export class SqliteManagementDataSource implements ManagementDataSource {
     }));
   }
 
-  private async inTransaction(operation: () => void): Promise<void> {
+  private async inTransaction(operation: () => Promise<void> | void): Promise<void> {
     await this.database.transaction(async () => {
-      operation();
+      await operation();
 
       });
   }

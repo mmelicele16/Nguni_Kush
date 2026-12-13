@@ -362,9 +362,9 @@ export class SqliteContentMediaDataSource implements ContentMediaDataSource {
             .run(scope, targetId, action, actor, new Date().toISOString(), JSON.stringify(changes));
   }
 
-  private async transaction(operation: () => void): Promise<void> {
+  private async transaction(operation: () => Promise<void> | void): Promise<void> {
     await this.database.transaction(async () => {
-      operation();
+      await operation();
 
       });
   }

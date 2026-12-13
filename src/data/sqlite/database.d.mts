@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- rows are shaped by SQL text and cast at each call site, as with the node:sqlite types this replaces */
 export type SqlValue = null | number | bigint | string | Uint8Array;
 export type SqlRow = Record<string, any>;
 export interface RunResult { changes: number; lastInsertRowid: number }

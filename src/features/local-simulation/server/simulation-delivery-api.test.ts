@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
+import { removeDirectory } from "@/test-support/remove-directory";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -99,7 +100,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await db().close();
   setSimulationProofDirectoryForTests(null);
-  rmSync(proofDirectory, { recursive: true, force: true });
+  removeDirectory(proofDirectory);
   delete process.env.NGUNI_KUSH_DB_PATH;
   vi.unstubAllEnvs();
 });
@@ -235,15 +236,15 @@ describe("database integrity", () => {
     const held = await placed(customer, "eft");
     const failed = (await (await place(customer, "failed")).json() as { order: SimulationOrder }).order;
     const update = async (id: string, status: string, version: number) => await db().prepare("UPDATE local_simulation_deliveries SET status=?,version=? WHERE id=?").run(status, version, id);
-    expect(async () => await update(paid.delivery!.id, "delivered", 2)).toThrow(/invalid simulated delivery transition/);
-    expect(async () => await update(paid.delivery!.id, "dispatched", 5)).toThrow(/invalid simulated delivery transition/);
-    expect(async () => await update(held.delivery!.id, "preparing", 2)).toThrow(/invalid simulated delivery transition/);
-    expect(async () => await db().prepare("UPDATE local_simulation_deliveries SET method='collection' WHERE id=?").run(paid.delivery!.id)).toThrow(/invalid simulated delivery transition/);
-    expect(async () => await db().prepare("DELETE FROM local_simulation_deliveries WHERE id=?").run(paid.delivery!.id)).toThrow(/append-only/);
-    expect(async () => await db().prepare("UPDATE local_simulation_delivery_events SET note='x' WHERE delivery_id=?").run(paid.delivery!.id)).toThrow(/immutable/);
-    expect(async () => await db().prepare("DELETE FROM local_simulation_delivery_events WHERE delivery_id=?").run(paid.delivery!.id)).toThrow(/append-only/);
+    await expect((async () => await update(paid.delivery!.id, "delivered", 2))()).rejects.toThrow(/invalid simulated delivery transition/);
+    await expect((async () => await update(paid.delivery!.id, "dispatched", 5))()).rejects.toThrow(/invalid simulated delivery transition/);
+    await expect((async () => await update(held.delivery!.id, "preparing", 2))()).rejects.toThrow(/invalid simulated delivery transition/);
+    await expect((async () => await db().prepare("UPDATE local_simulation_deliveries SET method='collection' WHERE id=?").run(paid.delivery!.id))()).rejects.toThrow(/invalid simulated delivery transition/);
+    await expect((async () => await db().prepare("DELETE FROM local_simulation_deliveries WHERE id=?").run(paid.delivery!.id))()).rejects.toThrow(/append-only/);
+    await expect((async () => await db().prepare("UPDATE local_simulation_delivery_events SET note='x' WHERE delivery_id=?").run(paid.delivery!.id))()).rejects.toThrow(/immutable/);
+    await expect((async () => await db().prepare("DELETE FROM local_simulation_delivery_events WHERE delivery_id=?").run(paid.delivery!.id))()).rejects.toThrow(/append-only/);
     const now = new Date().toISOString();
-    expect(async () => await db().prepare("INSERT INTO local_simulation_deliveries(id,order_id,identity_id,branch_id,method,status,version,created_at,updated_at) VALUES(?,?,?,?,?,?,1,?,?)")
-          .run(randomUUID(), failed.id, customer.identity, failed.branchId, "courier", "preparing", now, now)).toThrow(/needs a paid or awaiting-transfer test order/);
+    await expect((async () => await db().prepare("INSERT INTO local_simulation_deliveries(id,order_id,identity_id,branch_id,method,status,version,created_at,updated_at) VALUES(?,?,?,?,?,?,1,?,?)")
+                .run(randomUUID(), failed.id, customer.identity, failed.branchId, "courier", "preparing", now, now))()).rejects.toThrow(/needs a paid or awaiting-transfer test order/);
   });
 });

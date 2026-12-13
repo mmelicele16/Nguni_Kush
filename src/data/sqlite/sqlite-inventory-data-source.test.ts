@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { openDatabase, type Database } from "@/data/sqlite/database.mjs";
+import { openDatabase } from "@/data/sqlite/database.mjs";
 import { applyMigrations, seedDevelopmentDatabase } from "./sqlite-core.mjs";
 import { SqliteInventoryDataSource } from "./sqlite-inventory-data-source";
 
@@ -17,7 +17,7 @@ describe("local neutral inventory adapter",()=>{
     const source=new SqliteInventoryDataSource(database);const item=(await source.list("development-branch-01"))[0];
     await source.record({itemId:item.itemId,branchId:item.branchId,kind:"receipt",delta:4,reason:"Synthetic test receipt",actorId:"test-actor",actorLabel:"Test operator"});
     expect((await source.list(item.branchId)).find((record)=>record.itemId===item.itemId)?.onHand).toBe(4);
-    expect(async ()=>await source.record({itemId:item.itemId,branchId:item.branchId,kind:"adjustment",delta:-5,reason:"Would go below zero",actorId:"test-actor",actorLabel:"Test operator"})).toThrow("negative");
+    await expect((async ()=>await source.record({itemId:item.itemId,branchId:item.branchId,kind:"adjustment",delta:-5,reason:"Would go below zero",actorId:"test-actor",actorLabel:"Test operator"}))()).rejects.toThrow("negative");
     expect(await source.movements(item.branchId)).toHaveLength(1);
     expect(await database.prepare("SELECT COUNT(*) AS count FROM access_audit_events WHERE action='inventory.movement_recorded'").get()).toEqual({count:1});
     await source.setThreshold(item.itemId,item.branchId,5,"test-actor");

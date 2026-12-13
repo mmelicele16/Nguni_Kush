@@ -2,7 +2,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { randomBytes } from "node:crypto";
 import { deflateSync } from "node:zlib";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
+import { removeDirectory } from "@/test-support/remove-directory";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GET as getMediaFile } from "@/app/api/dev/management/media/[mediaId]/file/route";
@@ -53,7 +54,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await getDevelopmentDatabase().close();
-  rmSync(mediaDirectory, { recursive: true, force: true });
+  removeDirectory(mediaDirectory);
   delete process.env.NGUNI_KUSH_DB_PATH; delete process.env.NGUNI_KUSH_MEDIA_PATH;
   vi.unstubAllEnvs();
 });

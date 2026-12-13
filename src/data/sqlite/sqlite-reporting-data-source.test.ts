@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { openDatabase, type Database } from "@/data/sqlite/database.mjs";
+import { openDatabase } from "@/data/sqlite/database.mjs";
 import { describe, expect, it } from "vitest";
 import { applyMigrations, seedDevelopmentDatabase } from "./sqlite-core.mjs";
 import { SqliteReportingDataSource } from "./sqlite-reporting-data-source";
@@ -47,10 +47,10 @@ describe("SQLite reporting",()=>{
     expect((await service.branch(branchUser,"development-branch-01"))?.metrics.map(x=>x.id)).not.toContain("pending");
     expect((await service.branch(branchUser,"development-branch-01"))?.metrics.map(x=>x.id)).not.toContain("unread");
     expect((await service.branch(branchUser,"development-branch-01"))?.staff).toHaveLength(1);
-    expect(async ()=>await service.branch(branchUser,"development-branch-02")).toThrow("Branch workspace is unavailable");
-    expect(async ()=>await service.headOffice(branchUser)).toThrow("Reporting is unavailable");
+    await expect((async ()=>await service.branch(branchUser,"development-branch-02"))()).rejects.toThrow("Branch workspace is unavailable");
+    await expect((async ()=>await service.headOffice(branchUser))()).rejects.toThrow("Reporting is unavailable");
     const unauthorizedFilters=parseReportFilters(new URLSearchParams("report=deadlines"));
-    if("value" in unauthorizedFilters) expect(async ()=>await service.report(branchUser,unauthorizedFilters.value)).toThrow("Head-office reporting permission is required");
+    if("value" in unauthorizedFilters) await expect((async ()=>await service.report(branchUser,unauthorizedFilters.value))()).rejects.toThrow("Head-office reporting permission is required");
     const exportFilters=parseReportFilters(new URLSearchParams("report=deadlines"));
     if("value" in exportFilters) await service.export(headOffice,exportFilters.value);
     expect((await db.prepare("SELECT COUNT(*) n FROM access_audit_events WHERE action='report.csv_export'").get() as {n:number}).n).toBe(1);

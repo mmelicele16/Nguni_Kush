@@ -1,13 +1,14 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it } from "vitest";
-import { openLocalDatabase, type Database } from "@/data/sqlite/database.mjs";
-import { mkdtempSync, rmSync } from "node:fs";
+import { openLocalDatabase } from "@/data/sqlite/database.mjs";
+import { mkdtempSync } from "node:fs";
+import { removeDirectory } from "@/test-support/remove-directory";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { applyMigrations, seedDevelopmentDatabase } from "./sqlite-core.mjs";
 
 const temporaryDirectories: string[] = [];
-afterEach(() => { for (const directory of temporaryDirectories.splice(0)) rmSync(directory,{recursive:true,force:true}); });
+afterEach(() => { for (const directory of temporaryDirectories.splice(0)) removeDirectory(directory); });
 
 describe("local identity SQLite migration", () => {
   it("preserves staff, membership, role assignment, and audit records when the database is reopened", async () => {

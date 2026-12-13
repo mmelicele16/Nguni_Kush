@@ -95,7 +95,7 @@ describe("local development identity and authorization", () => {
     expect(deniedStaffApi.response?.status).toBe(403);
     expect(protectedBranchResponse?.status).toBe(403);
     const secondStaff = await createStaff({staffIdentifier:"DEV-OTHER-01",displayName:"Other local staff",email:"",phone:"",jobTitle:"Operator",status:"active"},adminPrincipal);
-    expect(async ()=>await assignRoles(secondStaff.id,["head-office-administrator"],allowed.principal!)).toThrow(/explicitly authorized administrator/);
+    await expect((async ()=>await assignRoles(secondStaff.id,["head-office-administrator"],allowed.principal!))()).rejects.toThrow(/explicitly authorized administrator/);
     const auditor = await createStaff({staffIdentifier:"DEV-AUD-01",displayName:"Local auditor",email:"",phone:"",jobTitle:"Auditor",status:"active"},adminPrincipal);
     await provisionAccount(auditor.id,"read-only-auditor-test",password,adminPrincipal);
     await assignBranches(auditor.id,["development-branch-01"],adminPrincipal);

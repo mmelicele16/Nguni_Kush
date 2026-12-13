@@ -8,8 +8,8 @@ const directory = resolve("src/data/sqlite/migrations");
 const files = readdirSync(directory).filter((name) => name.endsWith(".sql")).sort();
 
 async function apply(database: Database, name: string) {
-  await database.exec("BEGIN IMMEDIATE;");
-  try { await database.exec(readFileSync(join(directory, name), "utf8")); await database.exec("COMMIT;"); } catch (error) { await database.exec("ROLLBACK;"); throw error; }
+  const sql = readFileSync(join(directory, name), "utf8");
+  await database.transaction(async (transaction) => { await transaction.exec(sql); });
 }
 
 describe("migration 015 simulated EFT rebuild", () => {
@@ -35,10 +35,10 @@ describe("migration 015 simulated EFT rebuild", () => {
       .toEqual([{ id: "o1", status: "simulated_success", payment_outcome: "succeeded", payment_method: "simulated_outcome", total_zar_cents: 1000 }]);
     expect(await database.prepare("SELECT order_id,quantity,line_total_zar_cents FROM local_simulation_order_lines").all()).toEqual([{ order_id: "o1", quantity: 2, line_total_zar_cents: 1000 }]);
     expect((await database.prepare("PRAGMA foreign_key_check").all()).length).toBe(fkBefore);
-    expect(async () => await database.prepare("DELETE FROM local_simulation_orders").run()).toThrow(/append-only/);
-    expect(async () => await database.prepare("UPDATE local_simulation_order_lines SET quantity=1").run()).toThrow(/immutable/);
+    await expect((async () => await database.prepare("DELETE FROM local_simulation_orders").run())()).rejects.toThrow(/append-only/);
+    await expect((async () => await database.prepare("UPDATE local_simulation_order_lines SET quantity=1").run())()).rejects.toThrow(/immutable/);
     // An EFT outcome is only valid together with the EFT method and status.
-    expect(async () => await database.prepare("INSERT INTO local_simulation_orders(id,reference,identity_id,branch_id,idempotency_key,customer_label,customer_email,status,payment_outcome,payment_method,subtotal_zar_cents,discount_zar_cents,total_zar_cents,bundle_rule,created_at) VALUES('o2','TEST-2','i1','development-branch-01','k2','Tester','t@example.test','simulated_success','eft_pending','simulated_eft',0,0,0,'rule','2026-12-01T00:00:00.000Z')").run()).toThrow(/CHECK/);
+    await expect((async () => await database.prepare("INSERT INTO local_simulation_orders(id,reference,identity_id,branch_id,idempotency_key,customer_label,customer_email,status,payment_outcome,payment_method,subtotal_zar_cents,discount_zar_cents,total_zar_cents,bundle_rule,created_at) VALUES('o2','TEST-2','i1','development-branch-01','k2','Tester','t@example.test','simulated_success','eft_pending','simulated_eft',0,0,0,'rule','2026-12-01T00:00:00.000Z')").run())()).rejects.toThrow(/CHECK/);
     await database.close();
   });
 });

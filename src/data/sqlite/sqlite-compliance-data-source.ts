@@ -7,8 +7,8 @@ type Row = Record<string, unknown>;
 const mapRecord = (r: Row): ComplianceRecord => ({id:String(r.id),scope:r.scope as ComplianceRecord["scope"],branchId:r.branch_id as string|null,categoryId:r.category_id as string|null,title:String(r.title),requirementDescription:String(r.requirement_description),responsibleStaffId:r.responsible_staff_id as string|null,issuingAuthority:String(r.issuing_authority),referenceIdentifier:String(r.reference_identifier),issueDate:String(r.issue_date),expiryDate:String(r.expiry_date),reviewDate:String(r.review_date),internalNotes:String(r.internal_notes),state:r.state as ComplianceState,createdByIdentityId:r.created_by_identity_id as string|null,submittedByIdentityId:r.submitted_by_identity_id as string|null,assignedReviewerIdentityId:r.assigned_reviewer_identity_id as string|null,submittedAt:r.submitted_at as string|null,version:Number(r.version),createdAt:String(r.created_at),updatedAt:String(r.updated_at),archivedAt:r.archived_at as string|null});
 export class SqliteComplianceDataSource implements ComplianceDataSource {
   constructor(private readonly db:Database=getDevelopmentDatabase()){}
-  private async tx<T>(fn:()=>T):Promise<T> { return await this.db.transaction(async () => {
-  const value=fn();
+  private async tx<T>(fn:()=>Promise<T>|T):Promise<T> { return await this.db.transaction(async () => {
+  const value=await fn();
 
   return value;
   }); }

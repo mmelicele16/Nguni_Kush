@@ -58,8 +58,8 @@ export class SqliteProductInformationDataSource implements ProductInformationDat
   private async isDescendant(parentId:string,categoryId:string){let current:string|null=parentId;const seen=new Set<string>();while(current){if(current===categoryId)return true;if(seen.has(current))return true;seen.add(current);current=(await this.db.prepare("SELECT parent_id FROM product_information_categories WHERE id=?").get(current) as {parent_id:string|null}|undefined)?.parent_id??null;}return false;}
   private async snapshot(id:string,action:string,actor:string,actorLabel:string){const r=(await this.get(id))!;await this.db.prepare("INSERT INTO product_information_revisions(record_id,version,action,actor_identity_id,occurred_at,snapshot_json) VALUES(?,?,?,?,?,?)").run(id,r.version,action,actor,new Date().toISOString(),JSON.stringify({...r,revisions:undefined,reviewEvents:undefined,actor:actorLabel}));}
   private async audit(actor:string,action:string,id:string,details:Record<string,unknown>){await this.db.prepare("INSERT INTO access_audit_events(actor_identity_id,action,occurred_at,details_json) VALUES(?,?,?,?)").run(actor,action,new Date().toISOString(),JSON.stringify({recordId:id,...details}));}
-  private async tx<T>(run:()=>T):Promise<T>{return await this.db.transaction(async () => {
-  const result=run();
+  private async tx<T>(run:()=>Promise<T>|T):Promise<T>{return await this.db.transaction(async () => {
+  const result=await run();
 
   return result;
   });}
