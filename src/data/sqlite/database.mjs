@@ -193,3 +193,8 @@ export async function openDatabase(target = resolveDatabaseTarget()) {
   await database.exec("PRAGMA foreign_keys = ON;");
   return database;
 }
+
+/** Opens a local SQLite file, or ":memory:", directly. Used by tests and scripts. */
+export function openLocalDatabase(path = ":memory:") {
+  return openDatabase(resolveDatabaseTarget({ NGUNI_KUSH_DB_PATH: path }));
+}

@@ -18,4 +18,5 @@ export interface Database {
 export interface DatabaseTarget { kind: "remote" | "file" | "memory"; url: string; label: string; path?: string; authToken?: string }
 export function resolveDatabaseTarget(environment?: Record<string, string | undefined>): DatabaseTarget;
 export function openDatabase(target?: DatabaseTarget): Promise<Database>;
+export function openLocalDatabase(path?: string): Promise<Database>;
 export const Database: { new (target: unknown, options?: { retryBusy?: boolean; inTransaction?: boolean }): Database };

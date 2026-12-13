@@ -39,7 +39,7 @@ describe("development reporting API",()=>{
     expect(event.action).toBe("report.csv_export");expect(JSON.parse(event.details_json)).toMatchObject({report:"branches",branchId:"development-branch-01",count:1});
   });
   it("removes reporting access immediately when a local account is disabled",async()=>{
-    const disabled=await accountPatch(request(admin!,`http://localhost:3000/api/dev/access/staff/${managerStaffId}/account`,"PATCH",{status:"disabled"}),{params:await Promise.resolve({staffId:managerStaffId})});
+    const disabled=await accountPatch(request(admin!,`http://localhost:3000/api/dev/access/staff/${managerStaffId}/account`,"PATCH",{status:"disabled"}),{params:Promise.resolve({staffId:managerStaffId})});
     const next=await reportingGet(request(manager!,"http://localhost:3000/api/dev/reporting/reports?report=branches"));
     expect(disabled.status).toBe(200);expect(next.status).toBe(401);
   });

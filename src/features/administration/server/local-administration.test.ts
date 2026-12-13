@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { DatabaseSync } from "node:sqlite";
+import { openDatabase, type Database } from "@/data/sqlite/database.mjs";
 import { applyMigrations, seedDevelopmentDatabase } from "@/data/sqlite/sqlite-core.mjs";
 import { getSafeLocalAdministrationOverview } from "./local-administration";
 
 describe("safe local administration diagnostics", () => {
-  let database: DatabaseSync | undefined;
+  let database: Database | undefined;
   afterEach(() => { database?.close(); database = undefined; });
 
   it("reports migration, fixture and feature-gate state without secret values or paths", async () => {
-    database = new DatabaseSync(":memory:");
-    database.exec("PRAGMA foreign_keys=ON;");
+    database = await openDatabase({ kind: "memory", url: ":memory:", label: ":memory:" });
+    await database.exec("PRAGMA foreign_keys=ON;");
     await applyMigrations(database);
     await seedDevelopmentDatabase(database);
 

@@ -98,9 +98,9 @@ export async function WorkspacePage({ mode, section, branch, branchId, reportSea
   const activity = mode === "branch" && !hasHeadOfficeScope(principal) ? allActivity.filter((event) => event.scope === "branch" && principal.branchIds.includes(event.targetId)) : allActivity;
   const contentSource = getContentMediaDataSource();
   const [content, categories, media] = await Promise.all([
-    can(principal,"content.read") ? await contentSource.listContent({ ...(mode === "branch" && branchId ? { scope: "branch" as const, branchId } : {}) }) : await Promise.resolve([] as readonly InternalContentRecord[]),
-    can(principal,"content.read") ? await contentSource.listCategories(true) : await Promise.resolve([] as readonly ContentCategory[]),
-    can(principal,"media.read") ? await contentSource.listMedia({ ...(mode === "branch" && branchId ? { scope: "branch" as const, branchId } : {}), includeArchived: true }) : await Promise.resolve([] as readonly ManagedMedia[]),
+    can(principal,"content.read") ? await contentSource.listContent({ ...(mode === "branch" && branchId ? { scope: "branch" as const, branchId } : {}) }) : Promise.resolve([] as readonly InternalContentRecord[]),
+    can(principal,"content.read") ? await contentSource.listCategories(true) : Promise.resolve([] as readonly ContentCategory[]),
+    can(principal,"media.read") ? await contentSource.listMedia({ ...(mode === "branch" && branchId ? { scope: "branch" as const, branchId } : {}), includeArchived: true }) : Promise.resolve([] as readonly ManagedMedia[]),
   ]);
   const isBranch = mode === "branch";
   const contextLabel = isBranch

@@ -52,8 +52,8 @@ function uploadRequest(paymentId: string, value: TestSession, bytes: Uint8Array,
   for (const [key, item] of Object.entries(extra ?? {})) form.set(key, item);
   return new Request(`http://localhost:3000/api/dev/simulation/payments/${paymentId}/proof`, { method: "POST", headers: headersFor(value, "POST", false), body: form });
 }
-const paymentParams = async (paymentId: string) => ({ params: await Promise.resolve({ paymentId }) });
-const proofParams = async (proofId: string) => ({ params: await Promise.resolve({ proofId }) });
+const paymentParams = async (paymentId: string) => ({ params: Promise.resolve({ paymentId }) });
+const proofParams = async (proofId: string) => ({ params: Promise.resolve({ proofId }) });
 const count = async (sql: string, ...args: string[]) => (await db().prepare(sql).get(...args) as { count: number }).count;
 
 async function placeEftOrder(customer: TestSession): Promise<SimulationOrder> {

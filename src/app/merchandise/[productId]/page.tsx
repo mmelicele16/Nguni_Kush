@@ -12,7 +12,7 @@ async function MerchandiseItemContent({params,searchParams}: MerchandiseItemPage
  await connection();const [{productId},query]=await Promise.all([params,searchParams]);const requested=Array.isArray(query.branchId)?query.branchId[0]:query.branchId;const branchId=requested&&/^development-branch-0[1-4]$/.test(requested)?requested:undefined;
  const product=await getDemoCatalogueDataSource().get(productId,branchId);if(!product)notFound();
  const management=getManagementDataSource();
- const [branch,branchRecords]=await Promise.all([branchId?await management.getBranch(branchId):await Promise.resolve(null),management.listBranches()]);
+ const [branch,branchRecords]=await Promise.all([branchId?await management.getBranch(branchId):Promise.resolve(null),management.listBranches()]);
  const branches=branchRecords.map(({id,displayName})=>({id,displayName}));
  return <DemoProductDetail product={product} branchName={branch?.displayName??"Development branch placeholders"} branchId={branchId} branches={branches} simulationAvailable={isLocalRuntimeEnabled()}/>;
 }

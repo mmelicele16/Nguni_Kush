@@ -134,7 +134,7 @@ describe("local development identity and authorization", () => {
       },
       body: JSON.stringify({ status: "disabled" }),
     });
-    const response = await updateLocalAccount(request, { params: await Promise.resolve({ staffId: staff.id }) });
+    const response = await updateLocalAccount(request, { params: Promise.resolve({ staffId: staff.id }) });
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ accountStatus: "disabled" });
@@ -160,7 +160,7 @@ describe("local development identity and authorization", () => {
       },
       body: JSON.stringify({ staffIdentifier: staff.staffIdentifier, displayName: "Must not save", email: "", phone: [], jobTitle: "Operator", status: "active" }),
     });
-    const response = await updateStaffRecord(request, { params: await Promise.resolve({ staffId: staff.id }) });
+    const response = await updateStaffRecord(request, { params: Promise.resolve({ staffId: staff.id }) });
 
     expect(response.status).toBe(400);
     expect(await getStaff(staff.id)).toEqual(before);

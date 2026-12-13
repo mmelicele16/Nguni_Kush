@@ -52,8 +52,8 @@ function uploadRequest(paymentId: string, value: TestSession): Request {
   form.set("file", new File([new Uint8Array(PNG_1X1)], "proof.png", { type: "image/png" }));
   return new Request(`http://localhost:3000/api/dev/simulation/payments/${paymentId}/proof`, { method: "POST", headers: headersFor(value, "POST", false), body: form });
 }
-const idParams = async (deliveryId: string) => ({ params: await Promise.resolve({ deliveryId }) });
-const payParams = async (paymentId: string) => ({ params: await Promise.resolve({ paymentId }) });
+const idParams = async (deliveryId: string) => ({ params: Promise.resolve({ deliveryId }) });
+const payParams = async (paymentId: string) => ({ params: Promise.resolve({ paymentId }) });
 const count = async (sql: string, ...args: string[]) => (await db().prepare(sql).get(...args) as { count: number }).count;
 
 async function place(customer: TestSession, outcome: "succeeded" | "failed" | "cancelled" | "eft", deliveryMethod?: string, key: string = randomUUID()) {

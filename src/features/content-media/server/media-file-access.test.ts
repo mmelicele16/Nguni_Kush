@@ -69,23 +69,23 @@ describe("protected local Visual Studio file access", () => {
   });
 
   it("enforces branch scope, current permissions, authentication, and production-mode denial", async () => {
-    const branchOneResponse = await getMediaFile(sessionRequest(branchOne!.session.token, branchOne!.session.csrf), { params: await Promise.resolve({ mediaId }) });
+    const branchOneResponse = await getMediaFile(sessionRequest(branchOne!.session.token, branchOne!.session.csrf), { params: Promise.resolve({ mediaId }) });
     expect(branchOneResponse.status).toBe(200);
 
     const branchTwo = await authenticate("media-branch-two", password, "media-branch-two");
-    const crossBranchResponse = await getMediaFile(sessionRequest(branchTwo!.session.token, branchTwo!.session.csrf), { params: await Promise.resolve({ mediaId }) });
+    const crossBranchResponse = await getMediaFile(sessionRequest(branchTwo!.session.token, branchTwo!.session.csrf), { params: Promise.resolve({ mediaId }) });
     expect(crossBranchResponse.status).toBe(403);
 
-    const anonymousResponse = await getMediaFile(sessionRequest(undefined), { params: await Promise.resolve({ mediaId }) });
+    const anonymousResponse = await getMediaFile(sessionRequest(undefined), { params: Promise.resolve({ mediaId }) });
     expect(anonymousResponse.status).toBe(401);
 
     await assignRoles(branchOneStaffId, [], adminPrincipal);
-    const revokedPermissionResponse = await getMediaFile(sessionRequest(branchOne!.session.token, branchOne!.session.csrf), { params: await Promise.resolve({ mediaId }) });
+    const revokedPermissionResponse = await getMediaFile(sessionRequest(branchOne!.session.token, branchOne!.session.csrf), { params: Promise.resolve({ mediaId }) });
     expect(revokedPermissionResponse.status).toBe(403);
 
     vi.stubEnv("NODE_ENV", "production");
     try {
-      const productionResponse = await getMediaFile(sessionRequest(admin!.session.token, admin!.session.csrf), { params: await Promise.resolve({ mediaId }) });
+      const productionResponse = await getMediaFile(sessionRequest(admin!.session.token, admin!.session.csrf), { params: Promise.resolve({ mediaId }) });
       expect(productionResponse.status).toBe(404);
     } finally { vi.stubEnv("NODE_ENV", "development"); }
   });
