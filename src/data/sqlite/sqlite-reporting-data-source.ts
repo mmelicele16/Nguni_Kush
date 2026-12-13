@@ -1,4 +1,4 @@
-import type { DatabaseSync, SQLInputValue } from "node:sqlite";
+import type { Database, SqlValue } from "@/data/sqlite/database.mjs";
 import type { ReportFilters, ReportId, ReportRow, HeadOfficeDashboardData, BranchDashboardData, ReportingDataSource } from "@/features/reporting/domain/models";
 import { getDevelopmentDatabase } from "./sqlite-core.mjs";
 
@@ -7,7 +7,7 @@ type BranchRow = { id: string; display_name: string; administrative_status: stri
 const activeStates = "state NOT IN ('archived','withdrawn','rejected')";
 
 export class SqliteReportingDataSource implements ReportingDataSource {
-  constructor(private readonly db: DatabaseSync = getDevelopmentDatabase()) {}
+  constructor(private readonly db: Database = getDevelopmentDatabase()) {}
   private scalar(sql:string):number{return Number((this.db.prepare(sql).get() as {n:number}).n);}
 
   headOfficeDashboard(identityId: string): HeadOfficeDashboardData {
@@ -68,7 +68,7 @@ export class SqliteReportingDataSource implements ReportingDataSource {
   branchDashboard(branchId: string, identityId: string): BranchDashboardData | null {
     const branch = this.db.prepare("SELECT id,display_name FROM branches WHERE id=?").get(branchId) as { id: string; display_name: string } | undefined;
     if (!branch) return null;
-    const scalar = (sql: string, ...args: SQLInputValue[]) => Number((this.db.prepare(sql).get(...args) as { n: number }).n);
+    const scalar = (sql: string, ...args: SqlValue[]) => Number((this.db.prepare(sql).get(...args) as { n: number }).n);
     const today = new Date().toISOString().slice(0,10), horizon = new Date(Date.now() + 30 * 86400000).toISOString().slice(0,10);
     const metrics = [
       metric("profile", "Branch profile", 1, `/branch/settings?branchId=${branchId}`, "Current local placeholder"),
@@ -108,7 +108,7 @@ export class SqliteReportingDataSource implements ReportingDataSource {
 
   private rowsFor(report: ReportId): ReportRow[] {
     const q = (sql: string) => this.db.prepare(sql).all() as Row[];
-    const branchName = (id: unknown) => id == null ? "Organisation" : String((this.db.prepare("SELECT display_name FROM branches WHERE id=?").get(id as SQLInputValue) as { display_name?: string } | undefined)?.display_name ?? "Unknown branch");
+    const branchName = (id: unknown) => id == null ? "Organisation" : String((this.db.prepare("SELECT display_name FROM branches WHERE id=?").get(id as SqlValue) as { display_name?: string } | undefined)?.display_name ?? "Unknown branch");
     const map = (r: Row, titleKey: string, statusKey: string, dateKey: string, detail: string, idKey = "id", branchKey = "branch_id"): ReportRow => ({ id: String(r[idKey]), branchId: r[branchKey] == null ? null : String(r[branchKey]), branchName: branchName(r[branchKey]), title: String(r[titleKey] ?? ""), status: String(r[statusKey] ?? ""), occurredAt: String(r[dateKey] ?? ""), detail });
     switch (report) {
       case "branches": return [ ...q("SELECT id,id branch_id,display_name,administrative_status,updated_at FROM branches").map(r => map(r,"display_name","administrative_status","updated_at","Branch administration")), ...q("SELECT id,display_name,updated_at FROM organizations").map(r=>({id:String(r.id),branchId:null,branchName:"Organisation",title:String(r.display_name),status:"configured",occurredAt:String(r.updated_at),detail:"Organisation administration"})) ];
@@ -135,7 +135,7 @@ export class SqliteReportingDataSource implements ReportingDataSource {
       UNION ALL SELECT 'product-information:'||rev.id||':'||COALESCE(a.branch_id,'organization'),'branch',a.branch_id,rev.action,'recorded',rev.occurred_at,p.display_name,'Internal product information revision' FROM product_information_revisions rev JOIN product_information_records p ON p.id=rev.record_id LEFT JOIN product_information_branch_associations a ON a.record_id=p.id
     )`;
     const rows = this.db.prepare(`SELECT * FROM (${union}) ORDER BY occurred_at DESC`).all() as Row[];
-    const mapped = rows.filter(r => !branchId || r.branch_id === branchId).map(r => ({ id:String(r.id),branchId:r.branch_id == null ? null : String(r.branch_id),branchName:r.branch_id == null ? "Organisation" : String((this.db.prepare("SELECT display_name FROM branches WHERE id=?").get(r.branch_id as SQLInputValue) as { display_name?: string } | undefined)?.display_name ?? "Unknown branch"),title:String(r.title),status:String(r.status),occurredAt:String(r.occurred_at),detail:String(r.detail) }));
+    const mapped = rows.filter(r => !branchId || r.branch_id === branchId).map(r => ({ id:String(r.id),branchId:r.branch_id == null ? null : String(r.branch_id),branchName:r.branch_id == null ? "Organisation" : String((this.db.prepare("SELECT display_name FROM branches WHERE id=?").get(r.branch_id as SqlValue) as { display_name?: string } | undefined)?.display_name ?? "Unknown branch"),title:String(r.title),status:String(r.status),occurredAt:String(r.occurred_at),detail:String(r.detail) }));
     return limit ? mapped.slice(0, limit) : mapped;
   }
 
@@ -156,4 +156,4 @@ export class SqliteReportingDataSource implements ReportingDataSource {
 }
 
 function metric(id:string,label:string,value:number,href:string,description:string) { return {id,label,value,href,description}; }
-function branchNameFor(db:DatabaseSync,id:unknown):string { return id==null?"Organisation":String((db.prepare("SELECT display_name FROM branches WHERE id=?").get(id as SQLInputValue) as {display_name?:string}|undefined)?.display_name??"Unknown branch"); }
+function branchNameFor(db:Database,id:unknown):string { return id==null?"Organisation":String((db.prepare("SELECT display_name FROM branches WHERE id=?").get(id as SqlValue) as {display_name?:string}|undefined)?.display_name??"Unknown branch"); }

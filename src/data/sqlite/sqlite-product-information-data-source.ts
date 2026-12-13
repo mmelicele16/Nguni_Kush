@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "@/data/sqlite/database.mjs";
 import type { ProductInformationAttribute, ProductInformationCategory, ProductInformationDataSource, ProductInformationInput, ProductInformationMedia, ProductInformationRecord } from "@/features/product-information/domain/models";
 import { getDevelopmentDatabase } from "./sqlite-core.mjs";
 type Row=Record<string,unknown>;
@@ -7,7 +7,7 @@ export class ProductInformationConflict extends Error {}
 export class ProductInformationReferenceError extends Error {}
 export class ProductInformationWorkflowError extends Error {}
 export class SqliteProductInformationDataSource implements ProductInformationDataSource {
-  constructor(private readonly db:DatabaseSync=getDevelopmentDatabase()){}
+  constructor(private readonly db:Database=getDevelopmentDatabase()){}
   list(query:{search:string;categoryId:string;status:string;sort:"updated"|"name"|"identifier";includeArchived:boolean}){
     const records=this.db.prepare("SELECT id FROM product_information_records WHERE (?=1 OR status<>'archived') AND (?='' OR category_id=?) AND (?='' OR status=?) ORDER BY CASE WHEN ?='name' THEN display_name END COLLATE NOCASE,CASE WHEN ?='identifier' THEN internal_identifier END COLLATE NOCASE,CASE WHEN ?='updated' THEN updated_at END DESC").all(query.includeArchived?1:0,query.categoryId,query.categoryId,query.status,query.status,query.sort,query.sort,query.sort) as Array<{id:string}>;
     return records.map(r=>this.get(r.id)!).filter(r=>`${r.displayName} ${r.internalIdentifier} ${r.referenceCode} ${r.tags.join(" ")}`.toLowerCase().includes(query.search.toLowerCase()));

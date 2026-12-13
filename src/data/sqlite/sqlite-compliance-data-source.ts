@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "@/data/sqlite/database.mjs";
 import { getDevelopmentDatabase } from "./sqlite-core.mjs";
 import type { ComplianceRecord, ComplianceRecordInput, ComplianceState, ComplianceCategory, ComplianceDataSource } from "@/features/compliance/domain/models";
 
 type Row = Record<string, unknown>;
 const mapRecord = (r: Row): ComplianceRecord => ({id:String(r.id),scope:r.scope as ComplianceRecord["scope"],branchId:r.branch_id as string|null,categoryId:r.category_id as string|null,title:String(r.title),requirementDescription:String(r.requirement_description),responsibleStaffId:r.responsible_staff_id as string|null,issuingAuthority:String(r.issuing_authority),referenceIdentifier:String(r.reference_identifier),issueDate:String(r.issue_date),expiryDate:String(r.expiry_date),reviewDate:String(r.review_date),internalNotes:String(r.internal_notes),state:r.state as ComplianceState,createdByIdentityId:r.created_by_identity_id as string|null,submittedByIdentityId:r.submitted_by_identity_id as string|null,assignedReviewerIdentityId:r.assigned_reviewer_identity_id as string|null,submittedAt:r.submitted_at as string|null,version:Number(r.version),createdAt:String(r.created_at),updatedAt:String(r.updated_at),archivedAt:r.archived_at as string|null});
 export class SqliteComplianceDataSource implements ComplianceDataSource {
-  constructor(private readonly db:DatabaseSync=getDevelopmentDatabase()){}
+  constructor(private readonly db:Database=getDevelopmentDatabase()){}
   private tx<T>(fn:()=>T):T { this.db.exec("BEGIN IMMEDIATE"); try { const value=fn(); this.db.exec("COMMIT"); return value; } catch(e) { this.db.exec("ROLLBACK"); throw e; } }
   get(id:string):ComplianceRecord|null { const r=this.db.prepare("SELECT * FROM compliance_records WHERE id=?").get(id) as Row|undefined; return r?mapRecord(r):null; }
   list():ComplianceRecord[] { return (this.db.prepare("SELECT * FROM compliance_records ORDER BY updated_at DESC").all() as Row[]).map(mapRecord); }

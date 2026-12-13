@@ -1,4 +1,4 @@
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "@/data/sqlite/database.mjs";
 import type {
   BranchUpdate,
   LocalAuditEvent,
@@ -18,7 +18,7 @@ type BranchRow = { id: string; display_name: string; address: string; contact_na
 type AuditRow = { id: number; scope: "organization" | "branch"; target_id: string; action: string; actor: typeof localActor; occurred_at: string; changes_json: string };
 
 export class SqliteManagementDataSource implements ManagementDataSource {
-  constructor(private readonly database: DatabaseSync = getDevelopmentDatabase()) {}
+  constructor(private readonly database: Database = getDevelopmentDatabase()) {}
 
   async getOrganization(): Promise<OrganizationProfile> {
     return this.readOrganization();

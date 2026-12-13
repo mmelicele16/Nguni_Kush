@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "@/data/sqlite/database.mjs";
 import type { HeroCarouselDataSource, HeroCarouselDestination, HeroCarouselInput, HeroCarouselSlide, HeroCarouselStatus } from "@/features/hero-carousel/domain/models";
 import { getDevelopmentDatabase } from "./sqlite-core.mjs";
 
@@ -19,7 +19,7 @@ const select = `SELECT s.*, m.alt_text AS image_alt, m.title AS image_title, m.r
   FROM hero_carousel_slides s JOIN media_assets m ON m.id=s.media_id`;
 
 export class SqliteHeroCarouselDataSource implements HeroCarouselDataSource {
-  constructor(private readonly db: DatabaseSync = getDevelopmentDatabase()) {}
+  constructor(private readonly db: Database = getDevelopmentDatabase()) {}
 
   async list(options: { includeArchived?: boolean } = {}): Promise<readonly HeroCarouselSlide[]> {
     const rows = this.db.prepare(`${select} ${options.includeArchived ? "" : "WHERE s.status <> 'archived'"} ORDER BY s.position, s.created_at, s.id`).all() as SlideRow[];

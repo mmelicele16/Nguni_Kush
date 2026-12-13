@@ -1,7 +1,7 @@
 import { isLocalRuntimeEnabled } from "@/server/runtime-mode";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "@/data/sqlite/database.mjs";
 import { regulatedFeatureLabels, isRegulatedFeatureEnabled } from "@/lib/compliance/regulated-features";
 import { getDevelopmentDatabase } from "@/data/sqlite/sqlite-core.mjs";
 
@@ -20,11 +20,11 @@ interface OverviewOptions {
   readonly mediaPath?: string;
 }
 
-function tableExists(database: DatabaseSync, name: string): boolean {
+function tableExists(database: Database, name: string): boolean {
   return Boolean(database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name));
 }
 
-function count(database: DatabaseSync, table: string, where = ""): number {
+function count(database: Database, table: string, where = ""): number {
   if (!tableExists(database, table)) return 0;
   return Number((database.prepare(`SELECT COUNT(*) AS total FROM ${table} ${where}`).get() as { total: number }).total);
 }
@@ -47,7 +47,7 @@ function safeDirectorySize(path: string): number {
 
 /** Returns only non-secret health metadata. Never returns environment values or filesystem paths. */
 export function getSafeLocalAdministrationOverview(
-  database: DatabaseSync = getDevelopmentDatabase(),
+  database: Database = getDevelopmentDatabase(),
   options: OverviewOptions = {},
 ): SafeLocalAdministrationOverview {
   const root = options.projectRoot ?? process.cwd();

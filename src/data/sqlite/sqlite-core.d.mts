@@ -1,7 +1,11 @@
-import type { DatabaseSync } from "node:sqlite";
+import type { Database, DatabaseTarget } from "./database.mjs";
 
-export function getDevelopmentDatabase(): DatabaseSync;
-export function applyMigrations(database: DatabaseSync): void;
-export function seedDevelopmentDatabase(database: DatabaseSync): void;
-export function seedHeroCarouselFixtures(database: DatabaseSync, storageRoot?: string): void;
-export function seedSyntheticCatalogue(database: DatabaseSync, storageRoot?: string): void;
+export { Database, openDatabase, resolveDatabaseTarget } from "./database.mjs";
+export type { DatabaseTarget, RunResult, SqlRow, SqlValue, Statement } from "./database.mjs";
+
+/** Returns the application database immediately; connection, migrations and seed run on first use. */
+export function getDevelopmentDatabase(): Database;
+export function applyMigrations(database: Database): Promise<void>;
+export function seedDevelopmentDatabase(database: Database): Promise<void>;
+export function seedHeroCarouselFixtures(database: Database, storageRoot?: string): Promise<void>;
+export function seedSyntheticCatalogue(database: Database, storageRoot?: string): Promise<void>;

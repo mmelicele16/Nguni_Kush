@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { DatabaseSync, SQLInputValue } from "node:sqlite";
+import type { Database, SqlValue } from "@/data/sqlite/database.mjs";
 import type {
   CategoryRevisionInput,
   ContentCategory,
@@ -46,7 +46,7 @@ export class ContentMediaReferenceError extends Error {
 }
 
 export class SqliteContentMediaDataSource implements ContentMediaDataSource {
-  constructor(private readonly database: DatabaseSync = getDevelopmentDatabase()) {}
+  constructor(private readonly database: Database = getDevelopmentDatabase()) {}
 
   async listCategories(includeArchived = false): Promise<readonly ContentCategory[]> {
     const rows = this.database.prepare(includeArchived
@@ -90,7 +90,7 @@ export class SqliteContentMediaDataSource implements ContentMediaDataSource {
 
   async listContent(query: ContentQuery = {}): Promise<readonly InternalContentRecord[]> {
     const { where, parameters } = buildContentFilter(query);
-    const rows = this.database.prepare(`${contentSelect} WHERE ${where} ORDER BY c.updated_at DESC, c.id`).all(...parameters as SQLInputValue[]) as ContentRow[];
+    const rows = this.database.prepare(`${contentSelect} WHERE ${where} ORDER BY c.updated_at DESC, c.id`).all(...parameters as SqlValue[]) as ContentRow[];
     return rows.map((row) => this.mapContent(row));
   }
 
@@ -149,7 +149,7 @@ export class SqliteContentMediaDataSource implements ContentMediaDataSource {
 
   async listMedia(query: MediaQuery = {}): Promise<readonly ManagedMedia[]> {
     const { where, parameters } = buildMediaFilter(query);
-    const rows = this.database.prepare(`${mediaSelect} WHERE ${where} ORDER BY m.updated_at DESC, m.id`).all(...parameters as SQLInputValue[]) as MediaRow[];
+    const rows = this.database.prepare(`${mediaSelect} WHERE ${where} ORDER BY m.updated_at DESC, m.id`).all(...parameters as SqlValue[]) as MediaRow[];
     return rows.map((row) => this.mapMedia(row));
   }
 
