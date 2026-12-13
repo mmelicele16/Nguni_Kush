@@ -18,20 +18,20 @@ export interface SimulationEftPayment { id:string; orderId:string; paymentRefere
 export interface SimulationOrder extends SimulationBasket { id:string; reference:string; identityId:string; customerLabel:string; customerEmail:string; status:"simulated_success"|"simulated_failure"|"simulated_cancelled"|"simulated_eft_pending"; paymentOutcome:SimulationOrderPaymentOutcome; paymentMethod:SimulationPaymentMethod; eftPayment:SimulationEftPayment|null; delivery:SimulationDelivery|null; createdAt:string }
 export interface SimulationManagementPayment extends SimulationEftPayment { orderReference:string; branchId:string; customerLabel:string; customerEmail:string; customerIdentityId:string }
 export interface SimulationDataSource {
- getBasket(identityId:string,branchId:string):SimulationBasket;
- setBasket(identityId:string,branchId:string,lines:readonly {productId:string;quantity:number}[]):SimulationBasket;
- createOrder(input:{identityId:string;branchId:string;idempotencyKey:string;customerLabel:string;customerEmail:string;outcome:SimulationCheckoutChoice;deliveryMethod?:SimulationDeliveryMethod}):{order:SimulationOrder;duplicate:boolean};
- listOwnOrders(identityId:string):SimulationOrder[];
- getOwnOrder(identityId:string,orderId:string):SimulationOrder|null;
- listManagementOrders():SimulationOrder[];
+ getBasket(identityId:string,branchId:string):Promise<SimulationBasket>;
+ setBasket(identityId:string,branchId:string,lines:readonly {productId:string;quantity:number}[]):Promise<SimulationBasket>;
+ createOrder(input:{identityId:string;branchId:string;idempotencyKey:string;customerLabel:string;customerEmail:string;outcome:SimulationCheckoutChoice;deliveryMethod?:SimulationDeliveryMethod}):Promise<{order:SimulationOrder;duplicate:boolean}>;
+ listOwnOrders(identityId:string):Promise<SimulationOrder[]>;
+ getOwnOrder(identityId:string,orderId:string):Promise<SimulationOrder|null>;
+ listManagementOrders():Promise<SimulationOrder[]>;
  /** Records a synthetic proof for the caller's own payment. Bytes must already be stored under `storageKey`. */
- submitPaymentProof(input:{identityId:string;paymentId:string;storageKey:string;mediaType:string;byteSize:number;sha256:string}):SimulationEftPayment;
- listManagementPayments():SimulationManagementPayment[];
- getProofForReview(proofId:string):{proof:SimulationPaymentProof;storageKey:string;paymentId:string}|null;
- reviewPayment(input:{reviewerIdentityId:string;paymentId:string;expectedVersion:number;decision:SimulationReviewDecision;reason:string}):SimulationManagementPayment;
- listManagementDeliveries():SimulationManagementDelivery[];
+ submitPaymentProof(input:{identityId:string;paymentId:string;storageKey:string;mediaType:string;byteSize:number;sha256:string}):Promise<SimulationEftPayment>;
+ listManagementPayments():Promise<SimulationManagementPayment[]>;
+ getProofForReview(proofId:string):Promise<{proof:SimulationPaymentProof;storageKey:string;paymentId:string}|null>;
+ reviewPayment(input:{reviewerIdentityId:string;paymentId:string;expectedVersion:number;decision:SimulationReviewDecision;reason:string}):Promise<SimulationManagementPayment>;
+ listManagementDeliveries():Promise<SimulationManagementDelivery[]>;
  /** Moves a simulated delivery one allowed step forward. Head office only; never your own order. */
- advanceDelivery(input:{actorIdentityId:string;deliveryId:string;expectedVersion:number;toStatus:SimulationDeliveryStatus;note:string}):SimulationManagementDelivery;
+ advanceDelivery(input:{actorIdentityId:string;deliveryId:string;expectedVersion:number;toStatus:SimulationDeliveryStatus;note:string}):Promise<SimulationManagementDelivery>;
 }
 
 /** Statuses head office may move a delivery to next. `preparing` is not listed: it starts automatically when payment is settled. */

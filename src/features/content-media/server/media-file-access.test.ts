@@ -42,8 +42,8 @@ beforeAll(async () => {
   admin = await authenticate("media-access-admin", password, "media-access-admin");
   adminPrincipal = (await getRequestPrincipal(new Request("http://localhost:3000", { headers: { cookie: `${localAuthCookies.session}=${admin!.session.token}; ${localAuthCookies.csrf}=${admin!.session.csrf}` } })))!;
   for (const [branchId, username] of [["development-branch-01", "media-branch-one"], ["development-branch-02", "media-branch-two"]] as const) {
-    const staff = createStaff({ staffIdentifier: `MEDIA-${branchId.slice(-2)}`, displayName: `Synthetic ${username}`, email: "", phone: "", jobTitle: "Local test manager", status: "active" }, adminPrincipal);
-    await provisionAccount(staff.id, username, password, adminPrincipal); assignBranches(staff.id, [branchId], adminPrincipal); assignRoles(staff.id, ["branch-manager"], adminPrincipal);
+    const staff = await createStaff({ staffIdentifier: `MEDIA-${branchId.slice(-2)}`, displayName: `Synthetic ${username}`, email: "", phone: "", jobTitle: "Local test manager", status: "active" }, adminPrincipal);
+    await provisionAccount(staff.id, username, password, adminPrincipal); await assignBranches(staff.id, [branchId], adminPrincipal); await assignRoles(staff.id, ["branch-manager"], adminPrincipal);
     if (branchId === "development-branch-01") { branchOneStaffId = staff.id; branchOne = await authenticate(username, password, username); }
   }
   const id = "4b654b67-dc95-4b72-8f9b-23f2870102d1"; mediaId = id;
@@ -51,8 +51,8 @@ beforeAll(async () => {
   await getContentMediaDataSource().createMedia({ id, originalFilename: "synthetic-private.png", mimeType: "image/png", sizeBytes: 28, width: 1, height: 1, title: "Synthetic branch asset", description: "", altText: "", scope: "branch", branchId: "development-branch-01", sourceInformation: "Synthetic fixture", ownershipInformation: "Rights not verified", provenance: "original_photograph", sourceMediaId: null, storageKey: key });
 });
 
-afterAll(() => {
-  getDevelopmentDatabase().close();
+afterAll(async () => {
+  await getDevelopmentDatabase().close();
   rmSync(mediaDirectory, { recursive: true, force: true });
   delete process.env.NGUNI_KUSH_DB_PATH; delete process.env.NGUNI_KUSH_MEDIA_PATH;
   vi.unstubAllEnvs();
@@ -69,23 +69,23 @@ describe("protected local Visual Studio file access", () => {
   });
 
   it("enforces branch scope, current permissions, authentication, and production-mode denial", async () => {
-    const branchOneResponse = await getMediaFile(sessionRequest(branchOne!.session.token, branchOne!.session.csrf), { params: Promise.resolve({ mediaId }) });
+    const branchOneResponse = await getMediaFile(sessionRequest(branchOne!.session.token, branchOne!.session.csrf), { params: await Promise.resolve({ mediaId }) });
     expect(branchOneResponse.status).toBe(200);
 
     const branchTwo = await authenticate("media-branch-two", password, "media-branch-two");
-    const crossBranchResponse = await getMediaFile(sessionRequest(branchTwo!.session.token, branchTwo!.session.csrf), { params: Promise.resolve({ mediaId }) });
+    const crossBranchResponse = await getMediaFile(sessionRequest(branchTwo!.session.token, branchTwo!.session.csrf), { params: await Promise.resolve({ mediaId }) });
     expect(crossBranchResponse.status).toBe(403);
 
-    const anonymousResponse = await getMediaFile(sessionRequest(undefined), { params: Promise.resolve({ mediaId }) });
+    const anonymousResponse = await getMediaFile(sessionRequest(undefined), { params: await Promise.resolve({ mediaId }) });
     expect(anonymousResponse.status).toBe(401);
 
-    assignRoles(branchOneStaffId, [], adminPrincipal);
-    const revokedPermissionResponse = await getMediaFile(sessionRequest(branchOne!.session.token, branchOne!.session.csrf), { params: Promise.resolve({ mediaId }) });
+    await assignRoles(branchOneStaffId, [], adminPrincipal);
+    const revokedPermissionResponse = await getMediaFile(sessionRequest(branchOne!.session.token, branchOne!.session.csrf), { params: await Promise.resolve({ mediaId }) });
     expect(revokedPermissionResponse.status).toBe(403);
 
     vi.stubEnv("NODE_ENV", "production");
     try {
-      const productionResponse = await getMediaFile(sessionRequest(admin!.session.token, admin!.session.csrf), { params: Promise.resolve({ mediaId }) });
+      const productionResponse = await getMediaFile(sessionRequest(admin!.session.token, admin!.session.csrf), { params: await Promise.resolve({ mediaId }) });
       expect(productionResponse.status).toBe(404);
     } finally { vi.stubEnv("NODE_ENV", "development"); }
   });

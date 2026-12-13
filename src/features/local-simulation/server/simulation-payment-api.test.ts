@@ -20,16 +20,16 @@ const db = () => getDevelopmentDatabase();
 const PNG_1X1 = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"));
 let proofDirectory: string;
 
-function session(...roles: string[]): TestSession {
+async function session(...roles: string[]): Promise<TestSession> {
   const identity = randomUUID();
   const token = randomBytes(32).toString("hex");
   const csrf = randomBytes(32).toString("hex");
   const now = new Date().toISOString();
-  db().prepare("INSERT INTO local_identities(id,username,password_hash,password_salt,password_parameters,status,created_at,updated_at) VALUES(?,?, 'x','x','{}','active',?,?)")
-    .run(identity, `${roles.join("+")}-${identity}@ngunikush.test`, now, now);
-  for (const role of roles) db().prepare("INSERT INTO identity_role_assignments(identity_id,role_id,assigned_at) VALUES(?,?,?)").run(identity, role, now);
-  db().prepare("INSERT INTO local_sessions(id,identity_id,token_hash,csrf_hash,created_at,expires_at,last_seen_at) VALUES(?,?,?,?,?,?,?)")
-    .run(randomUUID(), identity, createHash("sha256").update(token).digest("hex"), createHash("sha256").update(csrf).digest("hex"), now, new Date(Date.now() + 3600000).toISOString(), now);
+  await db().prepare("INSERT INTO local_identities(id,username,password_hash,password_salt,password_parameters,status,created_at,updated_at) VALUES(?,?, 'x','x','{}','active',?,?)")
+        .run(identity, `${roles.join("+")}-${identity}@ngunikush.test`, now, now);
+  for (const role of roles) await db().prepare("INSERT INTO identity_role_assignments(identity_id,role_id,assigned_at) VALUES(?,?,?)").run(identity, role, now);
+  await db().prepare("INSERT INTO local_sessions(id,identity_id,token_hash,csrf_hash,created_at,expires_at,last_seen_at) VALUES(?,?,?,?,?,?,?)")
+        .run(randomUUID(), identity, createHash("sha256").update(token).digest("hex"), createHash("sha256").update(csrf).digest("hex"), now, new Date(Date.now() + 3600000).toISOString(), now);
   return { token, csrf, identity };
 }
 
@@ -52,9 +52,9 @@ function uploadRequest(paymentId: string, value: TestSession, bytes: Uint8Array,
   for (const [key, item] of Object.entries(extra ?? {})) form.set(key, item);
   return new Request(`http://localhost:3000/api/dev/simulation/payments/${paymentId}/proof`, { method: "POST", headers: headersFor(value, "POST", false), body: form });
 }
-const paymentParams = (paymentId: string) => ({ params: Promise.resolve({ paymentId }) });
-const proofParams = (proofId: string) => ({ params: Promise.resolve({ proofId }) });
-const count = (sql: string, ...args: string[]) => (db().prepare(sql).get(...args) as { count: number }).count;
+const paymentParams = async (paymentId: string) => ({ params: await Promise.resolve({ paymentId }) });
+const proofParams = async (proofId: string) => ({ params: await Promise.resolve({ proofId }) });
+const count = async (sql: string, ...args: string[]) => (await db().prepare(sql).get(...args) as { count: number }).count;
 
 async function placeEftOrder(customer: TestSession): Promise<SimulationOrder> {
   expect((await putBasket(jsonRequest("/api/dev/simulation/basket", customer, "PUT", { branchId: "development-branch-02", lines: [{ productId: "demo-nk-t-shirt", quantity: 2 }] }))).status).toBe(200);
@@ -65,26 +65,26 @@ async function placeEftOrder(customer: TestSession): Promise<SimulationOrder> {
   return (await response.json() as { order: SimulationOrder }).order;
 }
 async function review(value: TestSession, payment: { id: string; version: number }, decision: "verified" | "rejected", reason = "") {
-  return reviewPayment(jsonRequest(`/api/dev/management/simulation/payments/${payment.id}/review`, value, "POST", { decision, expectedVersion: payment.version, reason }), paymentParams(payment.id));
+  return await reviewPayment(jsonRequest(`/api/dev/management/simulation/payments/${payment.id}/review`, value, "POST", { decision, expectedVersion: payment.version, reason }), await paymentParams(payment.id));
 }
 
 let customer: TestSession, otherCustomer: TestSession, reviewer: TestSession, auditor: TestSession, branchManager: TestSession;
 
-beforeAll(() => {
+beforeAll(async () => {
   vi.stubEnv("NODE_ENV", "development");
   process.env.NGUNI_KUSH_DB_PATH = ":memory:";
   proofDirectory = mkdtempSync(join(tmpdir(), "nguni-sim-proofs-"));
   setSimulationProofDirectoryForTests(proofDirectory);
   void db();
-  customer = session("customer-preview");
-  otherCustomer = session("customer-preview");
-  reviewer = session("head-office-reviewer");
-  auditor = session("read-only-auditor");
-  branchManager = session("branch-manager");
+  customer = await session("customer-preview");
+  otherCustomer = await session("customer-preview");
+  reviewer = await session("head-office-reviewer");
+  auditor = await session("read-only-auditor");
+  branchManager = await session("branch-manager");
 });
 
-afterAll(() => {
-  db().close();
+afterAll(async () => {
+  await db().close();
   setSimulationProofDirectoryForTests(null);
   rmSync(proofDirectory, { recursive: true, force: true });
   delete process.env.NGUNI_KUSH_DB_PATH;
@@ -98,25 +98,25 @@ describe("simulated EFT checkout", () => {
       expect(response.status).toBe(400);
       expect(JSON.stringify(await response.json())).toMatch(/regulated product.*switched off/);
     }
-    expect(count("SELECT COUNT(*) AS count FROM local_simulation_basket_lines l JOIN local_synthetic_catalogue d ON d.product_information_id=l.product_information_id WHERE d.regulated_gate=1")).toBe(0);
+    expect(await count("SELECT COUNT(*) AS count FROM local_simulation_basket_lines l JOIN local_synthetic_catalogue d ON d.product_information_id=l.product_information_id WHERE d.regulated_gate=1")).toBe(0);
   });
   it("snapshots an EFT order with a server-calculated amount and empties the basket", async () => {
     const order = await placeEftOrder(customer);
     expect(order).toMatchObject({ status: "simulated_eft_pending", paymentOutcome: "eft_pending", paymentMethod: "simulated_eft" });
     expect(order.eftPayment).toMatchObject({ status: "awaiting_proof", version: 1, paymentReference: order.reference, amountZarCents: order.totalZarCents, proofs: [], reviews: [] });
     expect(order.totalZarCents).toBeGreaterThan(0);
-    expect(count("SELECT COUNT(*) AS count FROM local_simulation_basket_lines l JOIN local_simulation_baskets b ON b.id=l.basket_id WHERE b.identity_id=? AND b.branch_id='development-branch-02'", customer.identity)).toBe(0);
+    expect(await count("SELECT COUNT(*) AS count FROM local_simulation_basket_lines l JOIN local_simulation_baskets b ON b.id=l.basket_id WHERE b.identity_id=? AND b.branch_id='development-branch-02'", customer.identity)).toBe(0);
   });
 
   it("rejects card and forged-amount checkout requests without creating records", async () => {
     await putBasket(jsonRequest("/api/dev/simulation/basket", customer, "PUT", { branchId: "development-branch-01", lines: [{ productId: "demo-nk-t-shirt", quantity: 1 }] }));
-    const before = count("SELECT COUNT(*) AS count FROM local_simulation_eft_payments");
+    const before = await count("SELECT COUNT(*) AS count FROM local_simulation_eft_payments");
     const base = { branchId: "development-branch-01", customerLabel: "Tester", customerEmail: "t@example.test", idempotencyKey: randomUUID() };
     const card = await createOrder(jsonRequest("/api/dev/simulation/checkout", customer, "POST", { ...base, outcome: "card" }));
     expect(card.status).toBe(400);
     expect((await card.json() as { message: string }).message).toMatch(/Card payments are not available/);
     expect((await createOrder(jsonRequest("/api/dev/simulation/checkout", customer, "POST", { ...base, outcome: "eft", amountZarCents: 1 }))).status).toBe(400);
-    expect(count("SELECT COUNT(*) AS count FROM local_simulation_eft_payments")).toBe(before);
+    expect(await count("SELECT COUNT(*) AS count FROM local_simulation_eft_payments")).toBe(before);
   });
 });
 
@@ -124,28 +124,28 @@ describe("synthetic proof upload", () => {
   it("validates bytes and ownership, and stores nothing on rejection", async () => {
     const payment = (await placeEftOrder(customer)).eftPayment!;
     const filesBefore = readdirSync(proofDirectory).length;
-    expect((await uploadProof(uploadRequest(payment.id, customer, new TextEncoder().encode("not an image")), paymentParams(payment.id))).status).toBe(400);
-    expect((await uploadProof(uploadRequest(payment.id, customer, PNG_1X1, { note: "x" }), paymentParams(payment.id))).status).toBe(400);
-    expect((await uploadProof(uploadRequest(payment.id, otherCustomer, PNG_1X1), paymentParams(payment.id))).status).toBe(404);
-    expect((await uploadProof(uploadRequest(payment.id, reviewer, PNG_1X1), paymentParams(payment.id))).status).toBe(403);
+    expect((await uploadProof(uploadRequest(payment.id, customer, new TextEncoder().encode("not an image")), await paymentParams(payment.id))).status).toBe(400);
+    expect((await uploadProof(uploadRequest(payment.id, customer, PNG_1X1, { note: "x" }), await paymentParams(payment.id))).status).toBe(400);
+    expect((await uploadProof(uploadRequest(payment.id, otherCustomer, PNG_1X1), await paymentParams(payment.id))).status).toBe(404);
+    expect((await uploadProof(uploadRequest(payment.id, reviewer, PNG_1X1), await paymentParams(payment.id))).status).toBe(403);
     const noCsrf = uploadRequest(payment.id, customer, PNG_1X1);
     noCsrf.headers.delete("x-csrf-token");
-    expect((await uploadProof(noCsrf, paymentParams(payment.id))).status).toBe(403);
+    expect((await uploadProof(noCsrf, await paymentParams(payment.id))).status).toBe(403);
     expect(readdirSync(proofDirectory).length).toBe(filesBefore);
-    expect(count("SELECT COUNT(*) AS count FROM local_simulation_payment_proofs WHERE payment_id=?", payment.id)).toBe(0);
-    expect((db().prepare("SELECT status FROM local_simulation_eft_payments WHERE id=?").get(payment.id) as { status: string }).status).toBe("awaiting_proof");
+    expect(await count("SELECT COUNT(*) AS count FROM local_simulation_payment_proofs WHERE payment_id=?", payment.id)).toBe(0);
+    expect((await db().prepare("SELECT status FROM local_simulation_eft_payments WHERE id=?").get(payment.id) as { status: string }).status).toBe("awaiting_proof");
   });
 
   it("accepts one proof, then blocks re-upload while it awaits review", async () => {
     const payment = (await placeEftOrder(customer)).eftPayment!;
-    const ok = await uploadProof(uploadRequest(payment.id, customer, PNG_1X1), paymentParams(payment.id));
+    const ok = await uploadProof(uploadRequest(payment.id, customer, PNG_1X1), await paymentParams(payment.id));
     expect(ok.status).toBe(201);
     const updated = (await ok.json() as { payment: SimulationEftPayment }).payment;
     expect(updated).toMatchObject({ status: "proof_submitted", version: 2, proofs: [expect.objectContaining({ mediaType: "image/png", byteSize: PNG_1X1.byteLength })] });
     const filesAfterFirst = readdirSync(proofDirectory).length;
-    expect((await uploadProof(uploadRequest(payment.id, customer, PNG_1X1), paymentParams(payment.id))).status).toBe(409);
+    expect((await uploadProof(uploadRequest(payment.id, customer, PNG_1X1), await paymentParams(payment.id))).status).toBe(409);
     expect(readdirSync(proofDirectory).length).toBe(filesAfterFirst);
-    expect(count("SELECT COUNT(*) AS count FROM access_audit_events WHERE action='simulation.payment_proof_submitted' AND subject_identity_id=?", customer.identity)).toBeGreaterThanOrEqual(1);
+    expect(await count("SELECT COUNT(*) AS count FROM access_audit_events WHERE action='simulation.payment_proof_submitted' AND subject_identity_id=?", customer.identity)).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -153,7 +153,7 @@ describe("head-office review", () => {
   it("enforces permission, scope, version and reasons across a reject → resubmit → verify cycle", async () => {
     const order = await placeEftOrder(customer);
     const id = order.eftPayment!.id;
-    await uploadProof(uploadRequest(id, customer, PNG_1X1), paymentParams(id));
+    await uploadProof(uploadRequest(id, customer, PNG_1X1), await paymentParams(id));
     const listed = await listPayments(jsonRequest("/api/dev/management/simulation/payments", auditor));
     expect(listed.status).toBe(200);
     let payment = (await listed.json() as { payments: SimulationManagementPayment[] }).payments.find((p) => p.id === id)!;
@@ -162,12 +162,12 @@ describe("head-office review", () => {
 
     for (const denied of [customer, auditor, branchManager]) {
       expect((await review(denied, payment, "verified")).status).toBe(403);
-      expect((await proofFile(jsonRequest(`/api/dev/management/simulation/proofs/${proofId}/file`, denied), proofParams(proofId))).status).toBe(403);
+      expect((await proofFile(jsonRequest(`/api/dev/management/simulation/proofs/${proofId}/file`, denied), await proofParams(proofId))).status).toBe(403);
     }
     expect((await listPayments(jsonRequest("/api/dev/management/simulation/payments", customer))).status).toBe(403);
     expect((await listPayments(jsonRequest("/api/dev/management/simulation/payments", branchManager))).status).toBe(403);
 
-    const file = await proofFile(jsonRequest(`/api/dev/management/simulation/proofs/${proofId}/file?preview=1`, reviewer), proofParams(proofId));
+    const file = await proofFile(jsonRequest(`/api/dev/management/simulation/proofs/${proofId}/file?preview=1`, reviewer), await proofParams(proofId));
     expect(file.status).toBe(200);
     expect(file.headers.get("content-type")).toBe("image/png");
     expect(file.headers.get("x-content-type-options")).toBe("nosniff");
@@ -175,41 +175,41 @@ describe("head-office review", () => {
 
     expect((await review(reviewer, payment, "rejected", " ")).status).toBe(400);
     expect((await review(reviewer, { id, version: 1 }, "verified")).status).toBe(409);
-    expect(count("SELECT COUNT(*) AS count FROM local_simulation_payment_reviews WHERE payment_id=?", id)).toBe(0);
+    expect(await count("SELECT COUNT(*) AS count FROM local_simulation_payment_reviews WHERE payment_id=?", id)).toBe(0);
 
     const rejected = await review(reviewer, payment, "rejected", "Reference does not match");
     expect(rejected.status).toBe(200);
     payment = (await rejected.json() as { payment: SimulationManagementPayment }).payment;
     expect(payment).toMatchObject({ status: "rejected", version: 3, reviews: [expect.objectContaining({ decision: "rejected", reason: "Reference does not match" })] });
 
-    expect((await uploadProof(uploadRequest(id, customer, PNG_1X1), paymentParams(id))).status).toBe(201);
+    expect((await uploadProof(uploadRequest(id, customer, PNG_1X1), await paymentParams(id))).status).toBe(201);
     payment = { ...payment, version: 4 };
     const verified = await review(reviewer, payment, "verified");
     expect(verified.status).toBe(200);
     expect((await verified.json() as { payment: SimulationManagementPayment }).payment).toMatchObject({ status: "verified", version: 5 });
     expect((await review(reviewer, { id, version: 5 }, "rejected", "Second thoughts")).status).toBe(409);
-    expect((await uploadProof(uploadRequest(id, customer, PNG_1X1), paymentParams(id))).status).toBe(409);
+    expect((await uploadProof(uploadRequest(id, customer, PNG_1X1), await paymentParams(id))).status).toBe(409);
 
     // The order snapshot is unchanged by review: still a simulated EFT test order, never "accepted".
-    expect(db().prepare("SELECT status,payment_outcome FROM local_simulation_orders WHERE id=?").get(order.id)).toEqual({ status: "simulated_eft_pending", payment_outcome: "eft_pending" });
-    expect(count("SELECT COUNT(*) AS count FROM access_audit_events WHERE action='simulation.payment_reviewed' AND actor_identity_id=?", reviewer.identity)).toBe(2);
+    expect(await db().prepare("SELECT status,payment_outcome FROM local_simulation_orders WHERE id=?").get(order.id)).toEqual({ status: "simulated_eft_pending", payment_outcome: "eft_pending" });
+    expect(await count("SELECT COUNT(*) AS count FROM access_audit_events WHERE action='simulation.payment_reviewed' AND actor_identity_id=?", reviewer.identity)).toBe(2);
   });
 
   it("blocks a reviewer from reviewing their own simulated payment", async () => {
-    const both = session("customer-preview", "head-office-administrator");
+    const both = await session("customer-preview", "head-office-administrator");
     const id = (await placeEftOrder(both)).eftPayment!.id;
-    await uploadProof(uploadRequest(id, both, PNG_1X1), paymentParams(id));
+    await uploadProof(uploadRequest(id, both, PNG_1X1), await paymentParams(id));
     expect((await review(both, { id, version: 2 }, "verified")).status).toBe(403);
-    expect(count("SELECT COUNT(*) AS count FROM local_simulation_payment_reviews WHERE payment_id=?", id)).toBe(0);
+    expect(await count("SELECT COUNT(*) AS count FROM local_simulation_payment_reviews WHERE payment_id=?", id)).toBe(0);
   });
 
   it("returns 404 for unknown payments and proofs and is disabled outside development", async () => {
     const unknown = randomUUID();
     expect((await review(reviewer, { id: unknown, version: 1 }, "verified")).status).toBe(404);
-    expect((await proofFile(jsonRequest(`/api/dev/management/simulation/proofs/${unknown}/file`, reviewer), proofParams(unknown))).status).toBe(404);
+    expect((await proofFile(jsonRequest(`/api/dev/management/simulation/proofs/${unknown}/file`, reviewer), await proofParams(unknown))).status).toBe(404);
     vi.stubEnv("NODE_ENV", "production");
     expect((await listPayments(jsonRequest("/api/dev/management/simulation/payments", reviewer))).status).toBe(404);
-    expect((await uploadProof(uploadRequest(unknown, customer, PNG_1X1), paymentParams(unknown))).status).toBe(404);
+    expect((await uploadProof(uploadRequest(unknown, customer, PNG_1X1), await paymentParams(unknown))).status).toBe(404);
     vi.stubEnv("NODE_ENV", "development");
   });
 });
@@ -217,11 +217,11 @@ describe("head-office review", () => {
 describe("database integrity", () => {
   it("rejects illegal status transitions and edits to proofs and reviews", async () => {
     const id = (await placeEftOrder(customer)).eftPayment!.id;
-    expect(() => db().prepare("UPDATE local_simulation_eft_payments SET status='verified',version=version+1 WHERE id=?").run(id)).toThrow(/invalid simulated EFT payment transition/);
-    expect(() => db().prepare("UPDATE local_simulation_eft_payments SET amount_zar_cents=1,status='proof_submitted',version=version+1 WHERE id=?").run(id)).toThrow(/invalid simulated EFT payment transition/);
-    expect(() => db().prepare("DELETE FROM local_simulation_eft_payments WHERE id=?").run(id)).toThrow(/append-only/);
-    expect(() => db().prepare("UPDATE local_simulation_payment_proofs SET byte_size=1").run()).toThrow(/immutable/);
-    expect(() => db().prepare("DELETE FROM local_simulation_payment_reviews").run()).toThrow(/append-only/);
-    expect(() => db().prepare("DELETE FROM local_simulation_orders").run()).toThrow(/append-only/);
+    expect(async () => await db().prepare("UPDATE local_simulation_eft_payments SET status='verified',version=version+1 WHERE id=?").run(id)).toThrow(/invalid simulated EFT payment transition/);
+    expect(async () => await db().prepare("UPDATE local_simulation_eft_payments SET amount_zar_cents=1,status='proof_submitted',version=version+1 WHERE id=?").run(id)).toThrow(/invalid simulated EFT payment transition/);
+    expect(async () => await db().prepare("DELETE FROM local_simulation_eft_payments WHERE id=?").run(id)).toThrow(/append-only/);
+    expect(async () => await db().prepare("UPDATE local_simulation_payment_proofs SET byte_size=1").run()).toThrow(/immutable/);
+    expect(async () => await db().prepare("DELETE FROM local_simulation_payment_reviews").run()).toThrow(/append-only/);
+    expect(async () => await db().prepare("DELETE FROM local_simulation_orders").run()).toThrow(/append-only/);
   });
 });

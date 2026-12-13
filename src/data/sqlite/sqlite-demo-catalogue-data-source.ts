@@ -5,10 +5,10 @@ import type { DemoCatalogueData, DemoCatalogueDataSource, DemoCatalogueProduct }
 type Row = { id:string;reference_code:string;display_name:string;description:string;category_id:string;category:string;price:number;file:string;alt:string;position:number;material:string;finish:string;internal_review_status:"draft"|"submitted"|"changes_requested"|"internally_accepted"|"rejected"|"archived";regulated_gate:number;branch_id:string };
 export class SqliteDemoCatalogueDataSource implements DemoCatalogueDataSource {
   constructor(private readonly db = getDevelopmentDatabase()) {}
-  private query(branchId?:string): DemoCatalogueProduct[] {
+  private async query(branchId?:string): Promise<DemoCatalogueProduct[]> {
     const where=branchId?"AND listing.branch_id=?":"";
     const args=branchId?[branchId]:[];
-    const rows=this.db.prepare(`SELECT r.id,r.reference_code,r.display_name,r.description,r.category_id,c.name AS category,d.synthetic_price_zar_cents AS price,m.original_filename AS file,m.alt_text AS alt,pm.position,
+    const rows=await this.db.prepare(`SELECT r.id,r.reference_code,r.display_name,r.description,r.category_id,c.name AS category,d.synthetic_price_zar_cents AS price,m.original_filename AS file,m.alt_text AS alt,pm.position,
       json_extract(material.value_json,'$') AS material,json_extract(finish.value_json,'$') AS finish,r.status AS internal_review_status,d.regulated_gate,listing.branch_id
       FROM local_synthetic_catalogue d JOIN product_information_records r ON r.id=d.product_information_id JOIN product_information_categories c ON c.id=r.category_id
       JOIN product_information_media pm ON pm.record_id=r.id JOIN media_assets m ON m.id=pm.media_id
@@ -22,10 +22,10 @@ export class SqliteDemoCatalogueDataSource implements DemoCatalogueDataSource {
     }
     return [...map.values()];
   }
-  list(input:{branchId?:string;search?:string;categoryId?:string;sort?:"featured"|"name"|"price-asc"|"price-desc"}={}):DemoCatalogueData{
-    const search=(input.search??"").trim().toLocaleLowerCase();const products=this.query(input.branchId).filter(product=>(!input.categoryId||product.categoryId===input.categoryId)&&(!search||`${product.name} ${product.reference} ${product.category} ${product.description}`.toLocaleLowerCase().includes(search)));
+  async list(input:{branchId?:string;search?:string;categoryId?:string;sort?:"featured"|"name"|"price-asc"|"price-desc"}={}):Promise<DemoCatalogueData>{
+    const search=(input.search??"").trim().toLocaleLowerCase();const products=(await this.query(input.branchId)).filter(product=>(!input.categoryId||product.categoryId===input.categoryId)&&(!search||`${product.name} ${product.reference} ${product.category} ${product.description}`.toLocaleLowerCase().includes(search)));
     if(input.sort==="name") products.sort((a,b)=>a.name.localeCompare(b.name));else if(input.sort==="price-asc")products.sort((a,b)=>a.priceZarCents-b.priceZarCents);else if(input.sort==="price-desc")products.sort((a,b)=>b.priceZarCents-a.priceZarCents);
     return {categories:fixtureData.categories,products};
   }
-  get(id:string,branchId?:string){return this.query(branchId).find(product=>product.id===id)??null;}
+  async get(id:string,branchId?:string){return (await this.query(branchId)).find(product=>product.id===id)??null;}
 }

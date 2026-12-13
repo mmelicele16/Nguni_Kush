@@ -22,16 +22,16 @@ const db = () => getDevelopmentDatabase();
 const PNG_1X1 = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"));
 let proofDirectory: string;
 
-function session(...roles: string[]): TestSession {
+async function session(...roles: string[]): Promise<TestSession> {
   const identity = randomUUID();
   const token = randomBytes(32).toString("hex");
   const csrf = randomBytes(32).toString("hex");
   const now = new Date().toISOString();
-  db().prepare("INSERT INTO local_identities(id,username,password_hash,password_salt,password_parameters,status,created_at,updated_at) VALUES(?,?, 'x','x','{}','active',?,?)")
-    .run(identity, `${roles.join("+")}-${identity}@ngunikush.test`, now, now);
-  for (const role of roles) db().prepare("INSERT INTO identity_role_assignments(identity_id,role_id,assigned_at) VALUES(?,?,?)").run(identity, role, now);
-  db().prepare("INSERT INTO local_sessions(id,identity_id,token_hash,csrf_hash,created_at,expires_at,last_seen_at) VALUES(?,?,?,?,?,?,?)")
-    .run(randomUUID(), identity, createHash("sha256").update(token).digest("hex"), createHash("sha256").update(csrf).digest("hex"), now, new Date(Date.now() + 3600000).toISOString(), now);
+  await db().prepare("INSERT INTO local_identities(id,username,password_hash,password_salt,password_parameters,status,created_at,updated_at) VALUES(?,?, 'x','x','{}','active',?,?)")
+        .run(identity, `${roles.join("+")}-${identity}@ngunikush.test`, now, now);
+  for (const role of roles) await db().prepare("INSERT INTO identity_role_assignments(identity_id,role_id,assigned_at) VALUES(?,?,?)").run(identity, role, now);
+  await db().prepare("INSERT INTO local_sessions(id,identity_id,token_hash,csrf_hash,created_at,expires_at,last_seen_at) VALUES(?,?,?,?,?,?,?)")
+        .run(randomUUID(), identity, createHash("sha256").update(token).digest("hex"), createHash("sha256").update(csrf).digest("hex"), now, new Date(Date.now() + 3600000).toISOString(), now);
   return { token, csrf, identity };
 }
 function headersFor(value: TestSession | undefined, method: string, json: boolean): Headers {
@@ -52,16 +52,16 @@ function uploadRequest(paymentId: string, value: TestSession): Request {
   form.set("file", new File([new Uint8Array(PNG_1X1)], "proof.png", { type: "image/png" }));
   return new Request(`http://localhost:3000/api/dev/simulation/payments/${paymentId}/proof`, { method: "POST", headers: headersFor(value, "POST", false), body: form });
 }
-const idParams = (deliveryId: string) => ({ params: Promise.resolve({ deliveryId }) });
-const payParams = (paymentId: string) => ({ params: Promise.resolve({ paymentId }) });
-const count = (sql: string, ...args: string[]) => (db().prepare(sql).get(...args) as { count: number }).count;
+const idParams = async (deliveryId: string) => ({ params: await Promise.resolve({ deliveryId }) });
+const payParams = async (paymentId: string) => ({ params: await Promise.resolve({ paymentId }) });
+const count = async (sql: string, ...args: string[]) => (await db().prepare(sql).get(...args) as { count: number }).count;
 
 async function place(customer: TestSession, outcome: "succeeded" | "failed" | "cancelled" | "eft", deliveryMethod?: string, key: string = randomUUID()) {
   await putBasket(jsonRequest("/api/dev/simulation/basket", customer, "PUT", { branchId: "development-branch-02", lines: [{ productId: "demo-nk-t-shirt", quantity: 1 }] }));
-  return createOrder(jsonRequest("/api/dev/simulation/checkout", customer, "POST", {
-    branchId: "development-branch-02", customerLabel: "Delivery Tester", customerEmail: "delivery@example.test", outcome, idempotencyKey: key,
-    ...(deliveryMethod === undefined ? {} : { deliveryMethod }),
-  }));
+  return await createOrder(jsonRequest("/api/dev/simulation/checkout", customer, "POST", {
+      branchId: "development-branch-02", customerLabel: "Delivery Tester", customerEmail: "delivery@example.test", outcome, idempotencyKey: key,
+      ...(deliveryMethod === undefined ? {} : { deliveryMethod }),
+    }));
 }
 async function placed(customer: TestSession, outcome: "succeeded" | "eft", deliveryMethod?: string): Promise<SimulationOrder> {
   const response = await place(customer, outcome, deliveryMethod);
@@ -73,8 +73,8 @@ async function deliveryOf(actor: TestSession, orderId: string): Promise<Simulati
   expect(list.status).toBe(200);
   return (await list.json() as { deliveries: SimulationManagementDelivery[] }).deliveries.find((d) => d.orderId === orderId)!;
 }
-const advance = (actor: TestSession, delivery: { id: string; version: number }, toStatus: string, note = "") =>
-  advanceDelivery(jsonRequest(`/api/dev/management/simulation/deliveries/${delivery.id}/advance`, actor, "POST", { expectedVersion: delivery.version, toStatus, note }), idParams(delivery.id));
+const advance = async (actor: TestSession, delivery: { id: string; version: number }, toStatus: string, note = "") =>
+  await advanceDelivery(jsonRequest(`/api/dev/management/simulation/deliveries/${delivery.id}/advance`, actor, "POST", { expectedVersion: delivery.version, toStatus, note }), await idParams(delivery.id));
 async function step(actor: TestSession, orderId: string, toStatus: SimulationDeliveryStatus) {
   const before = await deliveryOf(actor, orderId);
   const response = await advance(actor, before, toStatus, `to ${toStatus}`);
@@ -84,20 +84,20 @@ async function step(actor: TestSession, orderId: string, toStatus: SimulationDel
 
 let customer: TestSession, other: TestSession, reviewer: TestSession, auditor: TestSession, branchManager: TestSession;
 
-beforeAll(() => {
+beforeAll(async () => {
   vi.stubEnv("NODE_ENV", "development");
   process.env.NGUNI_KUSH_DB_PATH = ":memory:";
   proofDirectory = mkdtempSync(join(tmpdir(), "nguni-sim-delivery-"));
   setSimulationProofDirectoryForTests(proofDirectory);
   void db();
-  customer = session("customer-preview");
-  other = session("customer-preview");
-  reviewer = session("head-office-reviewer");
-  auditor = session("read-only-auditor");
-  branchManager = session("branch-manager");
+  customer = await session("customer-preview");
+  other = await session("customer-preview");
+  reviewer = await session("head-office-reviewer");
+  auditor = await session("read-only-auditor");
+  branchManager = await session("branch-manager");
 });
-afterAll(() => {
-  db().close();
+afterAll(async () => {
+  await db().close();
   setSimulationProofDirectoryForTests(null);
   rmSync(proofDirectory, { recursive: true, force: true });
   delete process.env.NGUNI_KUSH_DB_PATH;
@@ -109,7 +109,7 @@ describe("delivery creation at checkout", () => {
     const order = await placed(customer, "succeeded");
     expect(order.delivery).toMatchObject({ method: "courier", status: "preparing", version: 1 });
     expect(order.delivery!.events).toEqual([expect.objectContaining({ status: "preparing" })]);
-    expect(getLocalSimulationDataSource().getOwnOrder(customer.identity, order.id)!.delivery!.id).toBe(order.delivery!.id);
+    expect((await getLocalSimulationDataSource().getOwnOrder(customer.identity, order.id))!.delivery!.id).toBe(order.delivery!.id);
   });
   it("honours collection, and holds an EFT order at awaiting_payment", async () => {
     expect((await placed(customer, "succeeded", "collection")).delivery).toMatchObject({ method: "collection", status: "preparing" });
@@ -121,9 +121,9 @@ describe("delivery creation at checkout", () => {
       expect(response.status).toBe(201);
       expect((await response.json() as { order: SimulationOrder }).order.delivery).toBeNull();
     }
-    const before = count("SELECT COUNT(*) AS count FROM local_simulation_deliveries");
+    const before = await count("SELECT COUNT(*) AS count FROM local_simulation_deliveries");
     for (const bad of ["drone", "", null, 1, ["courier"]]) expect((await place(customer, "succeeded", bad as never)).status).toBe(400);
-    expect(count("SELECT COUNT(*) AS count FROM local_simulation_deliveries")).toBe(before);
+    expect(await count("SELECT COUNT(*) AS count FROM local_simulation_deliveries")).toBe(before);
   });
   it("treats a retried submission as the same order and refuses a changed delivery method", async () => {
     const key = randomUUID();
@@ -161,8 +161,8 @@ describe("head-office delivery management", () => {
     expect(done).toMatchObject({ status: "delivered", version: 6 });
     expect(done.events.map((e) => e.status)).toEqual(["preparing", "dispatched", "out_for_delivery", "delivery_failed", "out_for_delivery", "delivered"]);
     expect((await advance(reviewer, done, "out_for_delivery")).status).toBe(409);
-    expect(getLocalSimulationDataSource().getOwnOrder(customer.identity, order.id)!.delivery!.status).toBe("delivered");
-    expect(getLocalSimulationDataSource().getOwnOrder(other.identity, order.id)).toBeNull();
+    expect((await getLocalSimulationDataSource().getOwnOrder(customer.identity, order.id))!.delivery!.status).toBe("delivered");
+    expect(await getLocalSimulationDataSource().getOwnOrder(other.identity, order.id)).toBeNull();
   });
   it("walks a collection order and refuses courier-only steps", async () => {
     const order = await placed(customer, "succeeded", "collection");
@@ -174,8 +174,8 @@ describe("head-office delivery management", () => {
   it("rejects skipped steps, stale versions and malformed bodies and leaves state and history unchanged", async () => {
     const order = await placed(customer, "succeeded");
     const delivery = await deliveryOf(reviewer, order.id);
-    const events = () => count("SELECT COUNT(*) AS count FROM local_simulation_delivery_events");
-    const before = events();
+    const events = async () => await count("SELECT COUNT(*) AS count FROM local_simulation_delivery_events");
+    const before = await events();
     expect((await advance(reviewer, delivery, "delivered")).status).toBe(409);
     expect((await advance(reviewer, { ...delivery, version: 99 }, "dispatched")).status).toBe(409);
     const path = `/api/dev/management/simulation/deliveries/${delivery.id}/advance`;
@@ -187,14 +187,14 @@ describe("head-office delivery management", () => {
       { expectedVersion: 1, toStatus: "dispatched", note: null },
       { expectedVersion: 1, toStatus: "dispatched", note: "x".repeat(201) },
       [],
-    ]) expect((await advanceDelivery(jsonRequest(path, reviewer, "POST", body), idParams(delivery.id))).status).toBe(400);
-    expect((await advanceDelivery(jsonRequest("/api/dev/management/simulation/deliveries/not-a-uuid/advance", reviewer, "POST", { expectedVersion: 1, toStatus: "dispatched", note: "" }), idParams("not-a-uuid"))).status).toBe(404);
-    expect((await advanceDelivery(jsonRequest(path, reviewer, "POST", { expectedVersion: 1, toStatus: "dispatched", note: "" }), idParams(randomUUID()))).status).toBe(404);
-    expect(events()).toBe(before);
+    ]) expect((await advanceDelivery(jsonRequest(path, reviewer, "POST", body), await idParams(delivery.id))).status).toBe(400);
+    expect((await advanceDelivery(jsonRequest("/api/dev/management/simulation/deliveries/not-a-uuid/advance", reviewer, "POST", { expectedVersion: 1, toStatus: "dispatched", note: "" }), await idParams("not-a-uuid"))).status).toBe(404);
+    expect((await advanceDelivery(jsonRequest(path, reviewer, "POST", { expectedVersion: 1, toStatus: "dispatched", note: "" }), await idParams(randomUUID()))).status).toBe(404);
+    expect(await events()).toBe(before);
     expect(await deliveryOf(reviewer, order.id)).toMatchObject({ status: "preparing", version: 1 });
   });
   it("blocks head office from advancing the delivery of its own test order", async () => {
-    const both = session("customer-preview", "head-office-reviewer");
+    const both = await session("customer-preview", "head-office-reviewer");
     const order = await placed(both, "succeeded");
     const delivery = await deliveryOf(both, order.id);
     const response = await advance(both, delivery, "dispatched");
@@ -211,15 +211,15 @@ describe("delivery follows payment", () => {
     expect((await advance(reviewer, held, "dispatched")).status).toBe(409);
 
     const paymentId = order.eftPayment!.id;
-    expect((await uploadProof(uploadRequest(paymentId, customer), payParams(paymentId))).status).toBeLessThan(300);
+    expect((await uploadProof(uploadRequest(paymentId, customer), await payParams(paymentId))).status).toBeLessThan(300);
     const payments = (await (await listPayments(jsonRequest("/api/dev/management/simulation/payments", auditor))).json() as { payments: SimulationManagementPayment[] }).payments;
     let payment = payments.find((p) => p.id === paymentId)!;
-    const decide = (decision: string, reason: string) => reviewPayment(jsonRequest(`/api/dev/management/simulation/payments/${paymentId}/review`, reviewer, "POST", { decision, expectedVersion: payment.version, reason }), payParams(paymentId));
+    const decide = async (decision: string, reason: string) => await reviewPayment(jsonRequest(`/api/dev/management/simulation/payments/${paymentId}/review`, reviewer, "POST", { decision, expectedVersion: payment.version, reason }), await payParams(paymentId));
 
     expect((await decide("rejected", "Amount does not match")).status).toBe(200);
     expect(await deliveryOf(reviewer, order.id)).toMatchObject({ status: "awaiting_payment", version: 1 });
 
-    expect((await uploadProof(uploadRequest(paymentId, customer), payParams(paymentId))).status).toBeLessThan(300);
+    expect((await uploadProof(uploadRequest(paymentId, customer), await payParams(paymentId))).status).toBeLessThan(300);
     payment = (await (await listPayments(jsonRequest("/api/dev/management/simulation/payments", auditor))).json() as { payments: SimulationManagementPayment[] }).payments.find((p) => p.id === paymentId)!;
     expect((await decide("verified", "")).status).toBe(200);
     const started = await deliveryOf(reviewer, order.id);
@@ -234,16 +234,16 @@ describe("database integrity", () => {
     const paid = await placed(customer, "succeeded");
     const held = await placed(customer, "eft");
     const failed = (await (await place(customer, "failed")).json() as { order: SimulationOrder }).order;
-    const update = (id: string, status: string, version: number) => db().prepare("UPDATE local_simulation_deliveries SET status=?,version=? WHERE id=?").run(status, version, id);
-    expect(() => update(paid.delivery!.id, "delivered", 2)).toThrow(/invalid simulated delivery transition/);
-    expect(() => update(paid.delivery!.id, "dispatched", 5)).toThrow(/invalid simulated delivery transition/);
-    expect(() => update(held.delivery!.id, "preparing", 2)).toThrow(/invalid simulated delivery transition/);
-    expect(() => db().prepare("UPDATE local_simulation_deliveries SET method='collection' WHERE id=?").run(paid.delivery!.id)).toThrow(/invalid simulated delivery transition/);
-    expect(() => db().prepare("DELETE FROM local_simulation_deliveries WHERE id=?").run(paid.delivery!.id)).toThrow(/append-only/);
-    expect(() => db().prepare("UPDATE local_simulation_delivery_events SET note='x' WHERE delivery_id=?").run(paid.delivery!.id)).toThrow(/immutable/);
-    expect(() => db().prepare("DELETE FROM local_simulation_delivery_events WHERE delivery_id=?").run(paid.delivery!.id)).toThrow(/append-only/);
+    const update = async (id: string, status: string, version: number) => await db().prepare("UPDATE local_simulation_deliveries SET status=?,version=? WHERE id=?").run(status, version, id);
+    expect(async () => await update(paid.delivery!.id, "delivered", 2)).toThrow(/invalid simulated delivery transition/);
+    expect(async () => await update(paid.delivery!.id, "dispatched", 5)).toThrow(/invalid simulated delivery transition/);
+    expect(async () => await update(held.delivery!.id, "preparing", 2)).toThrow(/invalid simulated delivery transition/);
+    expect(async () => await db().prepare("UPDATE local_simulation_deliveries SET method='collection' WHERE id=?").run(paid.delivery!.id)).toThrow(/invalid simulated delivery transition/);
+    expect(async () => await db().prepare("DELETE FROM local_simulation_deliveries WHERE id=?").run(paid.delivery!.id)).toThrow(/append-only/);
+    expect(async () => await db().prepare("UPDATE local_simulation_delivery_events SET note='x' WHERE delivery_id=?").run(paid.delivery!.id)).toThrow(/immutable/);
+    expect(async () => await db().prepare("DELETE FROM local_simulation_delivery_events WHERE delivery_id=?").run(paid.delivery!.id)).toThrow(/append-only/);
     const now = new Date().toISOString();
-    expect(() => db().prepare("INSERT INTO local_simulation_deliveries(id,order_id,identity_id,branch_id,method,status,version,created_at,updated_at) VALUES(?,?,?,?,?,?,1,?,?)")
-      .run(randomUUID(), failed.id, customer.identity, failed.branchId, "courier", "preparing", now, now)).toThrow(/needs a paid or awaiting-transfer test order/);
+    expect(async () => await db().prepare("INSERT INTO local_simulation_deliveries(id,order_id,identity_id,branch_id,method,status,version,created_at,updated_at) VALUES(?,?,?,?,?,?,1,?,?)")
+          .run(randomUUID(), failed.id, customer.identity, failed.branchId, "courier", "preparing", now, now)).toThrow(/needs a paid or awaiting-transfer test order/);
   });
 });

@@ -18,14 +18,14 @@ export async function GET(request: Request) {await connection();
   try {
     const service = getReportingService();
     if (url.searchParams.get("format") === "csv") {
-      const rows = service.export(principal, parsed.value);
+      const rows = await service.export(principal, parsed.value);
       const generatedAt = new Date().toISOString();
       const header = ["ID", "Branch", "Title", "Status", "Date", "Detail"];
       const lines = [header, ...rows.map(row => [row.id, row.branchName, row.title, row.status, row.occurredAt, row.detail])];
       const body = `\uFEFF${lines.map(line => line.map(csvCell).join(",")).join("\r\n")}`;
       return new Response(body, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="nguni-kush-${parsed.value.report}.csv"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Report-Generated-At": generatedAt } });
     }
-    return NextResponse.json({ ...service.report(principal, parsed.value), report: parsed.value.report, generatedAt: new Date().toISOString(), page: parsed.value.page, pageSize: parsed.value.pageSize }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ...await service.report(principal, parsed.value), report: parsed.value.report, generatedAt: new Date().toISOString(), page: parsed.value.page, pageSize: parsed.value.pageSize }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof ReportingAccessError) return fail(error.message, error.status);
     return fail("The report could not be generated.", 500);

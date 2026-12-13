@@ -19,4 +19,4 @@ export interface DemoCatalogueProduct {
 }
 export interface DemoCatalogueCategory { readonly id: string; readonly name: string; }
 export interface DemoCatalogueData { readonly categories: readonly DemoCatalogueCategory[]; readonly products: readonly DemoCatalogueProduct[]; }
-export interface DemoCatalogueDataSource { list(input?: { branchId?: string; search?: string; categoryId?: string; sort?: "featured" | "name" | "price-asc" | "price-desc" }): DemoCatalogueData; get(id: string, branchId?: string): DemoCatalogueProduct | null; }
+export interface DemoCatalogueDataSource { list(input?: { branchId?: string; search?: string; categoryId?: string; sort?: "featured" | "name" | "price-asc" | "price-desc" }): Promise<DemoCatalogueData>; get(id: string, branchId?: string): Promise<DemoCatalogueProduct | null>; }

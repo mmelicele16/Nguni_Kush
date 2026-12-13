@@ -10,5 +10,5 @@ export async function GET(request: Request) {await connection();
   const principal = await getRequestPrincipal(request);
   if (!principal) return NextResponse.json({ message: "Sign in is required." }, { status: 401, headers });
   if (!can(principal, "simulation.orders.read") || !hasHeadOfficeScope(principal)) return NextResponse.json({ message: "Head-office simulation payment access is not granted." }, { status: 403, headers });
-  return NextResponse.json({ payments: getLocalSimulationDataSource().listManagementPayments() }, { headers });
+  return NextResponse.json({ payments: await getLocalSimulationDataSource().listManagementPayments() }, { headers });
 }

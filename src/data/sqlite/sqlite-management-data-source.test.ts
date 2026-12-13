@@ -16,8 +16,8 @@ afterEach(() => {
 describe("local SQLite management adapter", () => {
   it("migrates and seeds the four development branches idempotently", async () => {
     const database = new DatabaseSync(":memory:");
-    applyMigrations(database);
-    seedDevelopmentDatabase(database);
+    await applyMigrations(database);
+    await seedDevelopmentDatabase(database);
     const source = new SqliteManagementDataSource(database);
     const branches = await source.listBranches({ includeInactive: true });
     expect(branches.map((branch) => branch.id)).toEqual([
@@ -25,7 +25,7 @@ describe("local SQLite management adapter", () => {
     ]);
     expect(database.prepare("SELECT version FROM schema_migrations ORDER BY version").all()).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }, {version:5}, {version:6}, {version:7}, {version:8}, {version:9}, {version:10}, {version:11},{version:12},{version:13},{version:14},{version:15},{version:16},{version:17}]);
     await source.updateBranch(branches[0].id, { ...branchInput(branches[0]), displayName: "Local renamed branch" });
-    seedDevelopmentDatabase(database);
+    await seedDevelopmentDatabase(database);
     expect((await source.getBranch(branches[0].id))?.displayName).toBe("Local renamed branch");
     database.close();
   });
@@ -35,8 +35,8 @@ describe("local SQLite management adapter", () => {
     temporaryDirectories.push(directory);
     const databasePath = join(directory, "management.sqlite");
     let database = new DatabaseSync(databasePath);
-    applyMigrations(database);
-    seedDevelopmentDatabase(database);
+    await applyMigrations(database);
+    await seedDevelopmentDatabase(database);
     const first = new SqliteManagementDataSource(database);
     const originalBranch = (await first.getBranch("development-branch-02"))!;
     const configuredHours = originalBranch.operatingHours.map((day, index) => index === 0 ? { ...day, opensAt: "09:00", closesAt: "17:00" } : day);
@@ -45,7 +45,7 @@ describe("local SQLite management adapter", () => {
     database.close();
 
     database = new DatabaseSync(databasePath);
-    applyMigrations(database);
+    await applyMigrations(database);
     const reopened = new SqliteManagementDataSource(database);
     expect((await reopened.getOrganization()).displayName).toBe("Nguni_Kush local draft");
     expect((await reopened.getBranch(originalBranch.id))?.address).toBe("User-entered local address");
@@ -60,8 +60,8 @@ describe("local SQLite management adapter", () => {
 
   it("omits inactive branches from storefront scope while retaining them for management", async () => {
     const database = new DatabaseSync(":memory:");
-    applyMigrations(database);
-    seedDevelopmentDatabase(database);
+    await applyMigrations(database);
+    await seedDevelopmentDatabase(database);
     const source = new SqliteManagementDataSource(database);
     const branch = (await source.getBranch("development-branch-04"))!;
     await source.updateBranch(branch.id, { ...branchInput(branch), administrativeStatus: "inactive" });

@@ -33,7 +33,7 @@ export function getMediaFileStorage(): LocalMediaFileStorage {
 
 export async function getDevelopmentMediaFile(id: string) {
   const media = await getContentMediaDataSource().getMedia(id);
-  const stored = getSqliteDataSource().getStoredMediaFile(id);
+  const stored = await getSqliteDataSource().getStoredMediaFile(id);
   const bytes = stored ? getMediaFileStorage().read(stored.storageKey) : null;
   return { media, bytes };
 }

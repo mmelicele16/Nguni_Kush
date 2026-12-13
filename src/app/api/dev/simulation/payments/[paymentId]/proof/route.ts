@@ -14,7 +14,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Customer uploads a SYNTHETIC proof of payment for their own simulated EFT test order. */
 export async function POST(request: Request, { params }: { params: Promise<{ paymentId: string }> }) {
   if (!isLocalAuthAvailable()) return fail("Simulation is unavailable.", 404);
-  if (!isSameOriginRequest(request) || !validateCsrf(request)) return fail("A valid same-origin session is required.", 403);
+  if (!isSameOriginRequest(request) || !await validateCsrf(request)) return fail("A valid same-origin session is required.", 403);
   const principal = await getRequestPrincipal(request);
   if (!principal) return fail("Sign in is required.", 401);
   if (!can(principal, "simulation.checkout")) return fail("Customer simulation access is not granted.", 403);
@@ -34,10 +34,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ pay
   let key: string | undefined;
   try {
     key = await storeSimulationProof(bytes, type.extension);
-    const payment = getLocalSimulationDataSource().submitPaymentProof({
-      identityId: principal.identityId, paymentId, storageKey: key, mediaType: type.mime, byteSize: bytes.byteLength,
-      sha256: createHash("sha256").update(bytes).digest("hex"),
-    });
+    const payment = await getLocalSimulationDataSource().submitPaymentProof({
+          identityId: principal.identityId, paymentId, storageKey: key, mediaType: type.mime, byteSize: bytes.byteLength,
+          sha256: createHash("sha256").update(bytes).digest("hex"),
+        });
     return NextResponse.json({ payment }, { status: 201, headers: { "Cache-Control": "private, no-store" } });
   } catch (e) {
     // Nothing references the stored bytes if the transaction failed, so remove them.

@@ -7,12 +7,18 @@
 // multi-statement atomic work goes through transaction(), which hands the
 // callback its own transaction-scoped Database.
 import { createClient } from "@libsql/client";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 /** @typedef {null | number | bigint | string | Uint8Array} SqlValue */
 /** @typedef {Record<string, any>} Row */
 
+// The transaction a piece of code is running inside, keyed by its root database.
+// While a transaction() callback runs, every statement issued through the same
+// database object (including from helper methods that never received the
+// transaction) is routed through that transaction.
+const scopes = new AsyncLocalStorage();
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const isPlainObject = (value) => value !== null && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
 
@@ -76,15 +82,24 @@ export class Database {
   #target;
   #retryBusy;
   #inTransaction;
+  #root;
 
   /**
    * @param {any} target a libSQL client, or an open libSQL transaction
-   * @param {{ retryBusy?: boolean, inTransaction?: boolean }} [options]
+   * @param {{ retryBusy?: boolean, inTransaction?: boolean, root?: Database }} [options]
    */
-  constructor(target, { retryBusy = false, inTransaction = false } = {}) {
+  constructor(target, { retryBusy = false, inTransaction = false, root } = {}) {
     this.#target = target;
     this.#retryBusy = retryBusy;
     this.#inTransaction = inTransaction;
+    this.#root = root ?? this;
+  }
+
+  /** The transaction-scoped database to use instead of this one, if a transaction is active. */
+  #scoped() {
+    if (this.#inTransaction) return undefined;
+    const scope = scopes.getStore();
+    return scope && scope.root === this.#root ? scope.transaction : undefined;
   }
 
   /** @param {string} sql */
@@ -94,6 +109,8 @@ export class Database {
 
   /** Runs one or more statements with no bound parameters. @param {string} sql */
   async exec(sql) {
+    const scoped = this.#scoped();
+    if (scoped) return scoped.exec(sql);
     await this.#withRetry(() => this.#target.executeMultiple(sql));
   }
 
@@ -107,9 +124,12 @@ export class Database {
    */
   async transaction(work) {
     if (this.#inTransaction) return work(this);
+    const scoped = this.#scoped();
+    if (scoped) return work(scoped);
     const transaction = await this.#withRetry(() => this.#target.transaction("write"));
     try {
-      const result = await work(new Database(transaction, { inTransaction: true }));
+      const inner = new Database(transaction, { inTransaction: true, root: this.#root });
+      const result = await scopes.run({ root: this.#root, transaction: inner }, () => work(inner));
       await transaction.commit();
       return result;
     } catch (error) {
@@ -127,6 +147,8 @@ export class Database {
    */
   async batch(statements) {
     if (!statements.length) return;
+    const scoped = this.#scoped();
+    if (scoped) return scoped.batch(statements);
     const prepared = statements.map(([sql, ...params]) => ({ sql, args: normaliseArgs(params) }));
     if (this.#inTransaction) await this.#target.batch(prepared);
     else await this.#withRetry(() => this.#target.batch(prepared, "write"));
@@ -138,6 +160,8 @@ export class Database {
 
   /** @internal */
   _execute(statement) {
+    const scoped = this.#scoped();
+    if (scoped) return scoped._execute(statement);
     return this.#withRetry(() => this.#target.execute(statement));
   }
 

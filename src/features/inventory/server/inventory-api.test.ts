@@ -16,23 +16,23 @@ beforeAll(async()=>{
   await bootstrapLocalAdministrator({username:"inventory-admin",displayName:"Inventory test administrator",password});
   admin=await authenticate("inventory-admin",password,"inventory-admin");
   const adminPrincipal=await getRequestPrincipal(request("/api/dev/inventory",admin!));
-  const staff=createStaff({staffIdentifier:"INV-BRANCH-OP",displayName:"Inventory branch operator",email:"",phone:"",jobTitle:"Local test operator",status:"active"},adminPrincipal!);
-  await provisionAccount(staff.id,"inventory-operator",password,adminPrincipal!);assignBranches(staff.id,["development-branch-01"],adminPrincipal!);assignRoles(staff.id,["branch-operator"],adminPrincipal!);
+  const staff=await createStaff({staffIdentifier:"INV-BRANCH-OP",displayName:"Inventory branch operator",email:"",phone:"",jobTitle:"Local test operator",status:"active"},adminPrincipal!);
+  await provisionAccount(staff.id,"inventory-operator",password,adminPrincipal!);await assignBranches(staff.id,["development-branch-01"],adminPrincipal!);await assignRoles(staff.id,["branch-operator"],adminPrincipal!);
   branchSession=await authenticate("inventory-operator",password,"inventory-operator");
 });
-afterAll(()=>{db().close();delete process.env.NGUNI_KUSH_DB_PATH;vi.unstubAllEnvs();});
+afterAll(async ()=>{await db().close();delete process.env.NGUNI_KUSH_DB_PATH;vi.unstubAllEnvs();});
 
 describe("local inventory API authorization",()=>{
   it("allows an assigned branch and denies another branch without creating records",async()=>{
     const allowed=await GET(request("/api/dev/inventory?branchId=development-branch-01",branchSession!));expect(allowed.status).toBe(200);
-    const before=(db().prepare("SELECT COUNT(*) AS count FROM local_inventory_movements").get() as {count:number}).count;
+    const before=(await db().prepare("SELECT COUNT(*) AS count FROM local_inventory_movements").get() as {count:number}).count;
     const denied=await POST(request("/api/dev/inventory",branchSession!,{action:"movement",branchId:"development-branch-02",itemId:"stock-demo-nk-t-shirt",kind:"receipt",delta:4,reason:"Forged branch request"}));expect(denied.status).toBe(403);
-    expect((db().prepare("SELECT COUNT(*) AS count FROM local_inventory_movements").get() as {count:number}).count).toBe(before);
+    expect((await db().prepare("SELECT COUNT(*) AS count FROM local_inventory_movements").get() as {count:number}).count).toBe(before);
   });
   it("rejects malformed movement payloads without a movement or success audit event",async()=>{
-    const before=(db().prepare("SELECT COUNT(*) AS count FROM local_inventory_movements").get() as {count:number}).count;
+    const before=(await db().prepare("SELECT COUNT(*) AS count FROM local_inventory_movements").get() as {count:number}).count;
     const malformed=await POST(request("/api/dev/inventory",branchSession!,{action:"movement",branchId:"development-branch-01",itemId:"demo-merch-cap",kind:"receipt",delta:"3",reason:"Malformed quantity"}));expect(malformed.status).toBe(400);
-    expect((db().prepare("SELECT COUNT(*) AS count FROM local_inventory_movements").get() as {count:number}).count).toBe(before);
+    expect((await db().prepare("SELECT COUNT(*) AS count FROM local_inventory_movements").get() as {count:number}).count).toBe(before);
     const saved=await POST(request("/api/dev/inventory",branchSession!,{action:"movement",branchId:"development-branch-01",itemId:"demo-merch-cap",kind:"receipt",delta:3,reason:"Valid test receipt"}));expect(saved.status).toBe(201);
   });
   it("keeps inventory APIs disabled outside development mode",async()=>{vi.stubEnv("NODE_ENV","production");expect((await GET(request("/api/dev/inventory?branchId=development-branch-01",admin!))).status).toBe(404);vi.stubEnv("NODE_ENV","development");});

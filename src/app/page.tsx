@@ -9,7 +9,7 @@ async function HomeContent() {
   await connection();
   const data = await loadStorefrontHome();
   const carousel = await loadHomeHeroSlides();
-  const catalogue = getDemoCatalogueDataSource().list();
+  const catalogue = await getDemoCatalogueDataSource().list();
   const branchCatalogues = Object.fromEntries(
     await Promise.all(
       data.branches.map(async ({ id }) => [id, await loadStorefrontBranchCatalogue(id)] as const),

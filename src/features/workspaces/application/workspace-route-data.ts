@@ -4,7 +4,7 @@ import { getManagementDataSource } from "@/server/management";
 export async function resolveDevelopmentBranch(branchId?: string | string[]): Promise<ManagedBranch | null> {
   const id = Array.isArray(branchId) ? branchId[0] : branchId;
   if (!id) return null;
-  return getManagementDataSource().getBranch(id);
+  return await getManagementDataSource().getBranch(id);
 }
 
 export async function getDefaultDevelopmentBranch(): Promise<ManagedBranch> {

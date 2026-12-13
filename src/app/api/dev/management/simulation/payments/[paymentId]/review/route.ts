@@ -16,7 +16,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  */
 export async function POST(request: Request, { params }: { params: Promise<{ paymentId: string }> }) {
   if (!isLocalAuthAvailable()) return fail("Simulation is unavailable.", 404);
-  if (!isSameOriginRequest(request) || !validateCsrf(request)) return fail("A valid same-origin session is required.", 403);
+  if (!isSameOriginRequest(request) || !await validateCsrf(request)) return fail("A valid same-origin session is required.", 403);
   const principal = await getRequestPrincipal(request);
   if (!principal) return fail("Sign in is required.", 401);
   if (!can(principal, "simulation.payments.review") || !hasHeadOfficeScope(principal)) return fail("Simulated payment review is not granted.", 403);
@@ -27,7 +27,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pay
   const input = parseReviewBody(body);
   if (!input) return fail("Provide a decision (verified or rejected), the payment version, and a reason of 3–500 characters when rejecting.", 400);
   try {
-    const payment = getLocalSimulationDataSource().reviewPayment({ reviewerIdentityId: principal.identityId, paymentId, ...input });
+    const payment = await getLocalSimulationDataSource().reviewPayment({ reviewerIdentityId: principal.identityId, paymentId, ...input });
     return NextResponse.json({ payment }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (e) {
     if (e instanceof SimulationPaymentNotFound) return fail(e.message, 404);

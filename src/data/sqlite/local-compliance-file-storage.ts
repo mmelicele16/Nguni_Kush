@@ -25,7 +25,7 @@ export async function storeComplianceEvidence(bytes: Uint8Array, extension: "pdf
 
 export async function readComplianceEvidence(key: string): Promise<Buffer> {
   if (!isSafeComplianceKey(key)) throw new Error("INVALID_KEY");
-  return readFile(join(/*turbopackIgnore: true*/ storageRoot, key));
+  return await readFile(join(/*turbopackIgnore: true*/ storageRoot, key));
 }
 
 export async function removeComplianceEvidence(key: string): Promise<void> {

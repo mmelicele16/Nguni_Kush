@@ -21,7 +21,7 @@ describe("SQLite hero carousel adapter", () => {
     const databasePath = join(directory, "carousel.sqlite");
     const storagePath = join(directory, "media");
     let database = new DatabaseSync(databasePath); openDatabases.push(database);
-    applyMigrations(database); seedDevelopmentDatabase(database); seedHeroCarouselFixtures(database, storagePath);
+    await applyMigrations(database); await seedDevelopmentDatabase(database); await seedHeroCarouselFixtures(database, storagePath);
     const now = new Date().toISOString();
     database.prepare("INSERT INTO local_identities(id,staff_id,username,password_hash,password_salt,password_parameters,status,created_at,updated_at) VALUES('local-test-actor',NULL,'local-test-actor','test','test','test','active',?,?)").run(now, now);
     const source = new SqliteHeroCarouselDataSource(database);
@@ -45,7 +45,7 @@ describe("SQLite hero carousel adapter", () => {
     expect(database.prepare("SELECT COUNT(*) AS count FROM access_audit_events WHERE action LIKE 'hero_carousel.%'").get()).toMatchObject({ count: 4 });
     database.close(); openDatabases.splice(openDatabases.indexOf(database), 1);
 
-    database = new DatabaseSync(databasePath); openDatabases.push(database); applyMigrations(database); seedDevelopmentDatabase(database); seedHeroCarouselFixtures(database, storagePath);
+    database = new DatabaseSync(databasePath); openDatabases.push(database); await applyMigrations(database); await seedDevelopmentDatabase(database); await seedHeroCarouselFixtures(database, storagePath);
     const reopened = new SqliteHeroCarouselDataSource(database);
     expect((await reopened.get(fixtures[0].id))?.title).toBe("Saved local landscape study");
     expect((await reopened.list({ includeArchived: true })).map((slide) => slide.id)).toEqual(fixtures.map((slide) => slide.id).reverse());

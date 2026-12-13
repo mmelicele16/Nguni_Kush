@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   const result = await authenticate(value.username, value.password, remote);
   if (!result) return NextResponse.json({ message: "The sign-in details were not accepted." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   const secure = requestProtocol(request) === "https" ? "; Secure" : "";
-  const response = NextResponse.json({ identity: { username: result.identity.username, displayName: result.identity.display_name }, defaultPath: getDefaultWorkspacePath(result.identity.id) }, { headers: { "Cache-Control": "no-store" } });
+  const response = NextResponse.json({ identity: { username: result.identity.username, displayName: result.identity.display_name }, defaultPath: await getDefaultWorkspacePath(result.identity.id) }, { headers: { "Cache-Control": "no-store" } });
   response.headers.append("Set-Cookie", `${localAuthCookies.session}=${result.session.token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${localAuthCookies.maxAge}${secure}`);
   response.headers.append("Set-Cookie", `${localAuthCookies.csrf}=${result.session.csrf}; Path=/; SameSite=Strict; Max-Age=${localAuthCookies.maxAge}${secure}`);
   return response;

@@ -32,7 +32,7 @@ export async function storeSimulationProof(bytes: Uint8Array, extension: Simulat
 
 export async function readSimulationProof(key: string): Promise<Buffer> {
   if (!isSafeSimulationProofKey(key)) throw new Error("INVALID_KEY");
-  return readFile(join(/*turbopackIgnore: true*/ storageRoot, key));
+  return await readFile(join(/*turbopackIgnore: true*/ storageRoot, key));
 }
 
 export async function removeSimulationProof(key: string): Promise<void> {

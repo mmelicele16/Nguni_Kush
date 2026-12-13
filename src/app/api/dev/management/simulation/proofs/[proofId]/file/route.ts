@@ -16,7 +16,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ proo
   if (!can(principal, "simulation.payments.review") || !hasHeadOfficeScope(principal)) return fail("Simulated payment review is not granted.", 403);
   const { proofId } = await params;
   if (!UUID.test(proofId)) return fail("Proof not found.", 404);
-  const found = getLocalSimulationDataSource().getProofForReview(proofId);
+  const found = await getLocalSimulationDataSource().getProofForReview(proofId);
   if (!found) return fail("Proof not found.", 404);
   if (!isSafeSimulationProofKey(found.storageKey) || !EXTENSION[found.proof.mediaType]) return fail("Proof file reference is invalid.", 500);
   try {

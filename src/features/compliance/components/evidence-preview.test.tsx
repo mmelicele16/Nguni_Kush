@@ -37,7 +37,7 @@ describe("protected evidence preview states", () => {
   });
 
   it("shows an actionable error state if access or retrieval fails", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(null, { status: 403 }))));
+    vi.stubGlobal("fetch", vi.fn(async () => await Promise.resolve(new Response(null, { status: 403 }))));
     render(<EvidencePreview item={item} onClose={() => undefined} />);
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toContain("download the private file");
@@ -52,7 +52,7 @@ describe("protected evidence preview states", () => {
   });
 
   it("loads a protected PDF in an inline frame and retains its version metadata", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response("%PDF-1.4", { headers: { "content-type": "application/pdf" } }))));
+    vi.stubGlobal("fetch", vi.fn(async () => await Promise.resolve(new Response("%PDF-1.4", { headers: { "content-type": "application/pdf" } }))));
     render(<EvidencePreview item={item} onClose={() => undefined} />);
     const frame = await waitFor(() => screen.getByTitle("Preview of synthetic-evidence.pdf"));
     expect(frame.getAttribute("src")).toContain("preview=1");

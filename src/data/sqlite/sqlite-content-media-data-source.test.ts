@@ -9,15 +9,15 @@ import { applyMigrations, seedDevelopmentDatabase } from "./sqlite-core.mjs";
 import { SqliteContentMediaDataSource } from "./sqlite-content-media-data-source";
 
 const databases: DatabaseSync[] = [];
-function createSource() {
-  const database = new DatabaseSync(":memory:"); databases.push(database); applyMigrations(database); seedDevelopmentDatabase(database);
+async function createSource() {
+  const database = new DatabaseSync(":memory:"); databases.push(database); await applyMigrations(database); await seedDevelopmentDatabase(database);
   return { database, source: new SqliteContentMediaDataSource(database) };
 }
 afterEach(() => { for (const database of databases.splice(0)) database.close(); });
 
 describe("SQLite internal content and media adapter", () => {
   it("applies schema version 2 and keeps branch drafts scoped, versioned, archived and audited", async () => {
-    const { database, source } = createSource();
+    const { database, source } = await createSource();
     expect(database.prepare("SELECT version FROM schema_migrations ORDER BY version").all()).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }, { version: 5 }, { version: 6 }, { version: 7 }, { version: 8 }, { version: 9 }, {version:10}, {version:11},{version:12},{version:13},{version:14},{version:15},{version:16},{version:17}]);
     const category = await source.createCategory({ name: "Internal notes" });
     const record = await source.createContent({ scope: "branch", branchId: "development-branch-01", title: "Local draft", body: "Private", categoryId: category.id, tags: ["staff"] },"Synthetic local operator (operator-test)");
@@ -33,7 +33,7 @@ describe("SQLite internal content and media adapter", () => {
   });
 
   it("tracks media provenance, internal review, source relationships and restores prior review state", async () => {
-    const { source } = createSource();
+    const { source } = await createSource();
     const base = { originalFilename: "local-reference.png", mimeType: "image/png" as const, sizeBytes: 100, width: 10, height: 10, title: "Internal reference", description: "", altText: "", scope: "organization" as const, branchId: null, sourceInformation: "User supplied reference", ownershipInformation: "Rights not verified", provenance: "client_supplied_concept" as const, sourceMediaId: null, storageKey: "11111111-1111-4111-8111-111111111111.png" };
     const original = await source.createMedia({ ...base, id: "11111111-1111-4111-8111-111111111111" });
     await source.reviewMedia(original.id, { status: "approved_internal", note: "Internal comparison only" });
@@ -51,7 +51,7 @@ describe("SQLite internal content and media adapter", () => {
   });
 
   it("persists media collections, hashes, transforms, quality settings, and safe review history",async()=>{
-    const {database,source}=createSource();const now=new Date().toISOString();
+    const {database,source}=await createSource();const now=new Date().toISOString();
     database.prepare("INSERT INTO staff_members(id,staff_identifier,display_name,status,created_at,updated_at) VALUES('staff-reviewer','reviewer','Local reviewer','active',?,?)").run(now,now);
     database.prepare("INSERT INTO local_identities(id,staff_id,username,password_hash,password_salt,password_parameters,status,created_at,updated_at) VALUES('identity-author',NULL,'author','test','test','test','active',?,?),( 'identity-reviewer','staff-reviewer','reviewer','test','test','test','active',?,?)").run(now,now,now,now);
     database.prepare("INSERT INTO identity_role_assignments(identity_id,role_id,assigned_at) VALUES('identity-reviewer','head-office-reviewer',?)").run(now);
@@ -80,12 +80,12 @@ describe("SQLite internal content and media adapter", () => {
   it("retains Visual Studio metadata, collection membership, and review history after reopening SQLite",async()=>{
     const directory=mkdtempSync(join(tmpdir(),"nguni-visual-studio-reopen-"));const path=join(directory,"media.sqlite");
     try {
-      let database=new DatabaseSync(path);applyMigrations(database);seedDevelopmentDatabase(database);const now=new Date().toISOString();database.prepare("INSERT INTO local_identities(id,staff_id,username,password_hash,password_salt,password_parameters,status,created_at,updated_at) VALUES('author-id',NULL,'author','x','x','{}','active',?,?),( 'reviewer-id',NULL,'reviewer','x','x','{}','active',?,?)").run(now,now,now,now);database.prepare("INSERT INTO identity_role_assignments(identity_id,role_id,assigned_at) VALUES('reviewer-id','head-office-reviewer',?)").run(now);let source=new SqliteContentMediaDataSource(database);const storageDirectory=directory;let storage=new LocalMediaFileStorage(storageDirectory);
+      let database=new DatabaseSync(path);await applyMigrations(database);await seedDevelopmentDatabase(database);const now=new Date().toISOString();database.prepare("INSERT INTO local_identities(id,staff_id,username,password_hash,password_salt,password_parameters,status,created_at,updated_at) VALUES('author-id',NULL,'author','x','x','{}','active',?,?),( 'reviewer-id',NULL,'reviewer','x','x','{}','active',?,?)").run(now,now,now,now);database.prepare("INSERT INTO identity_role_assignments(identity_id,role_id,assigned_at) VALUES('reviewer-id','head-office-reviewer',?)").run(now);let source=new SqliteContentMediaDataSource(database);const storageDirectory=directory;let storage=new LocalMediaFileStorage(storageDirectory);
       const originalId="44444444-4444-4444-8444-444444444444",mediaId="55555555-5555-4555-8555-555555555555";const originalBytes=Buffer.from("synthetic original bytes"),derivativeBytes=Buffer.from("synthetic derivative bytes");const originalKey=storage.store(originalId,{mimeType:"image/png",extension:"png",width:4,height:3},originalBytes);const derivativeKey=storage.store(mediaId,{mimeType:"image/png",extension:"png",width:4,height:3},derivativeBytes);
       const original=await source.createMedia({id:originalId,originalFilename:"local-original.png",mimeType:"image/png",sizeBytes:originalBytes.length,width:4,height:3,title:"Synthetic original",description:"",altText:"",scope:"organization",branchId:null,sourceInformation:"Synthetic test fixture",ownershipInformation:"Rights not verified",provenance:"original_photograph",sourceMediaId:null,storageKey:originalKey,contentSha256:"a".repeat(64),hasTransparency:true,transformationMetadata:{}});
       const media=await source.createMedia({id:mediaId,originalFilename:"local-synthetic.png",mimeType:"image/png",sizeBytes:derivativeBytes.length,width:4,height:3,title:"Synthetic derivative",description:"",altText:"",scope:"organization",branchId:null,sourceInformation:"Synthetic test fixture",ownershipInformation:"Rights not verified",provenance:"edited_photograph",sourceMediaId:original.id,storageKey:derivativeKey,contentSha256:"b".repeat(64),hasTransparency:true,transformationMetadata:{rotateDegrees:90,width:4,height:3}});
       const collection=await source.saveCollection({name:"Synthetic persistent set",description:"Test only"},"Synthetic reviewer");await source.setMediaCollections(media.id,[collection.id],"Synthetic curator");await source.assignMediaReviewer(media.id,"reviewer-id","author-id","Synthetic curator");await source.submitMediaForReview(media.id,"author-id","Synthetic author");
-      database.close();database=new DatabaseSync(path);applyMigrations(database);source=new SqliteContentMediaDataSource(database);storage=new LocalMediaFileStorage(storageDirectory);
+      database.close();database=new DatabaseSync(path);await applyMigrations(database);source=new SqliteContentMediaDataSource(database);storage=new LocalMediaFileStorage(storageDirectory);
       const restored=await source.getMedia(media.id);expect(restored).toMatchObject({contentSha256:"b".repeat(64),hasTransparency:true,sourceMediaId:original.id,versionNumber:2,transformationMetadata:{rotateDegrees:90,width:4,height:3},collectionIds:[collection.id],assignedReviewerIdentityId:"reviewer-id",reviewStatus:"pending_review"});expect(restored?.reviewEvents).toHaveLength(2);expect(await source.listCollections()).toContainEqual(expect.objectContaining({id:collection.id,name:"Synthetic persistent set"}));expect(storage.read(derivativeKey)).toEqual(derivativeBytes);expect(storage.read(originalKey)).toEqual(originalBytes);database.close();
     } finally { rmSync(directory,{recursive:true,force:true}); }
   });

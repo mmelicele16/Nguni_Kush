@@ -21,7 +21,7 @@ async function LocalAdministrationContent() {
     getManagementDataSource().listBranches({ includeInactive: true }),
     Promise.resolve(getSafeLocalAdministrationOverview()),
   ]);
-  const events = listAccessHistory().slice(0, 100).map((event) => ({
+  const events = (await listAccessHistory()).slice(0, 100).map((event) => ({
     id: Number(event.id),
     action: String(event.action),
     actor: String(event.actor_name ?? "Local system"),
@@ -33,7 +33,7 @@ async function LocalAdministrationContent() {
     <header className="admin-console__header"><div><p className="eyebrow">Restricted local administration</p><h1>Development access console</h1><p>Account, permission and local health tools for this machine. This console does not reveal secrets or grant access to business records.</p></div><div className="admin-console__actions"><Link className="button-secondary" href="/">Customer preview</Link><Link className="button-secondary" href="/workspace">Workspace selector</Link><AccountDialogButton mode="management" /></div></header>
     <nav aria-label="Administration sections"><a href="#local-accounts">Accounts</a><a href="#role-definitions">Roles &amp; grants</a><a href="#system-configuration">System configuration</a><a href="#development-dataset">Development dataset</a><a href="#administration-audit">Audit history</a></nav>
     <section id="local-accounts"><h2>Account administration</h2><p>Manage local accounts, account status, role assignments and branch access. Changes are server-authorized and audited.</p><StaffWorkspace mode="head-office" branches={branches.map(({ id, displayName }) => ({ id, displayName }))}/></section>
-    <section id="role-definitions"><h2>Role assignments and permission grants</h2><p>Manage grants on provisional local roles. The one-time system-administrator role and its grants cannot be edited or assigned through this interface.</p><RoleWorkspace roles={listRoles()}/></section>
+    <section id="role-definitions"><h2>Role assignments and permission grants</h2><p>Manage grants on provisional local roles. The one-time system-administrator role and its grants cannot be edited or assigned through this interface.</p><RoleWorkspace roles={await listRoles()}/></section>
     <LocalAdministrationTools overview={overview} events={events}/>
   </main>;
 }

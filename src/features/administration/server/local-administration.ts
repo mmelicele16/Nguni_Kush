@@ -20,13 +20,13 @@ interface OverviewOptions {
   readonly mediaPath?: string;
 }
 
-function tableExists(database: Database, name: string): boolean {
-  return Boolean(database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name));
+async function tableExists(database: Database, name: string): Promise<boolean> {
+  return Boolean(await database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name));
 }
 
-function count(database: Database, table: string, where = ""): number {
-  if (!tableExists(database, table)) return 0;
-  return Number((database.prepare(`SELECT COUNT(*) AS total FROM ${table} ${where}`).get() as { total: number }).total);
+async function count(database: Database, table: string, where = ""): Promise<number> {
+  if (!await tableExists(database, table)) return 0;
+  return Number((await database.prepare(`SELECT COUNT(*) AS total FROM ${table} ${where}`).get() as { total: number }).total);
 }
 
 function safeFileSize(path: string): number {
@@ -46,15 +46,15 @@ function safeDirectorySize(path: string): number {
 }
 
 /** Returns only non-secret health metadata. Never returns environment values or filesystem paths. */
-export function getSafeLocalAdministrationOverview(
+export async function getSafeLocalAdministrationOverview(
   database: Database = getDevelopmentDatabase(),
   options: OverviewOptions = {},
-): SafeLocalAdministrationOverview {
+): Promise<SafeLocalAdministrationOverview> {
   const root = options.projectRoot ?? process.cwd();
   const migrationDirectory = join(root, "src", "data", "sqlite", "migrations");
   const migrationNames = readdirSync(migrationDirectory).filter((name) => /^\d+_.+\.sql$/.test(name)).sort();
-  const appliedRows = tableExists(database, "schema_migrations")
-    ? database.prepare("SELECT version,name FROM schema_migrations ORDER BY version").all() as Array<{ version: number; name: string }>
+  const appliedRows = await tableExists(database, "schema_migrations")
+    ? await database.prepare("SELECT version,name FROM schema_migrations ORDER BY version").all() as Array<{ version: number; name: string }>
     : [];
   const applied = new Set(appliedRows.map((row) => Number(row.version)));
   const latest = appliedRows.at(-1);
@@ -80,13 +80,13 @@ export function getSafeLocalAdministrationOverview(
     },
     localMediaSizeBytes: safeDirectorySize(mediaPath),
     dataset: {
-      branches: count(database, "branches"),
-      localAccounts: count(database, "local_identities"),
-      staffRecords: count(database, "staff_members"),
-      neutralMerchandise: count(database, "local_synthetic_catalogue", "WHERE development_fixture=1"),
-      heroSlides: count(database, "hero_carousel_slides", "WHERE development_fixture=1"),
-      testOrders: count(database, "local_simulation_orders", "WHERE development_fixture=1"),
-      inventoryMovements: count(database, "local_inventory_movements"),
+      branches: await count(database, "branches"),
+      localAccounts: await count(database, "local_identities"),
+      staffRecords: await count(database, "staff_members"),
+      neutralMerchandise: await count(database, "local_synthetic_catalogue", "WHERE development_fixture=1"),
+      heroSlides: await count(database, "hero_carousel_slides", "WHERE development_fixture=1"),
+      testOrders: await count(database, "local_simulation_orders", "WHERE development_fixture=1"),
+      inventoryMovements: await count(database, "local_inventory_movements"),
     },
     commercialGates: gates,
   };

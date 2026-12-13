@@ -98,9 +98,9 @@ export async function WorkspacePage({ mode, section, branch, branchId, reportSea
   const activity = mode === "branch" && !hasHeadOfficeScope(principal) ? allActivity.filter((event) => event.scope === "branch" && principal.branchIds.includes(event.targetId)) : allActivity;
   const contentSource = getContentMediaDataSource();
   const [content, categories, media] = await Promise.all([
-    can(principal,"content.read") ? contentSource.listContent({ ...(mode === "branch" && branchId ? { scope: "branch" as const, branchId } : {}) }) : Promise.resolve([] as readonly InternalContentRecord[]),
-    can(principal,"content.read") ? contentSource.listCategories(true) : Promise.resolve([] as readonly ContentCategory[]),
-    can(principal,"media.read") ? contentSource.listMedia({ ...(mode === "branch" && branchId ? { scope: "branch" as const, branchId } : {}), includeArchived: true }) : Promise.resolve([] as readonly ManagedMedia[]),
+    can(principal,"content.read") ? await contentSource.listContent({ ...(mode === "branch" && branchId ? { scope: "branch" as const, branchId } : {}) }) : await Promise.resolve([] as readonly InternalContentRecord[]),
+    can(principal,"content.read") ? await contentSource.listCategories(true) : await Promise.resolve([] as readonly ContentCategory[]),
+    can(principal,"media.read") ? await contentSource.listMedia({ ...(mode === "branch" && branchId ? { scope: "branch" as const, branchId } : {}), includeArchived: true }) : await Promise.resolve([] as readonly ManagedMedia[]),
   ]);
   const isBranch = mode === "branch";
   const contextLabel = isBranch
@@ -123,14 +123,14 @@ export async function WorkspacePage({ mode, section, branch, branchId, reportSea
     ? navigation.map((item) => ({ ...item, href: `${item.href}${branchId ? `?branchId=${encodeURIComponent(branchId)}` : ""}` }))
     : navigation;
   const branchActivity = branchId ? activity.filter((event) => event.scope === "branch" && event.targetId === branchId) : [];
-  const branchDashboard = mode === "branch" && section === "overview" ? (getReportingService().branch(principal, branchId!) ?? undefined) : undefined;
-  const headOfficeDashboard = mode === "head-office" && (section === "overview" || section === "attention") ? getReportingService().headOffice(principal) : undefined;
+  const branchDashboard = mode === "branch" && section === "overview" ? (await getReportingService().branch(principal, branchId!) ?? undefined) : undefined;
+  const headOfficeDashboard = mode === "head-office" && (section === "overview" || section === "attention") ? await getReportingService().headOffice(principal) : undefined;
 
   return (
     <WorkspaceShell mode={mode} title={title} contextLabel={contextLabel} navigation={branchScopedNavigation} activeHref={activeHref} branchOptions={isBranch ? branchOptions : undefined} selectedBranchId={isBranch ? branchId : undefined}>
       {isBranch
         ? renderBranchSection(section as BranchSection, branch!, branches, branchActivity, branchId!, content, categories, media,can(principal,"compliance.manage"),can(principal,"compliance.review"),branchDashboard,can(principal,"branch.manage"),can(principal,"staff.read"),can(principal,"staff.manage"),can(principal,"content.read"),can(principal,"content.manage"),can(principal,"media.read"),can(principal,"media.manage"),can(principal,"compliance.read"),can(principal,"notification.read"),can(principal,"inventory.manage"))
-        : renderOfficeSection(section as HeadOfficeSection, organization, branches, activity, branch, content, categories, media,can(principal,"compliance.manage"),can(principal,"compliance.review"),headOfficeDashboard,reportSearch,can(principal,"organization.read"),can(principal,"product-information.manage"),can(principal,"product-information.review"), can(principal,"inventory.manage"),can(principal,"hero-carousel.manage"),can(principal,"hero-carousel.review"),can(principal,"hero-carousel.publish"),can(principal,"simulation.payments.review"),can(principal,"simulation.delivery.manage"))}
+        : await renderOfficeSection(section as HeadOfficeSection, organization, branches, activity, branch, content, categories, media,can(principal,"compliance.manage"),can(principal,"compliance.review"),headOfficeDashboard,reportSearch,can(principal,"organization.read"),can(principal,"product-information.manage"),can(principal,"product-information.review"), can(principal,"inventory.manage"),can(principal,"hero-carousel.manage"),can(principal,"hero-carousel.review"),can(principal,"hero-carousel.publish"),can(principal,"simulation.payments.review"),can(principal,"simulation.delivery.manage"))}
     </WorkspaceShell>
   );
 }
@@ -158,7 +158,7 @@ function renderBranchSection(section: BranchSection, branch: ManagedBranch, bran
   }
 }
 
-function renderOfficeSection(section: HeadOfficeSection, organization: Awaited<ReturnType<ReturnType<typeof getManagementDataSource>["getOrganization"]>>, branches: readonly ManagedBranch[], activity: readonly LocalAuditEvent[], branch: ManagedBranch | undefined, content: readonly InternalContentRecord[], categories: readonly ContentCategory[], media: readonly ManagedMedia[],canManageCompliance:boolean,canReviewCompliance:boolean,dashboard?: import("@/features/reporting/domain/models").HeadOfficeDashboardData,reportSearch="",canReadOrganization=false,canManageProductInformation=false,canReviewProductInformation=false,canManageInventory=false,canManageHeroCarousel=false,canReviewHeroCarousel=false,canPublishHeroCarousel=false,canReviewSimulationPayments=false,canManageSimulationDeliveries=false) {
+async function renderOfficeSection(section: HeadOfficeSection, organization: Awaited<ReturnType<ReturnType<typeof getManagementDataSource>["getOrganization"]>>, branches: readonly ManagedBranch[], activity: readonly LocalAuditEvent[], branch: ManagedBranch | undefined, content: readonly InternalContentRecord[], categories: readonly ContentCategory[], media: readonly ManagedMedia[],canManageCompliance:boolean,canReviewCompliance:boolean,dashboard?: import("@/features/reporting/domain/models").HeadOfficeDashboardData,reportSearch="",canReadOrganization=false,canManageProductInformation=false,canReviewProductInformation=false,canManageInventory=false,canManageHeroCarousel=false,canReviewHeroCarousel=false,canPublishHeroCarousel=false,canReviewSimulationPayments=false,canManageSimulationDeliveries=false) {
   switch (section) {
     case "overview":
       return dashboard ? <HeadOfficeExecutiveDashboard data={dashboard} organizationName={organization.displayName} organization={<OrganizationSummary organization={organization} />} canReadOrganization={canReadOrganization} /> : <WorkspaceEmptyState title="Organisation summary unavailable" description="The authorized organisation summary could not be loaded." />;
@@ -173,7 +173,7 @@ function renderOfficeSection(section: HeadOfficeSection, organization: Awaited<R
     case "settings":
       return <><PageHeading eyebrow="Head office" title="Organisation settings" description="Edit the shared provisional organisation profile." /><DevelopmentNotice>These values are local development data. Contact details entered here are not shown on the customer storefront.</DevelopmentNotice><OrganizationForm initialValue={organization} /></>;
     case "access":
-      return <><PageHeading eyebrow="Head office" title="Roles and permissions" description="Provisional local roles and server-enforced permission grants." /><DevelopmentNotice>Role definitions are provisional development defaults and do not establish employment policy.</DevelopmentNotice><RoleWorkspace roles={listRoles()} /></>;
+      return <><PageHeading eyebrow="Head office" title="Roles and permissions" description="Provisional local roles and server-enforced permission grants." /><DevelopmentNotice>Role definitions are provisional development defaults and do not establish employment policy.</DevelopmentNotice><RoleWorkspace roles={await listRoles()} /></>;
     case "approvals":
       return <><PageHeading eyebrow="Head office" title="Approval workspace" description="Internal review decisions for local governance records." /><ComplianceWorkspace mode="head-office" branches={branches} approvalQueue canManage={canManageCompliance} canReview={canReviewCompliance} /></>;
     case "compliance":
@@ -199,7 +199,7 @@ function renderOfficeSection(section: HeadOfficeSection, organization: Awaited<R
     case "simulation-payments":
       return <><PageHeading eyebrow="Head office · local simulation" title="Simulated payment review" description="Check synthetic proof of payment on manual-EFT test orders." /><DevelopmentNotice>Simulation only. Bank details shown to testers are placeholders, proofs must be synthetic, and a decision here does not capture funds, accept an order, move stock or start fulfilment. Payment processing remains disabled.</DevelopmentNotice><section className="simulation-management"><PaymentReviewWorkspace canReview={canReviewSimulationPayments} /></section></>;
     case "simulation-orders": {
-      const orders = getLocalSimulationDataSource().listManagementOrders();
+      const orders = await getLocalSimulationDataSource().listManagementOrders();
       return <><PageHeading eyebrow="Head office · local simulation" title="Test order inspection" description={`${orders.length} persisted synthetic test ${orders.length === 1 ? "order" : "orders"}.`} /><DevelopmentNotice>These records are isolated from business orders and payments. No money moved, inventory changed, or fulfilment was initiated.</DevelopmentNotice><section className="simulation-management">{orders.length ? <div className="simulation-table-wrap"><table><thead><tr><th>Reference / time</th><th>Customer test identity</th><th>Branch placeholder</th><th>Outcome</th><th>Items</th><th>Total</th></tr></thead><tbody>{orders.map((order) => <tr key={order.id}><td><strong>{order.reference}</strong><small>{new Date(order.createdAt).toLocaleString()}</small></td><td>{order.customerLabel}<small>{order.customerEmail}</small></td><td>{order.branchId.replace("development-branch-", "Placeholder ")}</td><td><span className={`simulation-status simulation-status--${order.paymentOutcome}`}>{order.paymentOutcome}</span></td><td>{order.lines.map((line) => <span key={line.productId} className="simulation-table-item">{line.name} × {line.quantity}</span>)}</td><td>{formatCoins(order.totalZarCents)}</td></tr>)}</tbody></table></div> : <p className="simulation-empty">No local test orders have been recorded.</p>}</section></>;
     }
   }
